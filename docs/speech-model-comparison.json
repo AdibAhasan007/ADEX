@@ -1,0 +1,91 @@
+{
+  "scope": "Identical selected synthetic WAVs and decoding options; source text used only for scoring, never as a prompt. Not human microphone evaluation.",
+  "repository": "dropbox-dash/faster-whisper-large-v3-turbo",
+  "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+  "device": "cpu",
+  "compute_type": "int8",
+  "cpu_threads": 4,
+  "max_new_tokens": 256,
+  "model_load_seconds": 2.437,
+  "resources": {
+    "peak_rss": 1716879360,
+    "available_before": 6351667200
+  },
+  "results": [
+    {
+      "language": "bn",
+      "source": "আমি আপনার ব্যক্তিগত সহকারী। সব কাজ এই কম্পিউটারে হবে।",
+      "audio_sha256": "2865c96af8ee6b3b1fd366c579effeb766623a8e1dbb297105df0df5a152f9b1",
+      "small_transcript": "आमी आपनर भेक्ती को तो सहो करी, सब काज एक अम्फुटरे होगे.",
+      "turbo_transcript": "আমি আপনার বেক্তি গতো সহো খারি সব কাজ এই কামপ্যুটারে হবে",
+      "small_seconds": 1.688,
+      "turbo_seconds": 5.688,
+      "small_character_error_rate": 1.0,
+      "turbo_character_error_rate": 0.2558,
+      "quality": {
+        "state": "needs_review",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": false
+      },
+      "text_and_timestamp_tokens": 110,
+      "segment_metrics": [
+        {
+          "avg_logprob": -0.14772951737180487,
+          "no_speech_prob": 2.333741394977551e-05,
+          "compression_ratio": 1.4795918367346939
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "source": "Hello. I am your personal assistant. Your files stay on this computer.",
+      "audio_sha256": "84cdc97ad552eb19f0a3d9d837636e0d85c67809d126c118550118ce037440c8",
+      "small_transcript": "Hello, I am your personal assistant. Your files stay on this computer.",
+      "turbo_transcript": "Hello, I am your personal assistant. Your files stay on this computer.",
+      "small_seconds": 1.235,
+      "turbo_seconds": 4.921,
+      "small_character_error_rate": 0.0,
+      "turbo_character_error_rate": 0.0,
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "text_and_timestamp_tokens": 17,
+      "segment_metrics": [
+        {
+          "avg_logprob": -0.17019105205933252,
+          "no_speech_prob": 1.4901947948189886e-12,
+          "compression_ratio": 0.9722222222222222
+        }
+      ]
+    },
+    {
+      "language": "hi",
+      "source": "नमस्ते। मैं आपका निजी सहायक हूँ। आपकी फाइलें इस कंप्यूटर पर रहेंगी।",
+      "audio_sha256": "26806e5bd0f89bd222643fb66dfb663072462465044bd0d065ba7a0ec8a2a8eb",
+      "small_transcript": "मैं अप्का निगी सवायक हु। अप्की पाई लेईस्कम प्युटर पर लेगी",
+      "turbo_transcript": "नमस्टे, मापका निगी सहायक्वू, अपकी पाइले इस कंपूटर परहेंगी",
+      "small_seconds": 1.75,
+      "turbo_seconds": 5.313,
+      "small_character_error_rate": 0.4528,
+      "turbo_character_error_rate": 0.2642,
+      "quality": {
+        "state": "needs_review",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": false
+      },
+      "text_and_timestamp_tokens": 68,
+      "segment_metrics": [
+        {
+          "avg_logprob": -0.35353693582009577,
+          "no_speech_prob": 2.7269300706400657e-10,
+          "compression_ratio": 1.4519230769230769
+        }
+      ]
+    }
+  ]
+}

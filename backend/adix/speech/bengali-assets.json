@@ -1,0 +1,50 @@
+{
+  "model.safetensors": [
+    3751321772,
+    "c68daecb60f80c8f1faf0a6d2e6ddd6de8e224fb19750f3e9a33bca43c552c90"
+  ],
+  "config.json": [
+    7338,
+    "14b8b2352e854758fc2c6ad8bf72fb8330a8361cdcf79d7eb52a3f665e904cd2"
+  ],
+  "generation_config.json": [
+    223,
+    "86d035c0fd9589d60fb763aad1feafeee2040fb9cf51515a0144816cec4d029d"
+  ],
+  "preprocessor_config.json": [
+    206,
+    "c7d295758ce5777d6d88fef1996e94adc8ef3e2237ddfc5ecc24d1407aaddd7d"
+  ],
+  "special_tokens_map.json": [
+    552,
+    "4859e5dbde90e059988a0a2136d8df3f2773d4d2fc4c4543690028f0b2166e7f"
+  ],
+  "tokenizer_config.json": [
+    990,
+    "47baa70cba964a32daa581a4af50b4f2c77edaa18bec2257660133ab204ca36f"
+  ],
+  "tokenizer.json": [
+    10272460,
+    "8b5f3a5080f95e5333930b57181cd2a9bf387632bd7b277af5d4fea59acb58de"
+  ],
+  "tokenizer.model": [
+    1795391,
+    "bc8fa773221597d09cfadb23a2b1bd717488a0481505469ea56d42cb044de9b5"
+  ],
+  "description-tokenizer/tokenizer.json": [
+    2424064,
+    "fe2ebbbbde2985be723e0ce18217853e4020c5e9d35bd07be2c27ab9d3ead57a"
+  ],
+  "description-tokenizer/tokenizer_config.json": [
+    2539,
+    "5d19985330a9123285cc583fc60616d083aa9df7435812b5d8bb3e749f435d56"
+  ],
+  "description-tokenizer/special_tokens_map.json": [
+    2201,
+    "5c87151ef0f72a99d1f766a4c418bd2a1f90aaa30a8e22fe5eca9641daebb64f"
+  ],
+  "description-tokenizer/spiece.model": [
+    791656,
+    "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86"
+  ]
+}

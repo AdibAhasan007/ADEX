@@ -1,0 +1,30 @@
+{
+  "workers_and_helpers_before_stop": [
+    {
+      "pid": 23480,
+      "created": 1792274197.39146,
+      "command": [
+        "C:\\Users\\prant\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+        "-S",
+        "-m",
+        "adix.speech.worker",
+        "C:\\Users\\prant\\AppData\\Local\\ADIX\\speech\\previews\\ae5aa5c0-6447-4d07-bdc2-1701635dcc2f",
+        "female"
+      ]
+    },
+    {
+      "pid": 19092,
+      "created": 1792274197.3957217,
+      "command": [
+        "\\??\\C:\\WINDOWS\\system32\\conhost.exe",
+        "0x4"
+      ]
+    }
+  ],
+  "helper_observed": true,
+  "state": "cancelled",
+  "all_captured_processes_stopped": true,
+  "remaining_owned_pids": [],
+  "stop_seconds": 0.125,
+  "capturing": false
+}

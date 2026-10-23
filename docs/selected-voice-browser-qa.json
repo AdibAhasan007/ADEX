@@ -1,0 +1,18 @@
+{
+  "verified_on": "2026-10-18 Asia/Dhaka",
+  "url": "http://127.0.0.1:8765/",
+  "production_build": true,
+  "saved_profile": "female",
+  "check_started_from_ui": true,
+  "profile_disabled_while_running": true,
+  "completed_profile_label": "Female",
+  "bengali_playback_started": true,
+  "observed_playback_meter_level": 0.010066175843793117,
+  "physical_stop_returned_preview_to_idle": true,
+  "meter_level_after_stop": 0,
+  "viewport": {"width": 554, "height": 871, "document_scroll_width": 539},
+  "stop_bounds": {"top": 779.3021240234375, "bottom": 810.0312919616699, "left": 425.53125, "right": 508},
+  "console_warnings_or_errors": [],
+  "screenshot": "C:/Users/prant/.codex/visualizations/2026/10/15/01a14058-69bc-75e3-a231-4aef2dd8bf89/adix-code-qa/selected-voices.png",
+  "scope": "Current default narrow viewport only; previous milestones' desktop/mobile evidence is historical. No microphone permission or owner enrollment."
+}

@@ -1,0 +1,12 @@
+{
+  "run_id": "5532adc6-ec84-4116-8c5d-6a246e878ba8",
+  "before_stop": "running",
+  "control": {
+    "capturing": false,
+    "cancelled": [],
+    "message": "Stopped local speech check"
+  },
+  "state": "cancelled",
+  "microphone_capturing": false,
+  "remaining_workers": []
+}

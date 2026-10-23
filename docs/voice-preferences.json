@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "purpose": "User-approved Bengali and English voice pairs. Runtime profile selection is persisted in ADIX settings.voice_gender; microphone and arbitrary requests remain disabled.",
+  "selected_at": "2026-10-17",
+  "language_scope_updated_at": "2026-10-18",
+  "language_scope_decision": "Per user request, Bengali and English only; Hindi is out of scope. Historical measurements and installed model files are retained.",
+  "languages": {
+    "bn": {
+      "engine": "ai4bharat/indic-parler-tts",
+      "female": {
+        "speaker": "Rashmi",
+        "audition_option": 2
+      },
+      "male": {
+        "speaker": "Tapan",
+        "audition_option": 4
+      },
+      "runtime_integration": "fixed_offline_speech_checks",
+      "selection_control": "Settings / Voice & language / Voice profile"
+    },
+    "en": {
+      "engine": "Kokoro v1.0 int8",
+      "female": {
+        "speaker": "Heart",
+        "voice_id": "af_heart"
+      },
+      "male": {
+        "speaker": "Puck",
+        "voice_id": "am_puck"
+      },
+      "runtime_integration": "fixed_offline_speech_checks",
+      "selection_control": "Settings / Voice & language / Voice profile"
+    }
+  }
+}

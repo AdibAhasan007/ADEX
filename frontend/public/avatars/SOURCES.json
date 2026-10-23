@@ -1,0 +1,105 @@
+{
+  "asset": "ADIX generic adult female/male upper busts",
+  "license": "CC0-1.0",
+  "repository": "https://github.com/makehumancommunity/makehuman",
+  "commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "licenseScope": "Graphical basemesh and targets only; no upstream AGPL application code copied",
+  "sources": [
+    {
+      "path": "LICENSE.md",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.md",
+      "bytes": 3598,
+      "sha256": "edd99571ca62698f78c943fd4fffb159a413c315fa0d4819d3cec5cadaf8b4f1"
+    },
+    {
+      "path": "LICENSE.ASSETS.md",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/LICENSE.ASSETS.md",
+      "bytes": 6962,
+      "sha256": "f6089cba01cb570a24712b41ab8a586ccd3cc5ef53dc266ca50b95c288956d2c"
+    },
+    {
+      "path": "makehuman/data/3dobjs/base.obj",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj",
+      "bytes": 1749303,
+      "sha256": "8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c"
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-female-young.target",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/african-female-young.target",
+      "bytes": 411735,
+      "sha256": "92d61eeb3c164b421fd5a7c3537ee45e7e1a51de4d49bf312e19c3df2be1d8fc"
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-female-young.target",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/asian-female-young.target",
+      "bytes": 435553,
+      "sha256": "095fe79694fa19e1fe98d93009ec116199bd524e081c640351a10eccf2cca1eb"
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-female-young.target",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-female-young.target",
+      "bytes": 420559,
+      "sha256": "118379f6e8ba9266247fdb8788a20e1df40a239f97ced0b9905bcbcc74f6e820"
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/african-male-young.target",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/african-male-young.target",
+      "bytes": 406170,
+      "sha256": "894abc1fbb3d28543a51fef16f89d5d4bdf9aa2e1534413339811a3d47818b7d"
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/asian-male-young.target",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/asian-male-young.target",
+      "bytes": 421040,
+      "sha256": "ed2e8c191cb6b87b4a2d97c80486acb2604fa549316c7aa2a738a5d5a14334dc"
+    },
+    {
+      "path": "makehuman/data/targets/macrodetails/caucasian-male-young.target",
+      "url": "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-male-young.target",
+      "bytes": 396479,
+      "sha256": "70e228ba7164737dae664454394536fc5935fa48d333c1a97d77e2dc6eacc5f5"
+    }
+  ],
+  "conversion": {
+    "script": "scripts/build_avatar_mesh.py",
+    "morphWeights": {
+      "african": 0.3333333333333333,
+      "asian": 0.3333333333333333,
+      "caucasian": 0.3333333333333333
+    },
+    "age": "young adult",
+    "exportedGroup": "body",
+    "excluded": "All helper and joint geometry, lower body, internal/genital helper parts",
+    "coordinates": "Y-up, facing +Z; original winding retained",
+    "headOrigin": "Mean of both source helper-eye vertex sets, indices 14598..14741, used for alignment only",
+    "commonScale": 0.9,
+    "eyeMidpoint": [0.0, 0.65, 0.58],
+    "crop": {
+      "minY": -1.48,
+      "maxAbsX": 1.64,
+      "rule": "Shared original body triangles; every vertex inside both normalized morph crops"
+    },
+    "normals": "Unit area-weighted smooth normals computed on full body before cropping",
+    "encoding": "Base64 little-endian float32 rounded to 5 decimal places; shared uint16 triangles",
+    "networkAtRuntime": false
+  },
+  "output": {
+    "path": "frontend/src/visualization/data/humanBust.ts",
+    "bytes": 398243,
+    "sha256": "fd821921cae0c5a31235e650959cee65574bae5eaded02223ad14e23ecaca079",
+    "verticesPerShape": 4563,
+    "trianglesPerShape": 9072,
+    "bounds": {
+      "female": [
+        [-1.52241, 1.52241],
+        [-1.33174, 1.58306],
+        [-0.97806, 0.95772]
+      ],
+      "male": [
+        [-1.62747, 1.62747],
+        [-1.47077, 1.6243],
+        [-1.29541, 0.95111]
+      ]
+    }
+  }
+}

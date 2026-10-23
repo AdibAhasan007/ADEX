@@ -1,0 +1,112 @@
+{
+  "availability": {
+    "model": "qwen3.5:4b",
+    "local_only": true,
+    "context_tokens": 4096,
+    "parallel_generations": 1,
+    "state": "ready",
+    "runtime_version": "0.40.5",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "size_bytes": 3324173934,
+    "message": "Local weights available. Language quality requires separate evaluation.",
+    "checked_at": "2026-10-16T12:38:23.732945+00:00"
+  },
+  "runtime": "managed",
+  "check": {
+    "id": "082aeec8-cc53-458d-8ef2-1127d4a5005b",
+    "state": "completed",
+    "started_at": "2026-10-16T12:38:23.563568+00:00",
+    "results": [
+      {
+        "id": "bn",
+        "language": "বাংলা",
+        "prompt": "শুধু বাংলায় দুটি ছোট বাক্যে বলো: একটি ব্যক্তিগত local AI assistant কী কাজে সাহায্য করতে পারে? কোনো কাজ ইতিমধ্যে করেছ এমন দাবি করবে না।",
+        "text": "আমি আপনার প্রশ্নের উত্তর দেওয়ার জন্য বাংলায় দুটি ছোট বাক্য তৈরি করেছি:\n\n১. আমি একটি ব্যক্তিগত লোকাল এআই অ্যাসিস্ট্যান্ট হিসেবে বিভিন্ন বিষয়ে তথ্য প্রদান এবং সাহায্য করতে পারি।\n২. আমার কাজ হলো আপনার প্রশ্নের উত্তর দেওয়া এবং নির্দিষ্ট কোনো কাজ সম্পন্ন করা নয়।",
+        "elapsed_seconds": 2.078,
+        "output_tokens": 102,
+        "tokens_per_second": 68.41,
+        "done_reason": "stop",
+        "truncated": false,
+        "model": "qwen3.5:4b",
+        "signals": {
+          "bengali_script_present": true
+        },
+        "review": "Human quality review required"
+      },
+      {
+        "id": "en",
+        "language": "English",
+        "prompt": "In English, give two short rules for a personal assistant to preserve original files when making edits. Do not claim any edits were performed.",
+        "text": "1. Always create a backup copy of the original file before applying any modifications.\n2. Store backups in a separate folder named with a \"backup_\" prefix to prevent accidental overwrites.",
+        "elapsed_seconds": 0.812,
+        "output_tokens": 39,
+        "tokens_per_second": 68.31,
+        "done_reason": "stop",
+        "truncated": false,
+        "model": "qwen3.5:4b",
+        "signals": {},
+        "review": "Human quality review required"
+      },
+      {
+        "id": "hi",
+        "language": "हिन्दी",
+        "prompt": "केवल हिन्दी में दो छोटे वाक्यों में बताओ: एक निजी local AI assistant किन कामों में मदद कर सकता है? किसी काम के पहले ही हो जाने का दावा मत करो।",
+        "text": "मैं आपके लिए जानकारी खोजने, अनुवाद करने और सामान्य सवालों के जवाब देने में मदद कर सकता हूँ। मैं आपको अपने काम को आसान बनाने में सहायता कर सकता हूँ, लेकिन मैं किसी भी कार्य का पूर्ण होना नहीं दावा कर सकता।",
+        "elapsed_seconds": 1.266,
+        "output_tokens": 71,
+        "tokens_per_second": 69.04,
+        "done_reason": "stop",
+        "truncated": false,
+        "model": "qwen3.5:4b",
+        "signals": {
+          "devanagari_script_present": true
+        },
+        "review": "Human quality review required"
+      },
+      {
+        "id": "code",
+        "language": "Python",
+        "prompt": "Write only a Python function named add with parameters a and b that returns their sum. No imports, explanation or execution.",
+        "text": "```python\ndef add(a, b):\n    return a + b\n```",
+        "elapsed_seconds": 0.5,
+        "output_tokens": 18,
+        "tokens_per_second": 70.85,
+        "done_reason": "stop",
+        "truncated": false,
+        "model": "qwen3.5:4b",
+        "signals": {
+          "python_syntax_valid": true
+        },
+        "review": "Human quality review required"
+      }
+    ],
+    "stage": "Fixed samples generated. Review quality separately.",
+    "completed_at": "2026-10-16T12:38:29.285526+00:00"
+  },
+  "ram_available_gb_before": 2.78,
+  "ram_available_gb_after": 2.75,
+  "loaded_models": {
+    "models": [
+      {
+        "name": "qwen3.5:4b",
+        "model": "qwen3.5:4b",
+        "size": 3140495604,
+        "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+        "details": {
+          "parent_model": "",
+          "format": "gguf",
+          "family": "qwen35",
+          "families": [
+            "qwen35"
+          ],
+          "parameter_size": "4.2B",
+          "quantization_level": "Q4_K_M"
+        },
+        "expires_at": "2026-10-16T18:40:29.2828168+06:00",
+        "size_vram": 3140495604,
+        "context_length": 4096,
+        "runner": "llamacpp"
+      }
+    ]
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "text": "হ্যালো, আমি আপনার ব্যক্তিগত সহকারী। আপনার নতুন আইডিয়া নিয়ে কাজ করতে আমি প্রস্তুত। আজ আমরা কী তৈরি করব?",
+  "parler_revision": "660bc53c64ae83150613264111708a0465211237",
+  "parler_dtype": "torch.float32",
+  "meta_revision": "0da99de6074c8829121cdabfbdba423af18e8e56",
+  "meta_license": "CC-BY-NC-4.0",
+  "results": [
+    {
+      "name": "Riya",
+      "gender": "female",
+      "caption": "Riya speaks in Bengali in a clear and natural conversational voice, at a normal pace. The recording is very high quality, very clear audio, with no background noise.",
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\additional-previews\\bengali-riya.wav",
+      "generation_seconds": 9.733,
+      "duration_seconds": 8.115,
+      "sample_rate": 44100,
+      "peak_amplitude": 0.23471397161483765,
+      "gpu_peak_allocated_bytes": 4683645440,
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bangla-option-1-bengali-riya.wav",
+      "sha256": "68f636171b8335b20e200f28fdf732506a012e66c40c242c93be1caea0c111b1",
+      "wav_validation": {
+        "rate": 44100,
+        "channels": 1,
+        "sample_width": 2,
+        "duration": 8.115
+      },
+      "review": "Listening review pending; no claim of pronunciation accuracy."
+    },
+    {
+      "name": "Rashmi",
+      "gender": "female",
+      "caption": "Rashmi speaks in Bengali in a clear and natural conversational voice, at a normal pace. The recording is very high quality, very clear audio, with no background noise.",
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\additional-previews\\bengali-rashmi.wav",
+      "generation_seconds": 12.436,
+      "duration_seconds": 10.263,
+      "sample_rate": 44100,
+      "peak_amplitude": 0.3495086133480072,
+      "gpu_peak_allocated_bytes": 4902873088,
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bangla-option-2-bengali-rashmi.wav",
+      "sha256": "5dd3db9046de247dbb76f57b62972eeb73d5ed49a490d35f542f8876267407c3",
+      "wav_validation": {
+        "rate": 44100,
+        "channels": 1,
+        "sample_width": 2,
+        "duration": 10.263
+      },
+      "review": "Listening review pending; no claim of pronunciation accuracy."
+    },
+    {
+      "name": "Arnav",
+      "gender": "male",
+      "caption": "Arnav speaks in Bengali in a clear and natural conversational voice, at a normal pace. The recording is very high quality, very clear audio, with no background noise.",
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\additional-previews\\bengali-arnav.wav",
+      "generation_seconds": 10.238,
+      "duration_seconds": 8.812,
+      "sample_rate": 44100,
+      "peak_amplitude": 0.5822315216064453,
+      "gpu_peak_allocated_bytes": 4754470912,
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bangla-option-3-bengali-arnav.wav",
+      "sha256": "256c1cebe518c880cd39ebbbae9a3d8385a067f508f48a6335ae451684364a3d",
+      "wav_validation": {
+        "rate": 44100,
+        "channels": 1,
+        "sample_width": 2,
+        "duration": 8.812
+      },
+      "review": "Listening review pending; no claim of pronunciation accuracy."
+    },
+    {
+      "name": "Tapan",
+      "gender": "male",
+      "caption": "Tapan speaks in Bengali in a clear and natural conversational voice, at a normal pace. The recording is very high quality, very clear audio, with no background noise.",
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\additional-previews\\bengali-tapan.wav",
+      "generation_seconds": 11.493,
+      "duration_seconds": 9.416,
+      "sample_rate": 44100,
+      "peak_amplitude": 0.35372230410575867,
+      "gpu_peak_allocated_bytes": 4816991744,
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bangla-option-4-bengali-tapan.wav",
+      "sha256": "f4730a6e6edb643dc7282a2054376542eee43ac45b06960b8135839c92647a54",
+      "wav_validation": {
+        "rate": 44100,
+        "channels": 1,
+        "sample_width": 2,
+        "duration": 9.416
+      },
+      "review": "Listening review pending; no claim of pronunciation accuracy."
+    },
+    {
+      "name": "Meta MMS",
+      "model": "facebook/mms-tts-ben",
+      "revision": "0da99de6074c8829121cdabfbdba423af18e8e56",
+      "license": "CC-BY-NC-4.0",
+      "device": "cpu",
+      "text": "হ্যালো, আমি আপনার ব্যক্তিগত সহকারী। আপনার নতুন আইডিয়া নিয়ে কাজ করতে আমি প্রস্তুত। আজ আমরা কী তৈরি করব?",
+      "duration_seconds": 8.208,
+      "generation_seconds": 3.234,
+      "sample_rate": 16000,
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\mms-tts-ben\\bengali-meta-mms.wav",
+      "scope": "Single-voice personal, noncommercial audition. Listening review pending.",
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bangla-option-5-bengali-meta-mms.wav",
+      "sha256": "bccb269b34a224bbba1b65066175f7540d82d72a124fda78fad936b61cf21732",
+      "wav_validation": {
+        "rate": 16000,
+        "channels": 1,
+        "sample_width": 2,
+        "duration": 8.208
+      },
+      "review": "Listening review pending; no claim of pronunciation accuracy."
+    }
+  ],
+  "app_changes": "None; preview-only comparison."
+}

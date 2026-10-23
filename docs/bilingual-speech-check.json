@@ -1,0 +1,100 @@
+{
+  "verified_date": "2026-10-19",
+  "timezone": "Asia/Dhaka",
+  "scope": "Bengali and English only",
+  "verification_surface": "Actual app run started from UI before Codex-limit interruption; completed report restored on service restart. API, assets and both WAVs revalidated after resume. No new inference was needed.",
+  "check": {
+    "id": "61f34a23-9abf-49ac-b94a-2ca3150dafda",
+    "state": "completed",
+    "started_at": "2026-10-18T17:17:02.151170+00:00",
+    "voice_gender": "female",
+    "recognition_model": "Whisper large-v3 turbo · CPU int8",
+    "recognition_revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "stage": "Synthetic checks finished. Review recognition and voice quality.",
+    "results": [
+      {
+        "id": "bn",
+        "language": "বাংলা",
+        "source_text": "আমি আপনার ব্যক্তিগত সহকারী। সব কাজ এই কম্পিউটারে হবে।",
+        "duration_seconds": 5.631,
+        "tts_seconds": 57.034,
+        "voice_profile": "Indic Parler Rashmi · Bengali · GPU neural",
+        "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+        "quality": {
+          "state": "needs_review",
+          "expected_script_present": true,
+          "repetitive": false,
+          "normalized_source_match": false
+        },
+        "recognized_text": "আমি আপনার বেক্তি গতো সহকারি সব কাজ এই কামপ্যুট্রে হবে",
+        "stt_seconds": 6.448,
+        "recognition_state": "completed"
+      },
+      {
+        "id": "en",
+        "language": "English",
+        "source_text": "Hello. I am your personal assistant. Your files stay on this computer.",
+        "duration_seconds": 3.947,
+        "tts_seconds": 2.556,
+        "voice_profile": "Kokoro Heart · American English · 1.0×",
+        "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+        "quality": {
+          "state": "source_matched",
+          "expected_script_present": true,
+          "repetitive": false,
+          "normalized_source_match": true
+        },
+        "recognized_text": "Hello, I am your personal assistant. Your files stay on this computer.",
+        "stt_seconds": 5.606,
+        "recognition_state": "completed"
+      }
+    ],
+    "completed_at": "2026-10-18T17:18:24.609002+00:00",
+    "load_seconds": 8.819
+  },
+  "availability": {
+    "state": "ready",
+    "packages": {
+      "faster-whisper": "1.2.1",
+      "espeakng-loader": "0.2.4",
+      "kokoro-onnx": "0.6.1"
+    },
+    "model": "Whisper large-v3 turbo · CPU int8",
+    "tts": "English: Puck / Heart; বাংলা: Tapan / Rashmi",
+    "local_only": true,
+    "message": "Selected voice assets verified; required packages present. Run speech checks to test this runtime. Bengali uses GPU; Whisper uses CPU. Real microphone quality is untested."
+  },
+  "audio_verification": [
+    {
+      "language": "bn",
+      "status": 200,
+      "bytes": 496684,
+      "sha256": "2865c96af8ee6b3b1fd366c579effeb766623a8e1dbb297105df0df5a152f9b1"
+    },
+    {
+      "language": "en",
+      "status": 200,
+      "bytes": 189484,
+      "sha256": "84cdc97ad552eb19f0a3d9d837636e0d85c67809d126c118550118ce037440c8"
+    }
+  ],
+  "generated_files": [
+    "bn.wav",
+    "en.wav"
+  ],
+  "hindi_preference_status": 422,
+  "hindi_audio_status": 404,
+  "commands_status": 403,
+  "microphone_capturing": false,
+  "saved_language": "auto",
+  "saved_voice_gender": "female",
+  "ai_case_ids": [
+    "bn",
+    "en",
+    "code"
+  ],
+  "legacy_hindi_preview_removed": true,
+  "worker_peak_rss_bytes_sampled": null,
+  "minimum_available_ram_bytes_sampled": null,
+  "resource_measurement_note": "No complete resource monitor was running for this app check; do not infer a peak from older runs."
+}

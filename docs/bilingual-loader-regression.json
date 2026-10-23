@@ -1,0 +1,68 @@
+{
+  "verified_date": "2026-10-19",
+  "failure": {
+    "exit_code": 3221225477,
+    "windows_exception": "0xc0000005 access violation",
+    "fault_module": "torch_cpu.dll",
+    "python_boundary": [
+      "torch/storage.py __getitem__",
+      "safetensors/torch.py load_file get_tensors",
+      "transformers/modeling_utils.py load_state_dict",
+      "adix/speech/bengali.py from_pretrained"
+    ],
+    "result": "No WAV generated; reproduced by isolated worker with faulthandler."
+  },
+  "single_change_experiment": {
+    "change": "transformers.modeling_utils.safe_load_file bound to supported backend=pread",
+    "exit_code": 0,
+    "elapsed_seconds": 80.75,
+    "report": {
+      "load_seconds": 7.809,
+      "results": [
+        {
+          "id": "bn",
+          "language": "বাংলা",
+          "source_text": "আমি আপনার ব্যক্তিগত সহকারী। সব কাজ এই কম্পিউটারে হবে।",
+          "duration_seconds": 5.631,
+          "tts_seconds": 49.353,
+          "voice_profile": "Indic Parler Rashmi · Bengali · GPU neural",
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "needs_review",
+            "expected_script_present": true,
+            "repetitive": false,
+            "normalized_source_match": false
+          },
+          "recognized_text": "আমি আপনার বেক্তিগত সহকারি সবকাজ এই কামপ্যুট্রে হবে",
+          "stt_seconds": 6.457,
+          "recognition_state": "completed"
+        },
+        {
+          "id": "en",
+          "language": "English",
+          "source_text": "Hello. I am your personal assistant. Your files stay on this computer.",
+          "duration_seconds": 3.947,
+          "tts_seconds": 2.546,
+          "voice_profile": "Kokoro Heart · American English · 1.0×",
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "source_matched",
+            "expected_script_present": true,
+            "repetitive": false,
+            "normalized_source_match": true
+          },
+          "recognized_text": "Hello, I am your personal assistant. Your files stay on this computer.",
+          "stt_seconds": 5.391,
+          "recognition_state": "completed"
+        }
+      ],
+      "recognition_model": "Whisper large-v3 turbo · CPU int8",
+      "recognition_revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf"
+    }
+  },
+  "production_run_id": "61f34a23-9abf-49ac-b94a-2ca3150dafda",
+  "implementation": "Windows-only scoped alias override during Bengali from_pretrained; exact original callable restored in finally. No dependency/checkpoint changes; other platforms unchanged. Single-model worker scope.",
+  "automated_regression": "Two RED failures observed, then12 targeted tests pass; success/error restoration and non-Windows behavior covered. Full backend89 passes.",
+  "source": "https://huggingface.co/docs/safetensors/api/torch",
+  "limitation": "The native mmap boundary was isolated and pread resolved this observed reproduction; underlying OS/GPU allocator cause was not established."
+}

@@ -1,0 +1,52 @@
+flowchart TD
+    A["Windows user login"] --> B["Start ADIX desktop shell and local backend"]
+    B --> C["Health checks and saved microphone preference"]
+    C --> D["Ready: tray, dashboard and voice controls"]
+    D --> E{"Input source"}
+    E -->|"Mic enabled: wake phrase or push-to-talk"| F["Audio capture and speech detection"]
+    E -->|"Typed task in owner-only mode"| LOCKED["Reject task; owner setup or recovery only"]
+    F --> SV["Local speaker verification on this utterance"]
+    SV --> OWNER{"Owner match and usable single-speaker audio?"}
+    OWNER -->|"Yes"| G["Local speech-to-text: bn / en / hi"]
+    OWNER -->|"No or uncertain"| REJECT["Discard audio; no task, transcript, memory or reply"]
+    F -.->|"Audio level"| R["Neutral meter until verified; then owner-reactive ring"]
+    OWNER -.->|"Verified owner state"| R
+    G --> I0["Attach backend owner-verification evidence"]
+    I0 --> H{"Dictation mode?"}
+    H -->|"Yes"| H1["Preview transcript and confirm target app"]
+    H1 --> H2["Insert text; pause on focus change"]
+    H -->|"No"| I["Normalize request and language"]
+    I --> J["Retrieve relevant local memory and confirmed CV"]
+    J --> K["Coordinator and local language model"]
+    K --> L{"Needs a tool?"}
+    L -->|"No"| V["Prepare answer in the selected language"]
+    L -->|"Yes"| M["Bounded plan and per-action policy check"]
+    M --> O{"Action allowed?"}
+    O -->|"Needs user decision"| O1["Show exact proposed action"]
+    O1 -->|"Approved"| P["Task queue and resource scheduler"]
+    O1 -->|"Declined"| X["Report cancellation, failure or missing context"]
+    O -->|"Yes"| P
+    O -->|"No"| X
+    P --> Q["Dispatch specialist role"]
+    Q --> Q1["Web, mobile, coding and game tools"]
+    Q --> Q2["Career search and CV matching"]
+    Q --> Q3["Research and document tools"]
+    Q --> Q4["Media editing tools"]
+    Q --> Q5["Windows and browser tools"]
+    Q1 --> S["Verify tests, artifacts, sources and app outcome"]
+    Q2 --> S
+    Q3 --> S
+    Q4 --> S
+    Q5 --> S
+    S --> T{"Outcome"}
+    T -->|"Verified"| U["Save permitted memory and task evidence"]
+    T -->|"Recoverable"| Y["Bounded retry; recheck policy and verify again"]
+    Y -->|"Verified after retry"| U
+    Y -->|"Still unverified"| X
+    T -->|"Blocked or needs context"| X
+    U --> V
+    V --> W["Answer, files and links; local TTS and playback ring"]
+    X --> W
+    W --> END["Ready for next command"]
+    H2 --> END
+    Z["Verified owner voice control or physical Stop/mute"] -.->|"Control path; voice verified before dispatch"| P

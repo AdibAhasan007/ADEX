@@ -1,0 +1,315 @@
+.agent-visualization {
+  width: min(100%, 460px);
+  flex: 0 0 auto;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.avatar-viewport {
+  flex: none;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 440px;
+  border-radius: 32%;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    #071a29a8,
+    #02091024 64%,
+    transparent 77%
+  );
+}
+.avatar-core-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.avatar-core-layer .voice-universe {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+}
+.avatar-particle-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.3;
+}
+.avatar-particle-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Photorealistic Cyber Hologram Presentation Layer (Picture 2 Design) */
+.avatar-hologram-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.avatar-hologram-stage.visible {
+  opacity: 1;
+}
+.avatar-portrait-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, black 80%, transparent 98%);
+  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 98%);
+}
+.avatar-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  transition: transform 220ms ease, filter 220ms ease;
+  user-select: none;
+  pointer-events: none;
+}
+.avatar-portrait-img.speaking-active {
+  animation: hologramBreathing 1.8s ease-in-out infinite alternate;
+}
+@keyframes hologramBreathing {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.025); }
+}
+
+/* Sci-Fi Halo Ring Behind Head */
+.hologram-halo-ring {
+  position: absolute;
+  top: 14%;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  border: 1px dashed rgba(68, 220, 226, 0.35);
+  box-shadow:
+    0 0 30px rgba(0, 229, 255, 0.25),
+    inset 0 0 20px rgba(0, 229, 255, 0.15);
+  animation: rotateHalo 45s linear infinite;
+  pointer-events: none;
+}
+@keyframes rotateHalo {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Subtle Holographic Scanline Beam */
+.avatar-scanline-beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 28px;
+  background: linear-gradient(180deg, transparent 0%, rgba(68, 220, 226, 0.15) 50%, transparent 100%);
+  animation: sweepHologram 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes sweepHologram {
+  0% { top: -10%; opacity: 0; }
+  15% { opacity: 0.6; }
+  85% { opacity: 0.6; }
+  100% { top: 110%; opacity: 0; }
+}
+
+/* Floor Projection Ring */
+.hologram-floor-ring {
+  position: absolute;
+  bottom: 12px;
+  width: 220px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 229, 255, 0.5);
+  box-shadow:
+    0 0 20px rgba(0, 229, 255, 0.6),
+    inset 0 0 14px rgba(0, 229, 255, 0.35);
+  pointer-events: none;
+}
+
+.avatar-state-caption {
+  position: absolute;
+  bottom: 0;
+  left: 15%;
+  right: 15%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 11px 0 2px;
+  pointer-events: none;
+  background: linear-gradient(transparent, #060d11f2 80%);
+}
+.avatar-state-caption::before,
+.avatar-state-caption::after {
+  content: "";
+  position: absolute;
+  left: 2%;
+  top: -28px;
+  width: 96%;
+  height: 22px;
+  border: 1px solid #20c8ff99;
+  border-radius: 50%;
+  box-shadow:
+    0 0 15px #008bff33,
+    inset 0 0 12px #008bff22;
+}
+.avatar-state-caption::after {
+  left: 18%;
+  top: -24px;
+  width: 64%;
+  height: 13px;
+  border-color: #1c9fff66;
+}
+.avatar-identity {
+  color: #e0fbff;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  font-weight: 500;
+}
+.avatar-identity > span {
+  font-size: 8px;
+  letter-spacing: 0.22em;
+  color: #74b0c2;
+  margin-left: 4px;
+}
+.avatar-state {
+  color: #a6eef5;
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.avatar-state i {
+  width: 4px;
+  height: 4px;
+  background: #6feaff;
+  box-shadow: 0 0 9px #53dfff99;
+  border-radius: 50%;
+}
+.avatar-loading {
+  position: absolute;
+  z-index: 3;
+  bottom: 14%;
+  left: 15%;
+  right: 15%;
+  padding: 8px;
+  background: #07141fe8;
+  color: #b3e9f0;
+  border-radius: 20px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* Picture 2 Glassmorphic Cyber Mode Selector */
+.visual-mode-selector {
+  flex: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(100%, 310px);
+  margin-top: 10px;
+  padding: 3px;
+  border: 1.5px solid rgba(68, 220, 226, 0.45);
+  border-radius: 999px;
+  background: rgba(7, 19, 29, 0.88);
+  box-shadow:
+    inset 0 1px 0 rgba(215, 250, 255, 0.12),
+    0 8px 32px rgba(0, 0, 0, 0.6),
+    0 0 18px rgba(0, 229, 255, 0.2);
+  backdrop-filter: blur(16px);
+  z-index: 3;
+}
+.visual-mode-indicator {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / 3);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(14, 60, 85, 0.95), rgba(7, 35, 52, 0.95));
+  border: 1.5px solid #00e5ff;
+  box-shadow:
+    0 0 16px rgba(0, 229, 255, 0.8),
+    inset 0 0 10px rgba(0, 229, 255, 0.35);
+  transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  pointer-events: none;
+}
+.visual-mode-selector button {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 999px;
+  color: #7da5b5;
+  padding: 8px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: color 180ms ease, text-shadow 180ms ease;
+}
+.visual-mode-selector button .mode-icon {
+  width: 14px;
+  height: 14px;
+  stroke: currentColor;
+  flex-shrink: 0;
+  transition: stroke 180ms ease, filter 180ms ease;
+}
+.visual-mode-selector button[aria-checked="true"] {
+  color: #ffffff;
+  text-shadow: 0 0 10px #00e5ff, 0 0 18px #00e5ff;
+}
+.visual-mode-selector button[aria-checked="true"] .mode-icon {
+  stroke: #00e5ff;
+  filter: drop-shadow(0 0 6px #00e5ff);
+}
+.visual-mode-selector button:hover {
+  color: #e4fcff;
+}
+.visual-mode-selector button:focus-visible {
+  outline: 2px solid #00e5ff;
+  outline-offset: 2px;
+}
+.avatar-render-notice {
+  font-size: 10px;
+  color: #d5bb91;
+  margin: 7px 0 0;
+  max-width: 300px;
+}
+.visual-motion-reduced .visual-mode-indicator,
+.visual-motion-reduced .visual-mode-selector button {
+  transition: none;
+}
+@media (max-width: 600px) {
+  .agent-visualization {
+    max-width: 370px;
+  }
+  .visual-mode-selector {
+    margin-top: 7px;
+    width: 240px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .visual-mode-indicator,
+  .visual-mode-selector button {
+    transition: none;
+  }
+}

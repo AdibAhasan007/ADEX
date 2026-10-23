@@ -1,0 +1,85 @@
+{
+  "speech": {
+    "availability": {
+      "state": "ready",
+      "packages": {
+        "faster-whisper": "1.2.1",
+        "espeakng-loader": "0.2.4"
+      },
+      "model": "Whisper small · CPU int8",
+      "tts": "eSpeak NG · robotic baseline",
+      "local_only": true,
+      "message": "Offline assets verified. Real microphone quality is untested."
+    },
+    "check": {
+      "id": "fd38cb4f-29ce-4f4e-9887-1713a0239ff1",
+      "state": "completed",
+      "started_at": "2026-10-16T17:47:44.493074+00:00",
+      "stage": "Synthetic checks finished. Review recognition and voice quality.",
+      "results": [
+        {
+          "id": "bn",
+          "language": "বাংলা",
+          "source_text": "আমি আপনার ব্যক্তিগত সহকারী। সব কাজ এই কম্পিউটারে হবে।",
+          "duration_seconds": 5.245,
+          "tts_seconds": 0.082,
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "needs_review",
+            "expected_script_present": false,
+            "repetitive": true,
+            "normalized_source_match": false
+          },
+          "recognized_text": "Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣa",
+          "stt_seconds": 1.686,
+          "recognition_state": "completed"
+        },
+        {
+          "id": "en",
+          "language": "English",
+          "source_text": "Hello. I am your personal assistant. Your files stay on this computer.",
+          "duration_seconds": 4.944,
+          "tts_seconds": 0.007,
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "source_matched",
+            "expected_script_present": true,
+            "repetitive": false,
+            "normalized_source_match": true
+          },
+          "recognized_text": "Hello. I am your personal assistant. Your files stay on this computer.",
+          "stt_seconds": 1.219,
+          "recognition_state": "completed"
+        },
+        {
+          "id": "hi",
+          "language": "हिन्दी",
+          "source_text": "नमस्ते। मैं आपका निजी सहायक हूँ। आपकी फाइलें इस कंप्यूटर पर रहेंगी।",
+          "duration_seconds": 6.003,
+          "tts_seconds": 0.008,
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "needs_review",
+            "expected_script_present": true,
+            "repetitive": false,
+            "normalized_source_match": false
+          },
+          "recognized_text": "मैं अप्का निगी सवायक हु। अप्की पाए लेईस्कम प्युटर पर वेखेगी",
+          "stt_seconds": 3.821,
+          "recognition_state": "completed"
+        }
+      ],
+      "completed_at": "2026-10-16T17:47:52.802272+00:00",
+      "load_seconds": 0.925
+    }
+  },
+  "resources": {
+    "worker_peak_rss_bytes_sampled": 569520128,
+    "sampling_seconds": 0.5,
+    "ram_available_before_bytes": 5779222528,
+    "ram_available_after_bytes": 4845584384,
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 4
+  }
+}

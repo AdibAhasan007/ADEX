@@ -1,0 +1,72 @@
+{
+  "model": "ai4bharat/indic-parler-tts",
+  "revision": "660bc53c64ae83150613264111708a0465211237",
+  "weights_sha256": "c68daecb60f80c8f1faf0a6d2e6ddd6de8e224fb19750f3e9a33bca43c552c90",
+  "device": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "dtype": "torch.bfloat16",
+  "text_attention": "eager",
+  "decoder_attention": "sdpa",
+  "load_seconds": 3.136,
+  "text": "হ্যালো, আমি আপনার ব্যক্তিগত সহকারী। আপনার নতুন আইডিয়া নিয়ে কাজ করতে আমি প্রস্তুত। আজ আমরা কী তৈরি করব?",
+  "results": [
+    {
+      "name": "Arjun",
+      "gender": "male",
+      "caption": "Arjun speaks at a moderate pace with a calm, slightly expressive voice. The recording is very clear, with no background noise and a close microphone.",
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\previews\\bengali-arjun.wav",
+      "generation_seconds": 11.961,
+      "duration_seconds": 7.512,
+      "sample_rate": 44100,
+      "peak_amplitude": 0.310546875,
+      "gpu_peak_allocated_bytes": 2369074688,
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bengali-arjun.wav",
+      "sha256": "c7afb8efe56448a7db256a8d1a3ce44d4eff179b7493a294ebcbfa76a198a0ca"
+    },
+    {
+      "name": "Aditi",
+      "gender": "female",
+      "caption": "Aditi speaks at a moderate pace with a calm, slightly expressive voice. The recording is very clear, with no background noise and a close microphone.",
+      "path": "C:\\Users\\prant\\OneDrive\\Desktop\\AI Agent\\Voice\\previews\\bengali-aditi.wav",
+      "generation_seconds": 12.859,
+      "duration_seconds": 8.568,
+      "sample_rate": 44100,
+      "peak_amplitude": 0.140625,
+      "gpu_peak_allocated_bytes": 2429941248,
+      "preview_path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\bengali-aditi.wav",
+      "sha256": "e1e7861a026ec933d2dae28572131b404e99c5863b7dbc05b43f32b609a4bcdd"
+    }
+  ],
+  "scope": "Local fixed-text audition; listening review and application integration pending.",
+  "transcription_check": [
+    {
+      "name": "arjun",
+      "transcript": {
+        "text": "మార్లు మార్లు మార్లు మార్లు మార్ల�",
+        "language": "bn",
+        "elapsed_seconds": 2.508
+      },
+      "duration_seconds": 7.512,
+      "quality": {
+        "state": "needs_review",
+        "expected_script_present": false,
+        "repetitive": false,
+        "normalized_source_match": false
+      }
+    },
+    {
+      "name": "aditi",
+      "transcript": {
+        "text": "HALLO! आमी आपनर भेख्तेगोत शहोकरी अपने नोटोन अइद्ये निये काच कोरते, आमी प्रुस्थूत, आज आमल क",
+        "language": "bn",
+        "elapsed_seconds": 3.96
+      },
+      "duration_seconds": 8.568,
+      "quality": {
+        "state": "needs_review",
+        "expected_script_present": false,
+        "repetitive": false,
+        "normalized_source_match": false
+      }
+    }
+  ]
+}

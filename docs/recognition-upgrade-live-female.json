@@ -1,0 +1,106 @@
+{
+  "availability": {
+    "state": "ready",
+    "packages": {
+      "faster-whisper": "1.2.1",
+      "espeakng-loader": "0.2.4",
+      "kokoro-onnx": "0.6.1"
+    },
+    "model": "Whisper large-v3 turbo · CPU int8",
+    "tts": "English: Puck / Heart; বাংলা: Tapan / Rashmi; Hindi: baseline",
+    "local_only": true,
+    "message": "Selected voice assets verified; required packages present. Run speech checks to test this runtime. Bengali uses GPU; Whisper uses CPU. Real microphone quality is untested."
+  },
+  "check": {
+    "id": "77529ac9-9e45-4981-9d69-a58f9dfd3d56",
+    "state": "completed",
+    "started_at": "2026-10-18T07:26:39.075618+00:00",
+    "voice_gender": "female",
+    "recognition_model": "Whisper large-v3 turbo · CPU int8",
+    "recognition_revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "stage": "Synthetic checks finished. Review recognition and voice quality.",
+    "results": [
+      {
+        "id": "bn",
+        "language": "বাংলা",
+        "source_text": "আমি আপনার ব্যক্তিগত সহকারী। সব কাজ এই কম্পিউটারে হবে।",
+        "duration_seconds": 5.631,
+        "tts_seconds": 19.478,
+        "voice_profile": "Indic Parler Rashmi · Bengali · GPU neural",
+        "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+        "quality": {
+          "state": "needs_review",
+          "expected_script_present": true,
+          "repetitive": false,
+          "normalized_source_match": false
+        },
+        "recognized_text": "আমি আপনার বেক্তিগত সহকারি সবকাজ এই কামপ্যুট্রে হবে",
+        "stt_seconds": 6.185,
+        "recognition_state": "completed"
+      },
+      {
+        "id": "en",
+        "language": "English",
+        "source_text": "Hello. I am your personal assistant. Your files stay on this computer.",
+        "duration_seconds": 3.947,
+        "tts_seconds": 2.434,
+        "voice_profile": "Kokoro Heart · American English · 1.0×",
+        "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+        "quality": {
+          "state": "source_matched",
+          "expected_script_present": true,
+          "repetitive": false,
+          "normalized_source_match": true
+        },
+        "recognized_text": "Hello, I am your personal assistant. Your files stay on this computer.",
+        "stt_seconds": 5.012,
+        "recognition_state": "completed"
+      },
+      {
+        "id": "hi",
+        "language": "हिन्दी",
+        "source_text": "नमस्ते। मैं आपका निजी सहायक हूँ। आपकी फाइलें इस कंप्यूटर पर रहेंगी।",
+        "duration_seconds": 6.002,
+        "tts_seconds": 0.022,
+        "voice_profile": "eSpeak baseline · hi",
+        "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+        "quality": {
+          "state": "needs_review",
+          "expected_script_present": true,
+          "repetitive": false,
+          "normalized_source_match": false
+        },
+        "recognized_text": "नमस्टे, मापकानिगी सहायक्वू, अपकी पाइले इस कंप्यूटर परहेंगी",
+        "stt_seconds": 5.548,
+        "recognition_state": "completed"
+      }
+    ],
+    "completed_at": "2026-10-18T07:27:27.760406+00:00",
+    "load_seconds": 8.073
+  },
+  "resources": {
+    "worker_peak_rss_bytes_sampled": 4344594432,
+    "ram_minimum_available_bytes_sampled": 2453659648,
+    "sampling_seconds": 0.25,
+    "observed_remaining_seconds": 40.188,
+    "note": "Sampling began just after UI start; not an absolute OS peak."
+  },
+  "audio_verification": [
+    {
+      "language": "bn",
+      "bytes": 496684,
+      "sha256": "2865c96af8ee6b3b1fd366c579effeb766623a8e1dbb297105df0df5a152f9b1"
+    },
+    {
+      "language": "en",
+      "bytes": 189484,
+      "sha256": "84cdc97ad552eb19f0a3d9d837636e0d85c67809d126c118550118ce037440c8"
+    },
+    {
+      "language": "hi",
+      "bytes": 264744,
+      "sha256": "26806e5bd0f89bd222643fb66dfb663072462465044bd0d065ba7a0ec8a2a8eb"
+    }
+  ],
+  "microphone_capturing": false
+}

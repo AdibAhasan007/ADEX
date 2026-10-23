@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "ADIX",
+  "version": "0.3.0",
+  "identifier": "local.adix.desktop",
+  "build": {
+    "devUrl": "http://127.0.0.1:8765",
+    "frontendDist": "../frontend/dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "ADIX \u00b7 Personal AI",
+        "url": "http://127.0.0.1:8765",
+        "width": 1440,
+        "height": 940,
+        "minWidth": 800,
+        "minHeight": 650,
+        "decorations": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' http://127.0.0.1:8765; script-src 'self' http://127.0.0.1:8765; style-src 'self' 'unsafe-inline' http://127.0.0.1:8765; connect-src 'self' http://127.0.0.1:8765; img-src 'self' blob: data:; media-src 'self' blob:; frame-src blob:; object-src 'none'"
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

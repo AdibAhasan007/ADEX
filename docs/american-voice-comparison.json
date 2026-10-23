@@ -1,0 +1,134 @@
+{
+  "text": "Hey, I'm here to help. Let's bring your next idea to life. What would you like to work on today?",
+  "model": "Kokoro v1.0 int8",
+  "device": "cpu",
+  "results": [
+    {
+      "name": "Michael",
+      "voice": "am_michael",
+      "gender": "male",
+      "language": "en-us",
+      "speed": 1.0,
+      "generation_seconds": 2.403,
+      "duration_seconds": 5.867,
+      "transcript": {
+        "text": "Hey, I'm here to help. Let's bring your next idea to life. What would you like to work on today?",
+        "language": "en",
+        "elapsed_seconds": 1.405
+      },
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "path": "C:\\Users\\prant\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\ADIX\\speech\\american-voice-comparison\\am_michael.wav"
+    },
+    {
+      "name": "Fenrir",
+      "voice": "am_fenrir",
+      "gender": "male",
+      "language": "en-us",
+      "speed": 1.0,
+      "generation_seconds": 1.197,
+      "duration_seconds": 5.397,
+      "transcript": {
+        "text": "Hey, I'm here to help, let's bring your next idea to life. What would you like to work on today?",
+        "language": "en",
+        "elapsed_seconds": 1.354
+      },
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "path": "C:\\Users\\prant\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\ADIX\\speech\\american-voice-comparison\\am_fenrir.wav"
+    },
+    {
+      "name": "Puck",
+      "voice": "am_puck",
+      "gender": "male",
+      "language": "en-us",
+      "speed": 1.0,
+      "generation_seconds": 1.069,
+      "duration_seconds": 5.12,
+      "transcript": {
+        "text": "Hey, I'm here to help, let's bring your next idea to life. What would you like to work on today?",
+        "language": "en",
+        "elapsed_seconds": 1.369
+      },
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "path": "C:\\Users\\prant\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\ADIX\\speech\\american-voice-comparison\\am_puck.wav"
+    },
+    {
+      "name": "Heart",
+      "voice": "af_heart",
+      "gender": "female",
+      "language": "en-us",
+      "speed": 1.0,
+      "generation_seconds": 1.155,
+      "duration_seconds": 5.205,
+      "transcript": {
+        "text": "Hey, I'm here to help. Let's bring your next idea to life. What would you like to work on today?",
+        "language": "en",
+        "elapsed_seconds": 1.395
+      },
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "path": "C:\\Users\\prant\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\ADIX\\speech\\american-voice-comparison\\af_heart.wav"
+    },
+    {
+      "name": "Bella",
+      "voice": "af_bella",
+      "gender": "female",
+      "language": "en-us",
+      "speed": 1.0,
+      "generation_seconds": 1.313,
+      "duration_seconds": 5.312,
+      "transcript": {
+        "text": "Hey, I'm here to help. Let's bring your next idea to life. What would you like to work on today?",
+        "language": "en",
+        "elapsed_seconds": 1.328
+      },
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "path": "C:\\Users\\prant\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\ADIX\\speech\\american-voice-comparison\\af_bella.wav"
+    },
+    {
+      "name": "Nova",
+      "voice": "af_nova",
+      "gender": "female",
+      "language": "en-us",
+      "speed": 1.0,
+      "generation_seconds": 1.165,
+      "duration_seconds": 5.227,
+      "transcript": {
+        "text": "Hey, I'm here to help, let's bring your next idea to life. What would you like to work on today?",
+        "language": "en",
+        "elapsed_seconds": 1.339
+      },
+      "quality": {
+        "state": "source_matched",
+        "expected_script_present": true,
+        "repetitive": false,
+        "normalized_source_match": true
+      },
+      "path": "C:\\Users\\prant\\AppData\\Local\\Packages\\OpenAI.Codex_2p2nqsd0c76g0\\LocalCache\\Local\\ADIX\\speech\\american-voice-comparison\\af_nova.wav"
+    }
+  ],
+  "review": "Stock US-English voices for listening comparison. Similarity to Gemini Glow/Orbit is a user preference, not a measured match."
+}

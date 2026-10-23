@@ -1,0 +1,106 @@
+[
+  {
+    "language": "bn",
+    "budget": 128,
+    "transcript": "আমি আপনার বেকতি গতো সহকারি সবকাজ �",
+    "seconds": 5.421,
+    "reported_tokens": 65,
+    "raw_generation": [
+      {
+        "generated_tokens": 65,
+        "first_tokens": [
+          50365,
+          220,
+          29045,
+          228,
+          29045
+        ],
+        "last_tokens": [
+          122,
+          29045,
+          250,
+          220,
+          29045
+        ]
+      }
+    ]
+  },
+  {
+    "language": "bn",
+    "budget": 256,
+    "transcript": "আমি আপনার বেক্তি গতো সহো খারি সব কাজ এই কামপ্যুটারে হবে",
+    "seconds": 5.704,
+    "reported_tokens": 110,
+    "raw_generation": [
+      {
+        "generated_tokens": 110,
+        "first_tokens": [
+          50365,
+          220,
+          29045,
+          228,
+          29045
+        ],
+        "last_tokens": [
+          2250,
+          156,
+          100,
+          229,
+          50600
+        ]
+      }
+    ]
+  },
+  {
+    "language": "hi",
+    "budget": 128,
+    "transcript": "नमस्टे, मापका निगी सहायक्वू, अपकी पाइले इस कंप्यूटर परहे",
+    "seconds": 5.171,
+    "reported_tokens": 65,
+    "raw_generation": [
+      {
+        "generated_tokens": 65,
+        "first_tokens": [
+          50365,
+          8485,
+          101,
+          48521,
+          45938
+        ],
+        "last_tokens": [
+          8485,
+          103,
+          25411,
+          44500,
+          21981
+        ]
+      }
+    ]
+  },
+  {
+    "language": "hi",
+    "budget": 256,
+    "transcript": "नमस्टे, मापका निगी सहायक्वू, अपकी पाइले इस कंपूटर परहेंगी",
+    "seconds": 5.454,
+    "reported_tokens": 68,
+    "raw_generation": [
+      {
+        "generated_tokens": 68,
+        "first_tokens": [
+          50365,
+          8485,
+          101,
+          48521,
+          45938
+        ],
+        "last_tokens": [
+          31945,
+          3941,
+          245,
+          31881,
+          50665
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,10 @@
+{
+  "stage_before": "Generating fixed \u09ac\u09be\u0982\u09b2\u09be sample",
+  "state_after": "cancelled",
+  "control": {
+    "capturing": false,
+    "cancelled": [],
+    "message": "Stopped local model check"
+  },
+  "control_elapsed_seconds": 0.125
+}

@@ -1,0 +1,19 @@
+{
+  "verification_surface": "Actual SpeechChecks.cancel with isolated storage; same method awaited by the app control API.",
+  "phase": "Bengali transcription completed; English WAV generated; recognizer loaded.",
+  "recognizer": "Whisper large-v3 turbo \u00b7 CPU int8",
+  "workers_and_helpers_before_stop": [
+    {
+      "pid": 14732,
+      "created": 1792308567.483616
+    },
+    {
+      "pid": 33152,
+      "created": 1792308567.5004852
+    }
+  ],
+  "remaining_owned_pids": [],
+  "state": "cancelled",
+  "stop_seconds": 0.219,
+  "microphone_capturing": false
+}

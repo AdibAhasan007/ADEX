@@ -1,0 +1,21 @@
+Use case: ui-mockup.
+Asset type: High-fidelity Windows desktop home dashboard design for ADIX, version 1.
+Input image 1 is the approved visual reference. Evolve its exact original ADIX identity, dark cinematic teal/cyan holographic palette, central concentric segmented glowing energy ring with orbital traces, elegant readable typography, thin top bar, left navigation and right mission/conversation panel. Preserve the recognizable style the user liked. This is one polished DESIGN PREVIEW of desktop software, not functioning software.
+Create a single straight-on edge-to-edge app screen, landscape approximately 16:10 for a laptop. No physical monitor, no perspective, no collage, no alternate screens. Keep generous spacing, crisp readable text, consistent icon style, premium restrained glow, detailed original sci-fi HUD ring. No Iron Man/Marvel logos or characters. Do not replace the cinematic ring with a generic SaaS dashboard.
+
+Important updated requirements:
+The software takes TASK COMMANDS ONLY FROM THE OWNER'S VERIFIED VOICE. No editable chat box and no text-command entry. Do not display a falsely global permanently unlocked authentication state. No fabricated GPU utilization or match accuracy percentages. All sample tasks/conversation must sit under a small visible 'DESIGN PREVIEW' label.
+
+Layout and exact main copy:
+Top bar: original ADIX logo, 'ADIX' wordmark, 'PERSONAL AI'; small 'LOCAL MODE' label in the center. Right side 'OWNER VOICE ONLY', small profile 'ADIB', then window controls.
+Left rail: 'Assistant' selected; 'Projects'; 'Career'; 'Documents'; 'Media'; 'Activity'; 'Settings'. Bottom a quiet local hardware label 'RTX 4060' and 'LOCAL PROCESSING', not any fake measured load.
+Main center: heading 'Welcome back, Adib.' followed by 'Your voice. Your workspace.' The dominant middle ring is beautiful and intricately segmented, teal light with sparse warm pinpoints and fine orbital traces. Inside the stable center wordmark 'ADIX'; below it a small status pill 'LISTENING TO ADIB'. A readable small secondary caption just outside the ring says 'Voice matched for this request'. Depict this specific request's owner-verified listening state, not biometric certainty or global unlock.
+Beneath the ring, a single restrained line 'Speak to create, search or automate.' No clickable task-launch shortcuts, no fake controls that bypass voice.
+Right panel: top 'MISSION CONTROL' and small 'DESIGN PREVIEW'. Three sample task rows with ample spacing:
+'Portfolio website' / 'Checking responsive layout'
+'CV job search' / 'Queued'
+'iOS workspace' / 'Setup needed'
+Use small appropriate original line icons and unobtrusive textual status, no numerical progress percentages.
+Lower right panel heading 'CONVERSATION'. User sample bubble 'Build a portfolio website for me.' Assistant sample bubble 'I am preparing the pages and local preview.' Keep user/assistant hierarchy clear and text readable.
+Bottom main width: an elegant broad VOICE DOCK. Left static teal waveform, central non-editable live transcript 'Build a portfolio website for me.' Above or beside transcript small label 'VOICE TRANSCRIPT'. Right side clearly labeled 'Mute' and red-accented 'Stop' buttons. Microphone icon can appear, but do not show an editable placeholder or 'Send' button. Under the dock show 'Auto language' and carefully typeset 'বাংলা · English · हिन्दी'. Include a small status 'Mic on'. Bottom quiet footer 'Owner-verified requests only' and 'On-device processing'.
+All typography aligned, crisp at laptop scale. Avoid too many tiny ornamental labels. Use spacious panels and the approved aesthetic. Showcase believable desktop layout with a strong ring-centered hierarchy and practical voice controls. The screenshot is a still implying future voice-reactive animation, no animation claims in the picture.

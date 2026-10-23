@@ -1,0 +1,28 @@
+{
+  "attempted_date": "2026-10-19",
+  "timezone": "Asia/Dhaka",
+  "status": "blocked_by_browser_security_policy",
+  "target": "http://127.0.0.1:8765/",
+  "blocked_action": "Acquire the existing ADIX page through cua.getTab for final visual/playback/console QA after resuming.",
+  "policy_result": "Browser security URL policy did not grant authority to observe page content. No alternate browser surface or indirect browser access was attempted.",
+  "previous_authorized_observations": [
+    "Response language options were Auto language, বাংলা, English, with no Hindi.",
+    "Saved profile was Female · Heart / Rashmi.",
+    "Offline voice lab showed বাংলা · English and two fixed public phrases.",
+    "UI Run speech checks started the actual worker and disabled the profile while running."
+  ],
+  "current_non_browser_verification": {
+    "api_evidence": "bilingual-speech-check.json",
+    "backend_tests_passed": 89,
+    "frontend_jsdom_tests_passed": 35,
+    "typescript_vite_build": "passed",
+    "ruff": "passed"
+  },
+  "not_verified_in_final_browser_pass": [
+    "Completed two-row speech lab rendering after resume",
+    "Fresh playback meter and physical Stop interaction",
+    "Current browser console and viewport layout"
+  ],
+  "screenshot": null,
+  "next_action": "When normal browser access is available, verify the existing completed bn/en results, playback/Stop, current console and layout, then save a fresh screenshot. Do not rerun inference unless results changed or a failure requires it."
+}

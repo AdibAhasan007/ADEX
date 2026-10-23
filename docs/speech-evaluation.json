@@ -1,0 +1,89 @@
+{
+  "speech": {
+    "availability": {
+      "state": "ready",
+      "packages": {
+        "faster-whisper": "1.2.1",
+        "espeakng-loader": "0.2.4",
+        "kokoro-onnx": "0.6.1"
+      },
+      "model": "Whisper small · CPU int8",
+      "tts": "English: Kokoro George · British male · 0.94×; বাংলা/Hindi: baseline",
+      "local_only": true,
+      "message": "Offline assets verified. Real microphone quality is untested."
+    },
+    "check": {
+      "id": "fc8d5fd0-c9e4-4421-910f-36daeff16f82",
+      "state": "completed",
+      "started_at": "2026-10-16T17:57:18.848096+00:00",
+      "stage": "Synthetic checks finished. Review recognition and voice quality.",
+      "results": [
+        {
+          "id": "bn",
+          "language": "বাংলা",
+          "source_text": "আমি আপনার ব্যক্তিগত সহকারী। সব কাজ এই কম্পিউটারে হবে।",
+          "duration_seconds": 5.245,
+          "tts_seconds": 0.105,
+          "voice_profile": "eSpeak baseline · bn",
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "needs_review",
+            "expected_script_present": false,
+            "repetitive": true,
+            "normalized_source_match": false
+          },
+          "recognized_text": "Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣaṃ Ṣa",
+          "stt_seconds": 2.252,
+          "recognition_state": "completed"
+        },
+        {
+          "id": "en",
+          "language": "English",
+          "source_text": "Hello. I am your personal assistant. Your files stay on this computer.",
+          "duration_seconds": 4.757,
+          "tts_seconds": 2.51,
+          "voice_profile": "Kokoro George · British English · 0.94×",
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "source_matched",
+            "expected_script_present": true,
+            "repetitive": false,
+            "normalized_source_match": true
+          },
+          "recognized_text": "Hello, I am your personal assistant. Your files stay on this computer.",
+          "stt_seconds": 1.665,
+          "recognition_state": "completed"
+        },
+        {
+          "id": "hi",
+          "language": "हिन्दी",
+          "source_text": "नमस्ते। मैं आपका निजी सहायक हूँ। आपकी फाइलें इस कंप्यूटर पर रहेंगी।",
+          "duration_seconds": 6.003,
+          "tts_seconds": 0.009,
+          "voice_profile": "eSpeak baseline · hi",
+          "review": "Synthetic audio only. Listen and compare; real microphone quality is untested.",
+          "quality": {
+            "state": "needs_review",
+            "expected_script_present": true,
+            "repetitive": false,
+            "normalized_source_match": false
+          },
+          "recognized_text": "मैं अप्का निगी सवायक हु। अप्की पाई लेईस्कम प्युटर पर वेखेगी",
+          "stt_seconds": 4.29,
+          "recognition_state": "completed"
+        }
+      ],
+      "completed_at": "2026-10-16T17:57:31.892032+00:00",
+      "load_seconds": 1.203
+    }
+  },
+  "resources": {
+    "worker_peak_rss_bytes_sampled": 804155392,
+    "sampling_seconds": 0.5,
+    "ram_available_before_bytes": 3826495488,
+    "ram_available_after_bytes": 4059750400,
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 4
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "voice": "af_heart",
+  "model": "Kokoro v1.0 int8",
+  "language": "bn",
+  "text": "হ্যালো, আমি আপনার ব্যক্তিগত সহকারী। আজ আমরা কী তৈরি করব?",
+  "phonemes": "hˈælo, ˌami ˌapɔnˌaɾ bˈæktiɡˌɔto ʃˈɔhɔkˌaɾi ˈaɟ ˌamɔɾˌa kˈi tˈojɾi kˈɔɾɔb?",
+  "duration_seconds": 4.181,
+  "generation_seconds": 1.069,
+  "path": "C:\\Users\\prant\\.codex\\visualizations\\2026\\10\\15\\01a14058-69bc-75e3-a231-4aef2dd8bf89\\adix-code-qa\\heart-bengali-experimental.wav",
+  "status": "experimental_unsupported_language",
+  "note": "Bengali eSpeak phonemes with an English stock voice; native Bengali support and pronunciation quality are not established. No app setting changed."
+}

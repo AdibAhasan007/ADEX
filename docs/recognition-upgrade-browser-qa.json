@@ -1,0 +1,22 @@
+{
+  "verified_on": "2026-10-18 Asia/Dhaka",
+  "url": "http://127.0.0.1:8765/",
+  "production_build": true,
+  "available_recognizer": "Whisper large-v3 turbo · CPU int8",
+  "legacy_report_explicitly_marked_previous_revision": true,
+  "new_check_started_from_ui": true,
+  "profile_disabled_while_running": true,
+  "completed_check_recognizer": "Whisper large-v3 turbo · CPU int8",
+  "completed_profile": "female",
+  "bengali_result_in_bengali_script": true,
+  "bengali_and_hindi_mismatches_still_visible": true,
+  "bengali_playback_started": true,
+  "observed_playback_meter_level": 0.018752797236007344,
+  "physical_stop_returned_preview_to_idle": true,
+  "meter_level_after_stop": 0,
+  "viewport": {"width": 1280, "height": 720, "document_scroll_width": 1265},
+  "stop_bounds": {"top": 601.7291870117188, "bottom": 645.2604370117188, "left": 1129.510498046875, "right": 1212.0000839233398},
+  "console_warnings_or_errors": [],
+  "screenshot": "C:/Users/prant/.codex/visualizations/2026/10/15/01a14058-69bc-75e3-a231-4aef2dd8bf89/adix-code-qa/recognition-upgrade.png",
+  "scope": "Current default desktop viewport. No new narrow/mobile viewport verification, microphone capture or owner enrollment."
+}
