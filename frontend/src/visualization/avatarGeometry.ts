@@ -114,11 +114,16 @@ function corePoint(selector: number, u: number, v: number, w: number): Point {
 }
 
 /** Small curved ocular surfaces fill the mesh sockets; iris/pupil color is volumetric data. */
-function eyePoint(u: number, v: number) {
+function eyePoint(u: number, v: number, mode: VisualMode = "female") {
   const side = u < 0.5 ? -1 : 1;
   const across = fract(u * 2);
-  const x = (across * 2 - 1) * 0.135;
-  const y = (v * 2 - 1) * 0.048 * Math.sin(across * Math.PI);
+  let x = (across * 2 - 1) * 0.135;
+  let y = (v * 2 - 1) * 0.048 * Math.sin(across * Math.PI);
+  if (mode === "female") {
+    // Almond eye shape: subtle upward tilt towards the temple
+    const wingedLift = (across - 0.45) * 0.018;
+    y += wingedLift;
+  }
   const depth = Math.sqrt(Math.max(0.001, 0.145 ** 2 - x ** 2 - y ** 2));
   const radius = Math.hypot(x, y);
   const pigment: Point =
@@ -134,6 +139,61 @@ function eyePoint(u: number, v: number) {
   };
 }
 
+/**
+ * Sculpt the female bust particle distribution to match the facial proportions
+ * and features of female_face_identity_reference.jpg:
+ * - Slender, tapered feminine oval jawline and delicate rounded chin
+ * - High, soft rounded cheekbones
+ * - Slender, refined nasal bridge and neat tip
+ * - Defined lips with cupid's bow and gentle warm expression
+ */
+function applyFemaleIdentity(
+  point: Point,
+  normal: Point,
+): { point: Point; normal: Point } {
+  let [x, y, z] = point;
+  // Front facial planes
+  if (z > 0.15 && y > -0.45 && y < 1.25) {
+    // 1. Oval face contour with tapered feminine jawline
+    if (y < 0.35 && y > -0.32) {
+      const jawProgress = Math.max(0, Math.min(1, (0.35 - y) / 0.55));
+      const taper =
+        1.0 -
+        jawProgress * 0.11 * Math.exp(-(((Math.abs(x) - 0.32) / 0.22) ** 2));
+      x *= taper;
+    }
+
+    // 2. Delicate rounded chin
+    const chin = Math.exp(-((x / 0.13) ** 2 + ((y + 0.2) / 0.08) ** 2));
+    z += chin * 0.018;
+
+    // 3. High, soft cheekbones
+    const cheek = Math.exp(
+      -(((Math.abs(x) - 0.32) / 0.12) ** 2 + ((y - 0.42) / 0.13) ** 2),
+    );
+    z += cheek * 0.022;
+
+    // 4. Slender, refined nasal bridge and tip
+    if (Math.abs(x) < 0.14 && y > 0.18 && y < 0.68) {
+      const bridge = Math.exp(-((x / 0.09) ** 2 + ((y - 0.44) / 0.16) ** 2));
+      x *= 1.0 - bridge * 0.12;
+      const tip = Math.exp(-((x / 0.07) ** 2 + ((y - 0.26) / 0.065) ** 2));
+      z += tip * 0.02;
+    }
+
+    // 5. Defined lips with cupid's bow and subtle gentle upturn
+    const cornerSmile = Math.exp(
+      -(((Math.abs(x) - 0.17) / 0.07) ** 2 + ((y - 0.01) / 0.045) ** 2),
+    );
+    y += cornerSmile * 0.012;
+    z += cornerSmile * 0.008;
+
+    const cupid = Math.exp(-((x / 0.06) ** 2 + ((y - 0.045) / 0.025) ** 2));
+    y += cupid * 0.008;
+  }
+  return { point: [x, y, z], normal: unit(...normal) };
+}
+
 function facialPigment(
   point: Point,
   mode: "female" | "male",
@@ -143,7 +203,10 @@ function facialPigment(
   if (z < 0.4) return [variation * 0.9, variation * 0.96, variation];
   const lipY = mode === "female" ? 0.005 : -0.085;
   const lips = Math.exp(-((x / 0.21) ** 6 + ((y - lipY) / 0.055) ** 2));
-  const browY = 0.8 + 0.035 * Math.exp(-(((Math.abs(x) - 0.26) / 0.13) ** 2));
+  const browY =
+    mode === "female"
+      ? 0.81 + 0.04 * Math.exp(-(((Math.abs(x) - 0.28) / 0.12) ** 2))
+      : 0.8 + 0.035 * Math.exp(-(((Math.abs(x) - 0.26) / 0.13) ** 2));
   const brows = Math.exp(
     -(((Math.abs(x) - 0.28) / 0.17) ** 6 + ((y - browY) / 0.028) ** 2),
   );
@@ -179,11 +242,14 @@ export function createParticleShape(
     } else {
       const hair = selector < 0.29;
       const eye = !hair && selector < 0.307;
-      const sample = hair
+      let sample = hair
         ? sampleHair(mode, u, v, w)
         : eye
-          ? eyePoint(u, v)
+          ? eyePoint(u, v, mode)
           : surfacePoint(mode === "female" ? FEMALE_BUST : MALE_BUST, u, v, w);
+      if (mode === "female" && !hair && !eye) {
+        sample = applyFemaleIdentity(sample.point, sample.normal);
+      }
       ({ point, normal } = sample);
       surfaces[i] = hair ? 1 : 0;
       const variation = 0.82 + random() * 0.18;
@@ -193,7 +259,7 @@ export function createParticleShape(
           : facialPigment(point, mode, variation),
         i * 3,
       );
-      if (eye) colors.set(eyePoint(u, v).pigment, i * 3);
+      if (eye) colors.set(eyePoint(u, v, mode).pigment, i * 3);
       // Broad, smoothly tapered amplitude response on existing facial surface particles.
       if (!hair && point[2] > 0.48)
         regions[i] = Math.max(

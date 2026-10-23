@@ -145,8 +145,33 @@ export const api = {
   getMediaStatus: () => request<MediaToolStatus>("media/status"),
   probeMedia: (filePath: string) =>
     mutate<any>("media/probe", "POST", { file_path: filePath }),
+  uploadMedia: async (file: File): Promise<{ file_path: string; file_name: string; size_bytes: number }> => {
+    const session = await request<{ token: string }>("session");
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetch("/api/media/upload", {
+      method: "POST",
+      headers: {
+        "x-adix-token": session.token,
+      },
+      body: formData,
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ detail: "Upload failed" }));
+      throw new Error(err.detail || `Upload failed with HTTP ${res.status}`);
+    }
+    return res.json();
+  },
   transformMedia: (inputPath: string, outputPath: string, operation: string, params: Record<string, any> = {}) =>
     mutate<any>("media/transform", "POST", { input_path: inputPath, output_path: outputPath, operation, params }),
+  getLiveWeather: (city: string = "Dhaka") =>
+    request<any>(`live/weather?city=${encodeURIComponent(city)}`),
+  getLiveForex: (base: string = "USD") =>
+    request<any>(`live/forex?base=${encodeURIComponent(base)}`),
+  getLiveGold: () =>
+    request<any>("live/gold"),
+  getLiveSearch: (q: string) =>
+    request<any>(`live/search?q=${encodeURIComponent(q)}`),
   summarizeDocument: (text: string) =>
     mutate<DocumentSummary>("documents/summarize", "POST", { text }),
   draftEmail: (intent: string, recipient: string = "", tone: string = "professional", context: string = "") =>

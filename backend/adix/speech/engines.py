@@ -89,7 +89,10 @@ def synthesize(text: str, language: str) -> bytes:
             writer.setnchannels(1)
             writer.setsampwidth(2)
             writer.setframerate(_rate)
-            writer.writeframes(b"".join(chunks))
+            raw_pcm = b"".join(chunks)
+            if len(raw_pcm) < _rate * 2:
+                raw_pcm += b"\x00" * (_rate * 2 - len(raw_pcm))
+            writer.writeframes(raw_pcm)
         result = output.getvalue()
         decode_pcm(result)
         return result

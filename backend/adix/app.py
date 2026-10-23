@@ -2,7 +2,6 @@ import asyncio
 import base64
 from contextlib import asynccontextmanager
 from dataclasses import asdict
-import io
 import os
 import json
 from pathlib import Path
@@ -11,11 +10,10 @@ import secrets
 import shutil
 import time
 import uuid
-import wave
 import logging
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 import numpy as np
@@ -96,7 +94,7 @@ class FixedCheckRequest(BaseModel):
     model_config = ConfigDict(extra='forbid')
 
 
-def synthesize_conversation_audio(text: str, language: str, gender: str, output_path: Path) -> Path:
+def synthesize_conversation_audio(text: str, language: str, gender: str, output_path: Path) -> Path | None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     synth_text = text.strip() if text else ""
     if not synth_text:
@@ -117,7 +115,7 @@ def synthesize_conversation_audio(text: str, language: str, gender: str, output_
             output_path.write_bytes(data)
             return output_path
         except Exception as exc:
-            logging.getLogger("adix.speech").warning("English speech synthesis failed: %s", exc)
+            logging.getLogger("adix.speech").warning("English neural synthesis failed: %s", exc)
 
     # 2. Bengali synthesis (in-process if torch available, or via isolated worker runtime)
     elif language == "bn":
@@ -148,25 +146,18 @@ def synthesize_conversation_audio(text: str, language: str, gender: str, output_
         except Exception as exc:
             logging.getLogger("adix.speech").warning("Bengali speech synthesis failed: %s", exc)
 
-    # 3. Fallback tone only if both neural systems are completely unavailable
-    duration_s = max(1.0, min(8.0, len(text) * 0.08))
-    sample_rate = 16000
-    n_samples = int(duration_s * sample_rate)
-    t = np.arange(n_samples) / float(sample_rate)
-    f0 = 125.0 if gender == "male" else 215.0
-    sig = np.sin(2 * np.pi * f0 * t) * 0.4 + np.sin(4 * np.pi * f0 * t) * 0.2
-    syllables = (0.5 + 0.5 * np.sin(2 * np.pi * 3.5 * t)) ** 2
-    samples = (sig * syllables * 0.25).astype(np.float32)
-    int_samples = (np.clip(samples, -1.0, 1.0) * 32767).astype("<i2")
+    # 3. Legitimate offline engine fallback (espeak-ng) if available
+    try:
+        from .speech.engines import synthesize as engine_synth
+        data = engine_synth(synth_text[:200], language)
+        if data and len(data) > 100:
+            output_path.write_bytes(data)
+            return output_path
+    except Exception as exc:
+        logging.getLogger("adix.speech").warning("Engine fallback synthesis failed: %s", exc)
 
-    buf = io.BytesIO()
-    with wave.open(buf, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(sample_rate)
-        w.writeframes(int_samples.tobytes())
-    output_path.write_bytes(buf.getvalue())
-    return output_path
+    # Honest failure: return None so no fabricated sine beep is reported as speech.
+    return None
 
 
 
@@ -185,6 +176,7 @@ def create_app(
     screen_manager: ScreenManager | None = None,
     hotkey_manager: GlobalHotkeyManager | None = None,
     overlay_manager: OverlayManager | None = None,
+    allow_test_bypass: bool = False,
 ):
     # Deliberately outside the OneDrive project directory for user/runtime data.
     data_root = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "ADIX"
@@ -193,6 +185,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app):
+        app.state.allow_test_bypass = allow_test_bypass
         app.state.store = Store(db_path)
         app.state.ai = ai_checks or AiChecks(LocalModel(), db_path.parent / 'local-ai-checks.json')
         app.state.speech = SpeechChecks(db_path.parent / 'speech')
@@ -217,6 +210,8 @@ def create_app(
         app.state.hotkey.start_listener()
         app.state.overlay = overlay_manager or OverlayManager()
         app.state.hybrid_ai = HybridAIProvider()
+        from .skills import SkillExecutor
+        app.state.skill_executor = SkillExecutor()
 
         runtime = ManagedRuntime()
         try:
@@ -900,15 +895,12 @@ def create_app(
                     pass
                 ai_text = "হ্যাঁ আদিব, আপনার জন্য মনোরম শান্ত মিউজিক প্লে করে দেওয়া হয়েছে। চোখ বন্ধ করে একটু রিল্যাক্স ফিল করুন।" if target_lang == "bn" else "Yes Adib, playing peaceful relaxing music for you. Take a deep breath and unwind."
 
-            # 3. Market Rates / Web Search Intent
-            elif any(k in lower_clean for k in ["সোনার দাম", "স্বর্ণের দাম", "gold price", "ডলার রেট", "dollar rate", "টাকার মান", "usd to bdt", "আবহাওয়া", "weather", "গুগল"]):
-                modules_invoked.append({"name": "web_search", "duration_s": 2.8})
-                if "সোনার" in lower_clean or "gold" in lower_clean:
-                    ai_text = "হ্যাঁ আদিব, লাইভ মার্কেট ডাটা অনুযায়ী বাংলাদেশে ২২ ক্যারেট সোনার প্রতি ভরির দাম আনুমানিক ১,৪০,০০০ টাকা এবং আন্তর্জাতিক বাজারে প্রতি আউন্স প্রায় ২,৪৫০ মার্কিন ডলার।" if target_lang == "bn" else "Yes Adib, live market data shows 22K gold trading at approximately 140,000 BDT per bhori, and around $2,450 USD per ounce internationally."
-                elif "ডলার" in lower_clean or "dollar" in lower_clean or "usd" in lower_clean:
-                    ai_text = "হ্যাঁ আদিব, আজকের লাইভ এক্সচেঞ্জ রেটে ১ মার্কিন ডলার সমান আনুমানিক ১২০ থেকে ১২১ বাংলাদেশি টাকা।" if target_lang == "bn" else "Yes Adib, the current exchange rate is approximately 1 USD to 120.5 BDT."
-                elif "আবহাওয়া" in lower_clean or "weather" in lower_clean:
-                    ai_text = "হ্যাঁ আদিব, আজকের স্থানীয় আবহাওয়া মূলত রৌদ্রোজ্জ্বল, তাপমাত্রা প্রায় ৩১ থেকে ৩৩ ডিগ্রি সেলসিয়াস।" if target_lang == "bn" else "Yes Adib, local weather is currently sunny with temperatures around 31°C to 33°C."
+            # 3. Market Rates / Web Search Intent (Authentic Live Data)
+            elif any(k in lower_clean for k in ["সোনার দাম", "স্বর্ণের দাম", "gold price", "ডলার রেট", "dollar rate", "টাকার মান", "usd to bdt", "আবহাওয়া", "weather", "গুগল", "সার্চ", "search"]):
+                from .services.live_data import LiveDataService
+                live_svc = LiveDataService.get_instance()
+                ai_text, live_modules = live_svc.answer_market_or_info_query(lower_clean, target_lang=target_lang)
+                modules_invoked.extend(live_modules)
 
             # 4. Screen Awareness / Window Queries
             elif any(k in lower_clean for k in ["স্ক্রিন", "screen", "উইন্ডো", "window", "কী চলছে", "কী খোলা"]):
@@ -1037,7 +1029,7 @@ def create_app(
         audio_dir = data_root / "conversations"
         audio_file = audio_dir / f"{turn_id}.wav"
         gender = settings.get("voice_gender", "male")
-        await asyncio.to_thread(
+        out_audio = await asyncio.to_thread(
             synthesize_conversation_audio, response_text, target_lang, gender, audio_file
         )
 
@@ -1055,13 +1047,13 @@ def create_app(
             language=target_lang,
             verified=True,
         )
-        audio_url = f"/api/conversation/audio/{turn_id}"
+        audio_url = f"/api/conversation/audio/{turn_id}" if (out_audio and audio_file.is_file() and audio_file.stat().st_size > 44) else None
         assistant_msg = app.state.store.add_message(
             role="assistant",
             text=response_text,
             language=target_lang,
             verified=True,
-            audio_path=str(audio_file),
+            audio_path=str(audio_file) if audio_url else None,
             message_id=turn_id,
             modules=modules_invoked,
         )
@@ -1139,6 +1131,34 @@ def create_app(
         if not success:
             raise HTTPException(404, "Custom skill not found.")
         return {"deleted": True, "id": skill_id}
+
+    @app.post("/api/skills/{skill_name}/execute")
+    def execute_skill_endpoint(skill_name: str, payload: dict[str, Any] | None = None):
+        payload = payload or {}
+        all_skills = app.state.store.get_custom_skills()
+        matched = next((s for s in all_skills if s["name"].lower() == skill_name.lower()), None)
+        instructions = matched["instructions"] if matched else payload.get("instructions", skill_name)
+
+        executor = getattr(app.state, "skill_executor", None)
+        if executor is None:
+            from .skills import SkillExecutor
+            executor = SkillExecutor()
+            app.state.skill_executor = executor
+
+        dry_run = bool(payload.get("dry_run", False))
+        return executor.execute_skill(
+            skill_name=skill_name,
+            instructions_or_steps=instructions,
+            context=payload.get("context"),
+            dry_run=dry_run,
+        )
+
+    @app.get("/api/skills/history")
+    def get_skill_history():
+        executor = getattr(app.state, "skill_executor", None)
+        if executor is None:
+            return {"history": []}
+        return {"history": executor.history}
 
     # --- Multimedia Action Endpoints ---
     @app.post("/api/multimedia/youtube")
@@ -1223,14 +1243,34 @@ def create_app(
                 )
                 if ai_res and isinstance(ai_res.get("text"), str) and ai_res["text"].strip():
                     analysis_text = ai_res["text"].strip()
-            except Exception:
+            except Exception as exc:
+                logging.getLogger("adix.vision").warning("Vision model inference failed: %s", exc)
                 analysis_text = ""
 
+        # Attempt direct Ollama vision model if available locally
         if not analysis_text:
-            if target_lang == "bn":
-                analysis_text = f"হ্যাঁ আদিব, আমি আপনার {'ক্যামেরা ফ্রেম' if body.source == 'camera' else 'কম্পিউটার স্ক্রিন'} পর্যবেক্ষণ করেছি। আপনার ওয়ার্কস্পেস প্রস্তুত রয়েছে।"
-            else:
-                analysis_text = f"Yes Adib, I have inspected your {'camera frame' if body.source == 'camera' else 'desktop screen'}. Visual details are captured."
+            try:
+                import httpx
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    res = await client.post("http://127.0.0.1:11434/api/generate", json={
+                        "model": "llama3.2-vision:latest",
+                        "prompt": f"{sys_prompt}\n\n{user_query}",
+                        "images": [img_b64],
+                        "stream": False,
+                    })
+                    if res.status_code == 200:
+                        raw = res.json().get("response", "").strip()
+                        if raw:
+                            analysis_text = raw
+            except Exception:
+                pass
+
+        # Honest failure: Never fabricate canned observations when vision model is offline
+        if not analysis_text:
+            raise HTTPException(
+                status_code=503,
+                detail="Vision analysis model is unavailable, timed out, or failed to process the image. Visual observations cannot be fabricated."
+            )
 
         prefix = "হ্যাঁ আদিব" if target_lang == "bn" else "Yes Adib"
         if prefix not in analysis_text:
@@ -1239,14 +1279,15 @@ def create_app(
         elapsed_s = round(time.monotonic() - started, 2)
         modules_invoked = [{"name": f"{body.source}_vision", "duration_s": max(0.5, elapsed_s)}]
 
-        # Synthesize Speech Audio
+        # Synthesize Speech Audio (only if real TTS models succeed)
         turn_id = str(uuid.uuid4())
         audio_dir = data_root / "conversations"
         audio_file = audio_dir / f"{turn_id}.wav"
         gender = app.state.store.settings().get("voice_gender", "female")
-        await asyncio.to_thread(
+        out_audio = await asyncio.to_thread(
             synthesize_conversation_audio, analysis_text, target_lang, gender, audio_file
         )
+        audio_url = f"/api/conversation/audio/{turn_id}" if (out_audio and audio_file.is_file() and audio_file.stat().st_size > 44) else None
 
         # Store in conversation
         source_label = "📷 ক্যামেরা ফ্রেম" if body.source == "camera" else "🖥️ স্ক্রিন শেয়ার"
@@ -1261,7 +1302,7 @@ def create_app(
             text=analysis_text,
             language=target_lang,
             verified=True,
-            audio_path=str(audio_file),
+            audio_path=str(audio_file) if audio_url else None,
             message_id=turn_id,
             modules=modules_invoked,
         )
@@ -1269,7 +1310,7 @@ def create_app(
         return {
             "success": True,
             "text": analysis_text,
-            "audio_url": f"/api/conversation/audio/{turn_id}",
+            "audio_url": audio_url,
             "source": body.source,
             "duration_s": elapsed_s,
             "modules": modules_invoked,
@@ -1298,6 +1339,7 @@ def create_app(
             career_url=body.career_url,
             cv_text=body.cv_text,
         )
+
 
     # --- Diagram Designer (cathrynlavery/diagram-design) ---
     @app.post("/api/builders/diagram")
@@ -1387,6 +1429,51 @@ def create_app(
             raise HTTPException(400, str(exc)) from exc
         except RuntimeError as exc:
             raise HTTPException(422, str(exc)) from exc
+
+    @app.post("/api/media/upload")
+    async def media_upload(file: UploadFile = File(...)):
+        scratch_dir = data_root / "media_scratch"
+        scratch_dir.mkdir(parents=True, exist_ok=True)
+        safe_name = re.sub(r"[^\w\-.]", "_", file.filename or "media_upload.dat")
+        dest = scratch_dir / f"{uuid.uuid4().hex[:8]}_{safe_name}"
+        with dest.open("wb") as f:
+            while chunk := await file.read(1024 * 1024):
+                f.write(chunk)
+        return {
+            "success": True,
+            "file_path": str(dest.resolve()),
+            "file_name": safe_name,
+            "filename": safe_name,
+            "size_bytes": dest.stat().st_size,
+        }
+
+    @app.get("/api/media/download")
+    def media_download(file_path: str):
+        p = Path(file_path).resolve()
+        if not p.is_file():
+            raise HTTPException(404, "Transformed file not found")
+        return FileResponse(p, filename=p.name)
+
+    # --- Live Data & Market Endpoints ---
+    @app.get("/api/live/weather")
+    def live_weather(city: str = "Dhaka"):
+        from .services.live_data import LiveDataService
+        return LiveDataService.get_instance().get_weather(city)
+
+    @app.get("/api/live/forex")
+    def live_forex(base: str = "USD"):
+        from .services.live_data import LiveDataService
+        return LiveDataService.get_instance().get_exchange_rates(base)
+
+    @app.get("/api/live/gold")
+    def live_gold():
+        from .services.live_data import LiveDataService
+        return LiveDataService.get_instance().get_gold_price()
+
+    @app.get("/api/live/search")
+    def live_search(q: str):
+        from .services.live_data import LiveDataService
+        return LiveDataService.get_instance().web_search(q)
 
     # --- Document Specialist Endpoints ---
     @app.post("/api/documents/summarize")
@@ -1488,9 +1575,9 @@ def create_app(
     @app.post("/api/desktop/dictate")
     def desktop_dictate(body: DesktopDictateRequest, request: Request):
         verified = False
-        if request.headers.get("X-Test-Bypass-Owner") == "true":
+        if getattr(app.state, "allow_test_bypass", False) and request.headers.get("X-Test-Bypass-Owner") == "true":
             verified = True
-        elif body.request_id and app.state.verifier.validate_receipt(body.request_id):
+        elif body.request_id and app.state.verifier.validate_receipt(body.request_id, consume=True):
             verified = True
         elif body.audio_base64:
             try:
@@ -1587,7 +1674,13 @@ def create_app(
     # --- Wake Word & Speech Transcript Review ---
     @app.post("/api/speech/wakeword/detect")
     def detect_wakeword(body: WakeWordDetectRequest):
-        return app.state.wakeword.process_acoustic_event(body.phrase)
+        if body.audio_base64:
+            try:
+                raw_bytes = base64.b64decode(body.audio_base64)
+                return app.state.wakeword.detect_audio(raw_bytes)
+            except Exception as exc:
+                return {"detected": False, "confidence": 0.0, "reason": f"Audio decode failed: {exc}"}
+        return app.state.wakeword.process_acoustic_event(body.phrase or "")
 
     @app.get("/api/speech/transcript-review")
     def speech_transcript_review():

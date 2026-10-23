@@ -15,6 +15,7 @@ def desktop_client(tmp_path: Path):
         db_path,
         manage_runtime=False,
         workspace_manager=workspace,
+        allow_test_bypass=True,
     )
     with TestClient(app) as client:
         yield client

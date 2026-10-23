@@ -210,8 +210,48 @@ class CareerSpecialist:
         return results
 
     @classmethod
+    def fetch_live_roles(cls, query: str = "", limit: int = 30) -> list[dict[str, Any]]:
+        """Fetch authentic live job vacancies from Arbeitnow open public API."""
+        import httpx
+        url = "https://www.arbeitnow.com/api/job-board-api"
+        try:
+            with httpx.Client(timeout=6.0) as client:
+                res = client.get(url)
+                if res.status_code == 200:
+                    data = res.json()
+                    jobs = data.get("data", [])
+                    live_roles = []
+                    for job in jobs[:limit]:
+                        desc = job.get("description", "")
+                        tags = job.get("tags", [])
+                        req_skills = cls.extract_skills(desc + " " + " ".join(tags))
+                        if not req_skills:
+                            req_skills = ["Software Engineering", "Problem Solving"]
+                        clean_desc = re.sub(r"<[^>]+>", " ", desc).strip()
+                        clean_desc = " ".join(clean_desc.split())[:280] + "..."
+                        live_roles.append({
+                            "id": f"live-{job.get('slug', '')[:32]}",
+                            "title": job.get("title", "Software Engineer"),
+                            "company": job.get("company_name", "Tech Company"),
+                            "location": job.get("location", "Remote"),
+                            "career_url": job.get("url", "https://www.arbeitnow.com"),
+                            "required_skills": req_skills,
+                            "description": clean_desc,
+                            "source": "Arbeitnow Live API",
+                            "remote": bool(job.get("remote", True)),
+                        })
+                    if live_roles:
+                        return live_roles
+        except Exception:
+            pass
+        return []
+
+    @classmethod
     def get_curated_roles(cls) -> list[dict[str, Any]]:
-        """Return available curated tech roles."""
+        """Return available live or curated tech roles."""
+        live = cls.fetch_live_roles(limit=15)
+        if live:
+            return live + list(CURATED_ROLES)
         return list(CURATED_ROLES)
 
     @classmethod

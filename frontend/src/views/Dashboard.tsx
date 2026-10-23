@@ -881,6 +881,7 @@ export function Dashboard({
           level={state.ringLevel}
           state={state.ringState}
           spectrumData={spectrumData}
+          forceMode="core"
         />
         <div className="circuit-hud-bar" role="toolbar" aria-label="HUD circuit controls">
           <button

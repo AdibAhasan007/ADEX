@@ -130,7 +130,8 @@ class DesktopActionRequest(BaseModel):
 
 class WakeWordDetectRequest(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    phrase: str
+    phrase: str | None = None
+    audio_base64: str | None = None
 
 
 class DesktopDictateRequest(BaseModel):

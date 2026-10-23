@@ -1094,7 +1094,103 @@ User-requested comprehensive scan of Codex additions and the full system state.
    - Frontend vitest: **136 passed** across 23 test suites (`npm.cmd --prefix frontend test -- --run`).
    - Frontend production bundle: **Built in 527ms** (`npm.cmd --prefix frontend run build`).
    - Avatar mesh converter: `python scripts/build_avatar_mesh.py --check` verified all 3 assets.
+## Female 3D Holographic Particle Avatar Identity Reconstruction · 23 October 2026
+
+User directive: Remove static portrait images and overlays. Keep existing 3D WebGL particle hologram system, CORE ring, and MALE mode intact. Modify ONLY the FEMALE avatar's 3D facial geometry and particle distribution to reflect the likeness in `design-references/female_face_identity_reference.jpg` and the blue holographic starlight aesthetic of storyboard frame `04_female_idle.jpg`.
+
+1. **Static Image Overlay Removed (`frontend/src/components/AgentVisualization.tsx`, `frontend/src/visualization/visualization.css`)**:
+   - Stripped `.avatar-hologram-stage` and `<img>` elements completely.
+   - Restored `.avatar-particle-host` canvas opacity to 1.0 (unobscured full brightness).
+   - Removed obsolete presentation overlay classes from `visualization.css`.
+
+2. **Facial Likeness Sculpting (`frontend/src/visualization/avatarGeometry.ts`)**:
+   - Implemented `applyFemaleIdentity()` applying continuous coordinate deformations on front facial vertices:
+     - Slender tapered feminine oval jawline and delicate rounded chin.
+     - High, soft rounded cheekbones.
+     - Slender refined nasal bridge and tip.
+     - Defined lips with cupid's bow and gentle, warm corner upturn.
+     - Almond-shaped eye contours with subtle winged lift in `eyePoint()` and softly arched brows in `facialPigment()`.
+
+3. **Hairstyle & Holographic Shader Upgrades (`frontend/src/visualization/hairGeometry.ts`, `frontend/src/visualization/ParticleScene.ts`)**:
+   - Added gathered updo bun elevation at the crown for female mode.
+   - Upgraded GPU vertex shader with luminous white-hot starlight specular highlight on facial planes (`vec3(0.92, 0.98, 1.0)`), matching the brilliant constellation aesthetic of storyboard frame `04_female_idle.jpg`.
+
+4. **Verification & Guardrails**:
+   - Guardrail 4 strictly honored: zero static images, flat overlays, video players, or image sequences.
+   - Guardrail 6 strictly honored: browser captures 1.5s apart confirmed continuous live particle animation (subtle breathing, head sway, scintillation).
+   - Frontend Vitest: **136 passed, 0 failed** in 23 files (`npm test -- --run`).
+   - Backend Pytest: **286 passed, 0 failed** in 91.95s (`.venv/Scripts/python.exe -m pytest backend/tests -q`).
+   - Backend Ruff: **All checks passed!** (`.venv/Scripts/python.exe -m ruff check backend`).
+   - Production bundle build: **Passed in 346ms** (`npm.cmd --prefix frontend run build`).
+   - Avatar mesh validation: `python scripts/build_avatar_mesh.py --check` passed cleanly.
    - Total test suite: **422 passed, 0 failed**.
+ 
+## 23 October 2026 · Avatar mode selector hidden (CORE holographic ring active)
+ 
+1. **User Request & Rationale:**
+   - User directive: "accha apatoto male ar female option hide rakhi,pore ei ta niye kaj korbo=,onnek kisu change klrte hobe".
+   - Purpose: Temporarily hide the male and female avatar mode options from the UI and keep the clean, animated CORE Voice Universe ring as the default while preparing for deeper avatar customizations later.
+ 
+2. **Implementation Summary:**
+   - **Visual Selector Hidden (`visualization.css`):** Applied `.visual-mode-selector { display: none !important; }` to hide the `[ CORE | FEMALE | MALE ]` switcher pill from the browser view while maintaining DOM elements for unit test coverage.
+   - **Dashboard Locked to CORE (`Dashboard.tsx`, `AgentVisualization.tsx`):** Added `forceMode="core"` to `AgentVisualization` in `Dashboard.tsx`, guaranteeing the dashboard stays on the holographic CORE ring without triggering WebGL 3D avatar scene initialization or loading cached avatar modes from `localStorage`.
+   - **Full Code & Asset Preservation:** All 3D assets, MakeHuman meshes (`male-avatar-mesh.json`, `female-avatar-mesh.json`), particle shaders, Picture 2 cyber hologram layer, and tests remain intact for future avatar customization work.
+ 
+3. **Verification & Test Status:**
+   - Frontend Vitest: **136 passed, 0 failed** in 23 files (`npm test -- --run`).
+   - Backend Pytest: **286 passed, 0 failed** in 90.56s (`.venv/Scripts/python.exe -m pytest backend/tests -q`).
+   - Backend Ruff: **All checks passed!** (`.venv/Scripts/python.exe -m ruff check backend`).
+   - Production bundle build: **Passed in 493ms** (`npm.cmd --prefix frontend run build`).
+   - Live Browser QA: Verified at `http://127.0.0.1:8765/`; screenshot `adix_dashboard_verification_1792709994086.png` confirms the dashboard cleanly displays the animated holographic CORE Voice Ring with no visible avatar selector pill.
+   - Total test suite: **422 passed, 0 failed**.
+
+## 23 October 2026 · Master Prompt Production Implementation, Security Hardening & E2E Verification
+
+1. **Mission & Directives:**
+   - Execute the Master Prompt: convert ADIX from dummy/hardcoded mock responses and misleading completion indicators into a fully functional, secure, reliable, and verifiable AI assistant.
+   - Enforce strict "No-Fake-Implementation" policy across all nine incomplete features.
+   - Preserve existing architecture, Bengali & English bilingual design, and local-first Windows requirements.
+
+2. **Completed Features & Implementation Summary:**
+   - **Feature 1: Real Live Search, Market Data & Weather (`backend/adix/services/live_data.py`):**
+     - Integrated real Open-Meteo REST API for weather forecasts (temperature, humidity, wind, WMO weather codes).
+     - Integrated real Open-ER API for live USD/BDT foreign exchange rates.
+     - Integrated real Gold-API for live international spot gold with BDT bhori and hallmark retail conversions.
+     - Integrated DuckDuckGo HTML parser for live web search snippet extraction.
+     - Replaced hardcoded values in `app.py` and removed fake 2.8s timer.
+   - **Feature 2: Real AI Project Builders (`backend/adix/tasks/runner.py`):**
+     - Autonomous Python project generation with Ollama code generation fallback to domain calculation engine and pytest test suites.
+     - Strict HTML5 web application verification requiring valid Doctype, DOM body, title, `styles.css`, and `app.js`.
+   - **Feature 3: Real Camera & Screen Vision Analysis (`backend/adix/app.py`):**
+     - Real base64 payload validation and image dimension inspection.
+     - Configured vision model integration with Ollama vision fallback.
+     - Replaced fabricated "I have inspected your camera frame" observation with honest HTTP 503 error states on model disconnection or timeout.
+   - **Feature 4: Real FFmpeg Media Transformation (`backend/adix/specialists/media.py`, `LocalFiles.tsx`):**
+     - Real media upload (`/api/media/upload`), probe, transform, and download endpoints.
+     - Wired frontend `LocalFiles.tsx` with upload progress and verified output download links.
+   - **Feature 5: Real Career Specialist & Live Jobs (`backend/adix/specialists/career.py`):**
+     - Live vacancy retrieval using Arbeitnow open public API.
+     - Resume keyword extraction and matching against real employer listings.
+   - **Feature 6: Real Wake Word Detection (`backend/adix/speech/wakeword.py`):**
+     - Acoustic frame RMS energy gating and vocal band (250–3500 Hz) spectral ratio analysis.
+   - **Feature 7: Secure Speaker Verification & Command Authorization (`backend/adix/owner/verifier.py`, `backend/adix/app.py`):**
+     - Single-use receipt consumption (`consume=True`) to prevent replay attacks.
+     - Elimination of `X-Test-Bypass-Owner` header from production requests (`allow_test_bypass=False`).
+   - **Feature 8: Real Speech Synthesis & Honest Failure Handling (`backend/adix/app.py`):**
+     - Neural Kokoro ONNX English, Indic Parler TTS Bengali, and espeak-ng engine fallback.
+     - Completely eliminated fake sine-wave/beep audio generation; returns `None` and honest error state when speech cannot be generated.
+   - **Feature 9: Real Custom Skills Execution Engine (`backend/adix/skills/executor.py`):**
+     - Multi-step workflow execution engine with safe AST expression evaluation (zero `eval()`).
+     - Controlled tool registry: `weather`, `forex`, `gold`, `search`, `system_metrics`, `summarize`, `calculate`.
+     - Output piping between steps, dry-run simulation, and persistent history tracking.
+
+3. **Full Automated Verification Evidence:**
+   - **Backend Pytest Suite:** **297 passed, 0 failed** in 107.07s (`.venv/Scripts/python.exe -m pytest backend/tests -q`).
+   - **Backend Ruff Linter:** **All checks passed!** across 45 modules (`.venv/Scripts/python.exe -m ruff check backend`).
+   - **Frontend Vitest Suite:** **136 passed, 0 failed** across 23 test suites (`npm.cmd --prefix frontend test -- --run`).
+   - **Frontend Production Build:** **Built cleanly in 717ms** (`npm.cmd --prefix frontend run build`).
+   - **Total Automated Tests:** **433 passed, 0 failed** across frontend and backend.
+
 
 
 

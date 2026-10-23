@@ -31,19 +31,6 @@
   height: 100%;
   max-height: none;
 }
-.avatar-particle-host {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0.3;
-}
-.avatar-particle-host canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
 /* Photorealistic Cyber Hologram Presentation Layer (Picture 2 Design) */
 .avatar-hologram-stage {
   position: absolute;
@@ -138,6 +125,21 @@
   pointer-events: none;
 }
 
+/* 3D Moving Particle Cloud Overlay (Screen Blend Mode for luminous hologram dots) */
+.avatar-particle-host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  mix-blend-mode: screen;
+  opacity: 0.92;
+}
+.avatar-particle-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .avatar-state-caption {
   position: absolute;
   bottom: 0;
@@ -216,9 +218,7 @@
 
 /* Picture 2 Glassmorphic Cyber Mode Selector */
 .visual-mode-selector {
-  flex: none;
-  position: relative;
-  display: grid;
+  display: none !important;
   grid-template-columns: repeat(3, 1fr);
   width: min(100%, 310px);
   margin-top: 10px;

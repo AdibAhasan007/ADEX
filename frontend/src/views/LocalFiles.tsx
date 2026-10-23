@@ -545,6 +545,8 @@ export function Media() {
   const [playbackError, setPlaybackError] = useState("");
   const [mediaStatus, setMediaStatus] = useState<MediaToolStatus | null>(null);
   const [transformNotice, setTransformNotice] = useState("");
+  const [isTransforming, setIsTransforming] = useState(false);
+  const [transformedOutput, setTransformedOutput] = useState<{ path: string; size: number } | null>(null);
   const [transformOp, setTransformOp] = useState<"trim" | "extract_audio" | "convert">("trim");
   const [trimStart, setTrimStart] = useState("0");
   const [trimEnd, setTrimEnd] = useState("");
@@ -561,20 +563,61 @@ export function Media() {
         setDuration(null);
         setPlaybackError("");
         setTransformNotice("");
+        setTransformedOutput(null);
       }
     });
   };
 
-  const handleApplyTransform = () => {
+  const handleApplyTransform = async () => {
     if (!mediaStatus?.ffmpeg) {
       setTransformNotice(
         "FFmpeg is not installed on PATH. Run `winget install Gyan.FFmpeg` on Windows to enable local media transformation.",
       );
       return;
     }
-    setTransformNotice(
-      `Transform staged: ${transformOp.toUpperCase()} operation scheduled for execution in local workspace.`,
-    );
+    if (!media?.file) {
+      setTransformNotice("Please open a valid local media file first.");
+      return;
+    }
+
+    setIsTransforming(true);
+    setTransformNotice(`Processing ${transformOp.toUpperCase()} with local FFmpeg...`);
+    setTransformedOutput(null);
+
+    try {
+      // 1. Upload file to local media scratch space
+      const uploadRes = await api.uploadMedia(media.file);
+
+      // 2. Prepare output path
+      const baseName = media.file.name.replace(/\.[^/.]+$/, "");
+      const ext = transformOp === "extract_audio" ? audioFormat : "mp4";
+      const outFileName = `${baseName}_${transformOp}.${ext}`;
+      const slashIdx = Math.max(uploadRes.file_path.lastIndexOf("\\"), uploadRes.file_path.lastIndexOf("/"));
+      const outDir = slashIdx !== -1 ? uploadRes.file_path.substring(0, slashIdx) : ".";
+      const outputPath = `${outDir}/${outFileName}`;
+
+      // 3. Parameters
+      const params: Record<string, any> = {};
+      if (transformOp === "trim") {
+        params.start_sec = parseFloat(trimStart) || 0;
+        if (trimEnd && parseFloat(trimEnd) > 0) {
+          params.end_sec = parseFloat(trimEnd);
+        }
+      } else if (transformOp === "extract_audio") {
+        params.format = audioFormat;
+      }
+
+      // 4. Execute real FFmpeg transform
+      const res = await api.transformMedia(uploadRes.file_path, outputPath, transformOp, params);
+      setIsTransforming(false);
+      setTransformedOutput({ path: res.output_path, size: res.size_bytes });
+      setTransformNotice(
+        `✓ Transform completed: ${transformOp.toUpperCase()} generated ${outFileName} (${Math.round(res.size_bytes / 1024)} KB).`
+      );
+    } catch (err: any) {
+      setIsTransforming(false);
+      setTransformNotice(`FFmpeg transformation failed: ${err?.message || "Execution error"}`);
+    }
   };
 
   return (
@@ -760,15 +803,29 @@ export function Media() {
                 <button
                   className="button-small"
                   onClick={handleApplyTransform}
+                  disabled={isTransforming}
                   style={{ alignSelf: "flex-end" }}
                 >
                   <Wrench size={14} />
-                  Apply Transform
+                  {isTransforming ? "Processing..." : "Apply Transform"}
                 </button>
               </div>
 
               {transformNotice && (
                 <p className="notice-banner">{transformNotice}</p>
+              )}
+
+              {transformedOutput && (
+                <div style={{ marginTop: "12px", display: "flex", gap: "10px", alignItems: "center" }}>
+                  <a
+                    href={`/api/media/download?file_path=${encodeURIComponent(transformedOutput.path)}`}
+                    download
+                    className="button-small"
+                    style={{ textDecoration: "none", display: "inline-flex", alignItems: "center", gap: "6px" }}
+                  >
+                    Download Output ({Math.round(transformedOutput.size / 1024)} KB)
+                  </a>
+                </div>
               )}
             </div>
           )}

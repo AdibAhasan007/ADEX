@@ -41,6 +41,7 @@ export function AgentVisualization({
   state = "mic_off",
   spectrumData,
   transitionDurationMs = 1200,
+  forceMode,
 }: {
   label: string;
   reduced: boolean;
@@ -48,8 +49,9 @@ export function AgentVisualization({
   state?: string;
   spectrumData?: number[];
   transitionDurationMs?: number;
+  forceMode?: VisualMode;
 }) {
-  const [mode, setMode] = useState<VisualMode>(savedMode);
+  const [mode, setMode] = useState<VisualMode>(forceMode ? () => forceMode : savedMode);
   const [requested3D, setRequested3D] = useState(mode !== "core");
   const [renderError, setRenderError] = useState("");
   const [storageError, setStorageError] = useState(false);
@@ -208,12 +210,7 @@ export function AgentVisualization({
             spectrumData={spectrumData}
           />
         </div>
-        <div
-          className="avatar-particle-host"
-          ref={hostRef}
-          aria-hidden="true"
-        />
-        {/* Photorealistic Cyber Hologram Presentation Layer */}
+        {/* Photorealistic Cyber Hologram Presentation Layer (Picture 2 Likeness) */}
         {mode !== "core" && (
           <div
             className={`avatar-hologram-stage ${ready && !renderError ? "visible" : "loading"} mode-${mode}`}
@@ -221,11 +218,15 @@ export function AgentVisualization({
             <div className="hologram-halo-ring" aria-hidden="true" />
             <div className="avatar-portrait-frame">
               <img
-                src={mode === "female" ? "/avatars/female-avatar-body.png" : "/avatars/male-avatar-body.png"}
+                src={
+                  mode === "female"
+                    ? "/avatars/female-avatar-body.png"
+                    : "/avatars/male-avatar-body.png"
+                }
                 alt={`ADIX ${mode.toUpperCase()} Hologram`}
                 className={`avatar-portrait-img ${state === "speaking" ? "speaking-active" : ""}`}
                 style={{
-                  filter: `drop-shadow(0 0 ${14 + (level || 0) * 32}px rgba(0, 229, 255, ${0.45 + (level || 0) * 0.45})) brightness(${1 + (level || 0) * 0.22})`,
+                  filter: `drop-shadow(0 0 ${16 + (level || 0) * 36}px rgba(0, 229, 255, ${0.5 + (level || 0) * 0.45})) brightness(${1 + (level || 0) * 0.25})`,
                   transform: `scale(${1 + (level || 0) * 0.025})`,
                 }}
               />
@@ -235,6 +236,13 @@ export function AgentVisualization({
             <div className="hologram-floor-ring" aria-hidden="true" />
           </div>
         )}
+
+        {/* Real 3D GPU Particle Constellation Overlay (Thousands of Live Moving Dots) */}
+        <div
+          className="avatar-particle-host"
+          ref={hostRef}
+          aria-hidden="true"
+        />
 
         {mode !== "core" && ready && !renderError && (
           <div className="avatar-state-caption">

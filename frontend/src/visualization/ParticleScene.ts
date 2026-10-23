@@ -25,7 +25,7 @@ import {
 } from "./morph";
 import { SurfaceDepth } from "./SurfaceDepth";
 
-const PARTICLE_COUNT = 64000;
+const PARTICLE_COUNT = 96000;
 
 export interface ParticleSceneOptions {
   mode: VisualMode;
@@ -118,12 +118,19 @@ const vertexShader = /* glsl */ `
     vec3 lightB = vec3(0.27 * cos(uTime * 0.27), -0.65 + 0.13 * sin(uTime * 0.31), 0.46);
     float clusterA = exp(-dot(p - lightA, p - lightA) / 0.12);
     float clusterB = exp(-dot(p - lightB, p - lightB) / 0.18);
-    float highlights = clamp(pow(key, 7.0) * 0.18 + (clusterA + clusterB * 0.65) * key * 0.25, 0.0, 0.5);
+    float highlights = clamp(pow(key, 7.0) * 0.22 + (clusterA + clusterB * 0.65) * key * 0.32, 0.0, 0.75);
     vec3 blue = mix(vec3(0.003, 0.025, 0.12), vec3(0.012, 0.17, 0.52), key * 0.85 + fill * 0.15);
     float stars = pow(max(0.0, sin(dot(base, vec3(137.0, 211.0, 173.0)))), 64.0);
-    vec3 hologram = mix(blue, vec3(0.16, 0.60, 1.0), highlights + stars * 0.22) + rim * vec3(0.015, 0.09, 0.30);
+    // Luminous facial highlight matching 04_female_idle.jpg starlight constellation
+    float frontal = max(0.0, dot(n, normalize(vec3(0.0, 0.35, 1.0))));
+    float faceShine = face * smoothstep(0.05, 0.75, facing) * (0.4 * pow(frontal, 4.0) + 0.6 * pow(key, 5.0));
+    vec3 whiteStarlight = vec3(0.92, 0.98, 1.0);
+    vec3 cyanGlow = vec3(0.14, 0.72, 1.0);
+    vec3 hologram = mix(blue, cyanGlow, clamp(highlights * 1.5 + stars * 0.32, 0.0, 1.0));
+    hologram = mix(hologram, whiteStarlight, clamp(faceShine * 1.35 + highlights * 0.75, 0.0, 0.94));
+    hologram += rim * vec3(0.02, 0.14, 0.45);
     float strandLight = pow(0.5 + 0.5 * sin(p.y * 14.0 + p.x * 9.0 + uTime * 0.5 * uMotion), 10.0);
-    vec3 hairLight = mix(vec3(0.025, 0.43, 1.0) * (0.85 + key * 0.4), vec3(0.65, 0.9, 1.0), strandLight * 0.6 + rim * 0.3);
+    vec3 hairLight = mix(vec3(0.025, 0.43, 1.0) * (0.85 + key * 0.4), vec3(0.72, 0.94, 1.0), strandLight * 0.6 + rim * 0.3);
     hologram = mix(hologram, hairLight, hair);
     float scintillation = 0.92 + 0.08 * sin(p.x * 137.0 + p.y * 211.0 + p.z * 173.0 + uTime * 1.4 * uMotion);
     vec3 color = mix(aFromColor, aTargetColor, eased) * mix(hologram * scintillation, vec3(1.0), uCore);
@@ -134,12 +141,15 @@ const vertexShader = /* glsl */ `
     float surfaceVisibility = mix(0.035, 1.08, smoothstep(-0.15, 0.4, facing));
     surfaceVisibility = mix(surfaceVisibility, 0.06 + 0.94 * smoothstep(-0.2, 0.7, facing), hair);
     float dissolveBase = smoothstep(-1.49, -1.05, p.y);
-    vOpacity = mix(surfaceVisibility * dissolveBase, 0.12, uCore);
+    // Over central facial features, keep Picture 2 face completely crystal clear and unobstructed
+    float faceZone = smoothstep(-0.45, -0.05, p.y) * (1.0 - smoothstep(1.15, 1.48, p.y)) * smoothstep(0.08, 0.35, p.z) * (1.0 - smoothstep(0.38, 0.62, abs(p.x)));
+    float faceClear = mix(1.0, 0.0, faceZone * avatar);
+    vOpacity = mix(surfaceVisibility * dissolveBase * faceClear, 0.12, uCore);
     vOpacity *= mix(1.0, hair * 0.95 + stars * 0.12 * avatar, uGlowPass);
     vHair = hair;
     vec4 mvPosition = modelViewMatrix * vec4(p, 1.0);
     float size = mix(aFromSize, aTargetSize, eased);
-    gl_PointSize = clamp(size * mix(mix(4.7, 2.15, hair) + highlights * 0.3, 1.68, uCore) * uPixelRatio * (6.7 / max(1.0, -mvPosition.z)), 1.0, 5.2 * uPixelRatio);
+    gl_PointSize = clamp(size * mix(mix(4.8, 2.2, hair) + faceShine * 0.8, 1.68, uCore) * uPixelRatio * (6.7 / max(1.0, -mvPosition.z)), 1.0, 5.5 * uPixelRatio);
     gl_Position = projectionMatrix * mvPosition;
   }
 `;

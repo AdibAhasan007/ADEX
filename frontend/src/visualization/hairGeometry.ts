@@ -125,19 +125,21 @@ export function sampleHair(
   const phi = Math.acos((line - 0.68) / verticalRadius) * Math.sqrt(v);
   const groove = 0.012 * Math.sin(Math.floor(u * 180) * 0.8 + phi * 18);
   const layer = 0.018 * (male ? (w - 0.5) * 2 : (w - 0.8) * 5);
+  // Elegant gathered updo bun elevation at crown for female mode
+  const updoBun = !male ? 0.045 * Math.exp(-(((phi - 0.2) / 0.55) ** 2)) : 0;
   const rx = 0.66 + groove + layer;
   const rz = (male ? 0.665 : 0.8) + groove + layer;
   const centerZ = male ? -0.035 : 0.035;
   const point: Point = [
     rx * Math.sin(phi) * Math.sin(angle),
-    0.68 + (verticalRadius + layer) * Math.cos(phi),
+    0.68 + (verticalRadius + layer + updoBun) * Math.cos(phi),
     centerZ + rz * Math.sin(phi) * Math.cos(angle),
   ];
   return {
     point,
     normal: unit(
       point[0] / (rx * rx),
-      (point[1] - 0.68) / (verticalRadius * verticalRadius),
+      (point[1] - 0.68) / ((verticalRadius + updoBun) * (verticalRadius + updoBun)),
       (point[2] - centerZ) / (rz * rz),
     ),
   };

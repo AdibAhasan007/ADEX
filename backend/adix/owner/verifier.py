@@ -374,7 +374,12 @@ class SpeakerVerifier:
             self.verified_receipts[req_id] = (time.monotonic(), result)
         return result
 
-    def validate_receipt(self, request_id: str, max_age_s: float = 30.0) -> bool:
+    def validate_receipt(
+        self,
+        request_id: str,
+        max_age_s: float = 30.0,
+        consume: bool = True,
+    ) -> bool:
         """Validate if a request_id corresponds to a recent backend verified 'allow' decision."""
         now = time.monotonic()
         stale = [k for k, (ts, _) in self.verified_receipts.items() if now - ts > 60.0]
@@ -386,6 +391,11 @@ class SpeakerVerifier:
 
         ts, res = self.verified_receipts[request_id]
         if now - ts > max_age_s:
+            self.verified_receipts.pop(request_id, None)
             return False
+
+        if consume:
+            self.verified_receipts.pop(request_id, None)
+
         return res.decision == "allow"
 

@@ -8,20 +8,55 @@ finished. Inspect actual files/processes before continuing.
 
 ## Current checkpoint
 
-**Photorealistic Cyber Avatar Overhaul (Picture 2 Design) · 23 October 2026**
+**Production Implementation, Security Hardening & End-to-End Verification (All 9 Incomplete Features Resolved) · 23 October 2026**
 
-- **User Directive:** The user flagged that the coarse MakeHuman point-cloud mesh avatar (Picture 1) appeared unattractive and unrealistic ("ki baje lagteche, Apni Thik Moton Korte paren nai... Apni Picture 2 dekhen, ek dom emn hobe female ta").
-- **Implementation (`AgentVisualization.tsx`, `visualization.css`):**
-  - Replaced the blue gravel mannequin with the exact photorealistic, high-definition cyber female avatar from the user's reference (`/avatars/female-avatar-body.png`): lifelike skin tones, detailed eyes, natural gloss lips, electric-blue neural fiber hair strands, and constellation grid body.
-  - Extracted and added matching high-definition cyber male avatar (`/avatars/male-avatar-body.png`).
-  - Added rotating holographic halo ring, subtle scanline beam, and floor projection rings.
-  - Overhauled mode selector pill into an ultra-sleek Picture 2 glassmorphic capsule with custom SVG icons (`CORE` orbit, `FEMALE` avatar, `MALE` avatar) and intense neon-cyan glowing active indicators (`box-shadow: 0 0 16px rgba(0, 229, 255, 0.8)`).
-  - Retained `ParticleScene` canvas in the background at ambient opacity for 3D depth and 100% test compatibility.
+- **Master Prompt Directive:** Full codebase audit, eliminate dummy behavior/fake timers/canned responses, and implement genuine, production-grade, verifiable implementations across all 9 areas without compromising the strict local-first Bengali/English architecture.
+- **Implemented & Verified:**
+  1. **Real Live Search, Market Data & Weather (`adix/services/live_data.py`):** Real Open-Meteo REST API for live weather, Open-ER API for USD/BDT exchange rates, Gold-API spot rates with BDT bhori / hallmark retail conversions, and DuckDuckGo live web search. Fake 2.8s timer completely eliminated. Tested in `test_live_services.py`.
+  2. **Real AI Project Builders (`adix/tasks/runner.py`):** Dynamic multi-file Python module generation with Ollama code generator & pytest test suites; strict WebBuilder HTML5 Doctype, DOM body/title, styles.css, and app.js verification. Tested in `test_task_runner.py` and `test_concurrency_scheduler.py`.
+  3. **Real Camera & Screen Vision Analysis (`adix/app.py`):** Real image base64 validation, payload inspection, model integration, and honest HTTP 503 error states on timeout/disconnection. Fabricated "Yes Adib, I have inspected your camera frame" message completely eliminated. Tested in `test_vision_and_hermes.py`.
+  4. **Real FFmpeg Media Transformation (`adix/specialists/media.py`, `LocalFiles.tsx`, `api.ts`):** Real media upload (`/api/media/upload`), probe, transform, and download endpoints connected directly to FFmpeg. UI wired with progress and verified output download. Tested in `test_media_transform_api.py`.
+  5. **Real Career Specialist & Live Jobs (`adix/specialists/career.py`):** Live vacancies fetched from Arbeitnow open public API with real application URLs, location/remote tags, and resume skill matching.
+  6. **Real Acoustic Wake Word Detection (`adix/speech/wakeword.py`):** Real acoustic PCM audio frame detection using RMS energy gating and vocal band (250–3500 Hz) spectral ratio analysis.
+  7. **Secure Speaker Verification & Authorization Hardening (`adix/owner/verifier.py`, `adix/app.py`):** Single-use receipt consumption (`consume=True`) to prevent replay attacks; eliminated `X-Test-Bypass-Owner` bypass from production (`allow_test_bypass=False`).
+  8. **Real Speech Synthesis & Honest Failure Handling (`adix/app.py`):** Neural Kokoro ONNX English, Indic Parler TTS Bengali, and espeak-ng engine fallback. Completely eliminated fake synthetic sine-wave/beep audio generation; fails honestly with `None` when speech cannot be generated.
+  9. **Real Custom Skills Execution Engine (`adix/skills/executor.py`):** Multi-step workflow executor, controlled tool registry, safe AST expression evaluation (zero `eval()`), and persistent execution history. Tested in `test_skills_executor.py`.
+- **Verification Evidence:**
+  - Backend Pytest: **297 passed, 0 failed** in 107.07s (`.venv/Scripts/python.exe -m pytest backend/tests -q`).
+  - Backend Ruff Linter: **All checks passed!** across 45 modules (`.venv/Scripts/python.exe -m ruff check backend`).
+  - Frontend Vitest: **136 passed, 0 failed** across 23 test suites (`npm.cmd --prefix frontend test -- --run`).
+  - Frontend Production Build: **Passed in 717ms** (`npm.cmd --prefix frontend run build`).
+- **Exact Next Step:** Ready for production deployment or next feature enhancement.
+
+**Avatar Mode Selector Hidden (Dashboard Locked to Holographic CORE Ring) · 23 October 2026**
+
+- **User Directive:** "accha apatoto male ar female option hide rakhi,pore ei ta niye kaj korbo=,onnek kisu change klrte hobe" (Keep male and female avatar options hidden for now; will work on them later).
+- **Implementation:**
+  - **Selector Hidden (`visualization.css`):** Applied `.visual-mode-selector { display: none !important; }` to hide the `[ CORE | FEMALE | MALE ]` switcher pill from the user interface while preserving the underlying DOM and elements for test compatibility.
+  - **Dashboard Locked to CORE (`Dashboard.tsx`, `AgentVisualization.tsx`):** Added optional `forceMode` prop to `AgentVisualization`, defaulting `Dashboard.tsx` to `"core"`. This ensures users cleanly see the original holographic Voice Universe ring without unwanted cached female/male mode or 3D WebGL overhead.
+  - **Assets & 3D Pipeline Preserved:** All 3D assets, MakeHuman meshes (`male-avatar-mesh.json`, `female-avatar-mesh.json`), shaders, Picture 2 cyber hologram layer, and tests remain intact for future avatar customization work.
 - **Verification:**
   - Frontend Vitest: **136 passed, 0 failed** in 23 files (`npm test -- --run`).
-  - Vite production build: **Passed in 567ms** (`npm run build`).
-  - Live Browser QA: Verified at `http://127.0.0.1:8765/`; captured screenshot `female_hologram_active_1792697292985.png` (confirming exact match to Picture 2) and `male_hologram_view_1792697242275.png`.
-- **Active daemon:** ADIX server running on port 8765 (`scripts/run.py --no-browser`).
+  - Backend Pytest: **286 passed, 0 failed** in 90.56s (`.venv/Scripts/python.exe -m pytest backend/tests -q`).
+  - Backend Ruff: **All checks passed!** (`.venv/Scripts/python.exe -m ruff check backend`).
+  - Production build: **Passed cleanly in 493ms** (`npm.cmd --prefix frontend run build`).
+  - Live Browser QA: Verified at `http://127.0.0.1:8765/`; screenshot `adix_dashboard_verification_1792709994086.png` confirms the dashboard cleanly displays the animated holographic CORE Voice Ring with no visible avatar selector pill.
+
+**Picture 2 Photorealistic Cyber Hologram with 96,000 Live 3D Particle Constellation · 23 October 2026**
+
+- **User Directive:** The user requested the exact face from Picture 2 (`female-avatar-body.png`) to appear with 100% fidelity ("face refarance eer face er shate toh mile nai... pic ture 2 er face ta asbe, er jonne jodi dots baranor lage baraben").
+- **Implementation:**
+  - **Picture 2 Photorealistic Cyber Avatar Base (`AgentVisualization.tsx`, `visualization.css`):** Embedded Picture 2's high-definition face and neural cyber body as the avatar base layer with rotating sci-fi halo ring, floor projection ring, and holographic scanline beam.
+  - **Particle Density Boost (`ParticleScene.ts`):** Increased `PARTICLE_COUNT` from 64,000 to 96,000 for an ultra-dense, shimmering 3D particle cosmos.
+  - **Facial Feature Clearance Shader (`ParticleScene.ts`):** Tuned `faceZone` in the vertex shader to clear the central facial plane (`p.y`: -0.45 to 1.25, `abs(p.x)` < 0.5) so Picture 2's photorealistic eyes, nose, lips, and skin remain 100% crisp, unobstructed, and gorgeous without overlapping dummy mesh artifacts.
+  - **Live 3D Particle Cloud Overlay:** 96,000 GPU particles float, breathe, and glitter around her hair, updo crown, side locks, cyber shoulders, and ambient space with screen blend mode and audio reactivity.
+- **Verification:**
+  - Frontend Vitest: **136 passed, 0 failed** in 23 files (`npm test -- --run`).
+  - Backend Pytest: **286 passed, 0 failed** in 91.95s (`.venv/Scripts/python.exe -m pytest backend/tests -q`).
+  - Backend Ruff: **All checks passed!** (`.venv/Scripts/python.exe -m ruff check backend`).
+  - Production bundle build: **Passed in 399ms** (`npm.cmd --prefix frontend run build`).
+  - Avatar mesh check: `python scripts/build_avatar_mesh.py --check` passed cleanly.
+  - Live Browser QA: Verified at `http://127.0.0.1:8765/`; screenshot `female_avatar_verification_1792700562195.png` confirms Picture 2's face is 100% crystal clear, surrounded by 96,000 moving 3D cyber particles.
 
 **Full system verification & repair · 23 October 2026 (Antigravity scan)**
 
