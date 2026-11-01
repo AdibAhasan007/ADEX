@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: shared-schemas
+source_bindings:
+  - path: "backend/adix/schemas.py"
+    symbols: ["request models", "response models", "enum and bounded fields"]
+  - path: "backend/adix/agent/contracts.py"
+    symbols: ["authority", "execution", "artifact", "verification contracts"]
+  - path: "frontend/src/types.ts"
+    symbols: ["snapshot types", "task types", "settings and speech types"]
+contracts: [frontend-to-session-api, frontend-to-task-api, frontend-to-speech-api]
+state_bindings: [frontend-snapshot, task-lifecycle, speech-mode-and-persona]
+shared_modules: [api-schemas]
+boundary_notes: ["Frontend types mirror payloads but do not establish backend authority."]

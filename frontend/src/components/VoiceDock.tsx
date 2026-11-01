@@ -15,16 +15,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import { api } from "../api";
 import type { AdixState } from "../useAdix";
 import type { FileAttachment, View } from "../types";
-import { cleanSpeechDuplicates } from "../utils/speechClean";
 import { disposePlaybackMeter, startPlaybackMeter } from "../audio/playbackMeter";
-
-// SpeechRecognition window interface declaration
-declare global {
-  interface Window {
-    SpeechRecognition?: any;
-    webkitSpeechRecognition?: any;
-  }
-}
 
 export function VoiceDock({
   state,
@@ -36,18 +27,14 @@ export function VoiceDock({
   view?: View;
 }) {
   const isCapturing = Boolean(state.snapshot?.voice?.capturing);
-  const isEnrolled = Boolean(state.snapshot?.voice?.owner_enrolled);
-  const isChatAvailable = Boolean(state.connected && isEnrolled && view === "Assistant");
+  const commandsReady = state.snapshot?.voice?.command_authorization_ready === true;
+  const isChatAvailable = Boolean(state.connected && commandsReady && state.snapshot?.settings.typed_commands === true && view === "Assistant");
 
   const [inputText, setInputText] = useState("");
   const [attachments, setAttachments] = useState<FileAttachment[]>([]);
-  const [isVoiceTyping, setIsVoiceTyping] = useState(false);
   const [isSending, setIsSending] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const recognitionRef = useRef<any>(null);
-  const initialTextRef = useRef<string>("");
-  const finalTranscriptRef = useRef<string>("");
   const responseAudioRef = useRef<HTMLAudioElement | null>(null);
   const responseMeterCleanupRef = useRef<(() => void) | null>(null);
 
@@ -72,123 +59,14 @@ export function VoiceDock({
   }, []);
 
   const toggleMic = () => {
-    if (!state.connected || state.busy || !isEnrolled) return;
+    if (!state.connected || (state.busy && !isCapturing) || (!commandsReady && !isCapturing)) return;
     void state.control(isCapturing ? "mute" : "unmute");
   };
 
   const handleStop = () => {
-    if (!state.connected || state.busy) return;
-    initialTextRef.current = "";
-    finalTranscriptRef.current = "";
-    if (isVoiceTyping && recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // ignore
-      }
-      setIsVoiceTyping(false);
-    }
+    if (!state.connected) return;
     state.setRingState(isCapturing ? "armed" : "mic_off");
     void state.control("stop");
-  };
-
-  // Voice Typing using browser speech recognition into the input box
-  const toggleVoiceTyping = () => {
-    if (!isChatAvailable || state.busy) return;
-
-    if (isVoiceTyping) {
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {
-          // ignore
-        }
-      }
-      setIsVoiceTyping(false);
-      initialTextRef.current = "";
-      finalTranscriptRef.current = "";
-      state.setRingState(isCapturing ? "armed" : "mic_off");
-      return;
-    }
-
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      state.setNotice("Voice typing speech recognition is not supported in this browser. Please use keyboard typing or the main Push-to-Talk button.");
-      return;
-    }
-
-    try {
-      const recognition = new SpeechRec();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-
-      const langPref = state.snapshot?.settings.language ?? "auto";
-      recognition.lang = langPref === "bn" ? "bn-BD" : "en-US";
-
-      // Snapshot current input text before speaking starts
-      initialTextRef.current = inputText;
-      finalTranscriptRef.current = "";
-
-      recognition.onstart = () => {
-        setIsVoiceTyping(true);
-        state.setRingState("listening");
-      };
-
-      recognition.onresult = (event: any) => {
-        let interimTranscript = "";
-
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          const item = event.results[i];
-          const piece = item[0]?.transcript || "";
-          if (item.isFinal) {
-            const trimmedPiece = piece.trim();
-            if (trimmedPiece) {
-              const currentFinal = finalTranscriptRef.current.trim();
-              if (!currentFinal) {
-                finalTranscriptRef.current = trimmedPiece;
-              } else if (!currentFinal.toLowerCase().endsWith(trimmedPiece.toLowerCase())) {
-                finalTranscriptRef.current = `${currentFinal} ${trimmedPiece}`;
-              }
-            }
-          } else {
-            interimTranscript += piece;
-          }
-        }
-
-        const rawCombined = `${finalTranscriptRef.current} ${interimTranscript}`.trim();
-        const cleaned = cleanSpeechDuplicates(rawCombined);
-
-        if (cleaned) {
-          const base = initialTextRef.current.trim();
-          setInputText(base ? `${base} ${cleaned}` : cleaned);
-        }
-      };
-
-      recognition.onerror = (err: any) => {
-        console.warn("Voice typing error:", err);
-        setIsVoiceTyping(false);
-        initialTextRef.current = "";
-        finalTranscriptRef.current = "";
-        state.setRingState(isCapturing ? "armed" : "mic_off");
-      };
-
-      recognition.onend = () => {
-        setIsVoiceTyping(false);
-        initialTextRef.current = "";
-        finalTranscriptRef.current = "";
-        state.setRingState(isCapturing ? "armed" : "mic_off");
-      };
-
-      recognitionRef.current = recognition;
-      recognition.start();
-    } catch (err) {
-      console.warn("Failed to start voice typing:", err);
-      setIsVoiceTyping(false);
-      initialTextRef.current = "";
-      finalTranscriptRef.current = "";
-      state.setRingState(isCapturing ? "armed" : "mic_off");
-    }
   };
 
   // File & Photo Attachment Upload Handler
@@ -265,19 +143,8 @@ export function VoiceDock({
   // Submit Typed / Attached Turn to ADIX
   const handleSend = async () => {
     const textToSend = inputText.trim();
-    if ((!textToSend && attachments.length === 0) || isSending || !state.connected) {
+    if (!isChatAvailable || (!textToSend && attachments.length === 0) || isSending || !state.connected) {
       return;
-    }
-
-    if (isVoiceTyping && recognitionRef.current) {
-      try {
-        recognitionRef.current.stop();
-      } catch {
-        // ignore
-      }
-      setIsVoiceTyping(false);
-      initialTextRef.current = "";
-      finalTranscriptRef.current = "";
     }
 
     setIsSending(true);
@@ -326,7 +193,7 @@ export function VoiceDock({
   };
 
   return (
-    <div className="voice-area">
+    <div className={`voice-area ${view === "Settings" ? "voice-area-hidden-settings" : ""}`}>
       {/* If Chat is available (Connected, Enrolled, and on Assistant View): Render Gemini-Style Unified Input Console */}
       {isChatAvailable ? (
         <div className="gemini-chat-dock">
@@ -430,10 +297,10 @@ export function VoiceDock({
             {/* Voice Type (Mic) Button */}
             <button
               type="button"
-              className={`chat-action-btn voice-type-btn ${isVoiceTyping ? "listening-pulse" : ""}`}
-              onClick={toggleVoiceTyping}
-              title={isVoiceTyping ? "Stop voice typing" : "Voice type (speak into input)"}
-              aria-label={isVoiceTyping ? "Stop voice typing" : "Voice typing"}
+              className="chat-action-btn voice-type-btn"
+              disabled
+              title="Voice typing requires trusted local backend transcription."
+              aria-label="Voice typing"
             >
               <Mic size={18} />
             </button>
@@ -455,7 +322,7 @@ export function VoiceDock({
               type="button"
               className="button danger chat-stop-btn"
               onClick={handleStop}
-              disabled={!state.connected || state.busy}
+              disabled={!state.connected}
               title="Stop active tasks and voice output"
             >
               <Square size={13} fill="currentColor" />
@@ -464,7 +331,7 @@ export function VoiceDock({
           </div>
         </div>
       ) : (
-        /* Classic Locked Dock Bar (for unenrolled, offline, or non-Assistant views to preserve test contracts) */
+        /* Classic dock bar for offline or non-Assistant views. */
         <div className="voice-dock">
           <div className="idle-wave" aria-hidden="true">
             {Array.from({ length: 25 }, (_, i) => (
@@ -478,10 +345,10 @@ export function VoiceDock({
                 ? `${state.snapshot.conversation[state.snapshot.conversation.length - 1].role === "owner" ? "Adib: " : "ADIX: "}“${state.snapshot.conversation[state.snapshot.conversation.length - 1].text}”`
                 : state.connected
                   ? isCapturing
-                    ? "Microphone is live and listening for verified owner requests."
-                    : isEnrolled
-                      ? "Voice profile ready. Arm microphone or hold Push-to-Talk to speak."
-                      : "Complete owner voice setup to enable speech commands."
+                    ? "Microphone is live and listening."
+                    : commandsReady
+                      ? "Use Push-to-Talk for voice commands. Typed commands are disabled."
+                      : "Voice commands are currently unavailable."
                   : "Connect the local service to continue."}
             </p>
           </div>
@@ -489,15 +356,15 @@ export function VoiceDock({
             type="button"
             className={`mic-button ${isCapturing ? "capturing" : ""}`}
             onClick={toggleMic}
-            disabled={!state.connected || state.busy || !isEnrolled}
+            disabled={!state.connected || (!isCapturing && (state.busy || !commandsReady))}
             aria-label={
-              !state.connected || !isEnrolled
+              !state.connected || !commandsReady
                 ? "Microphone unavailable"
                 : isCapturing
                   ? "Mute microphone"
                   : "Arm microphone"
             }
-            title={isCapturing ? "Click to mute microphone" : "Click to arm microphone"}
+            title={isCapturing ? "Click to mute microphone" : !commandsReady ? "Voice input is unavailable" : "Click to arm microphone"}
           >
             {isCapturing ? <Mic size={24} /> : <MicOff size={24} />}
           </button>
@@ -505,9 +372,9 @@ export function VoiceDock({
             type="button"
             className={`button quiet mute-button ${isCapturing ? "active" : ""}`}
             onClick={toggleMic}
-            disabled={!state.connected || state.busy || !isEnrolled}
-            aria-label={isCapturing ? "Mute microphone" : "Arm microphone"}
-            title={isCapturing ? "Mute microphone" : "Arm microphone"}
+            disabled={!state.connected || (!isCapturing && (state.busy || !commandsReady))}
+            aria-label={isCapturing ? "Mute microphone" : !commandsReady ? "Microphone unavailable" : "Arm microphone"}
+            title={isCapturing ? "Mute microphone" : !commandsReady ? "Voice input is unavailable" : "Arm microphone"}
           >
             {isCapturing ? <Mic size={17} /> : <MicOff size={17} />}
             {isCapturing ? "Mic on" : "Mic off"}
@@ -516,7 +383,7 @@ export function VoiceDock({
             type="button"
             className="button danger"
             onClick={handleStop}
-            disabled={!state.connected || state.busy}
+            disabled={!state.connected}
             title="Stop active tasks and voice output"
           >
             <Square size={14} fill="currentColor" />
@@ -543,7 +410,7 @@ export function VoiceDock({
           বাংলা <b>·</b> English
         </span>
         <button className="text-button" onClick={onSetup}>
-          {isEnrolled ? "Owner voice verified ✓" : "Owner setup needed"}
+          "Voice settings"
         </button>
         <span className="mic-state">
           <i className={`dot ${isCapturing ? "green" : ""}`} />

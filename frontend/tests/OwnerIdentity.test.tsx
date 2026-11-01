@@ -94,9 +94,9 @@ function serveOwner(
 async function openOwner() {
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Settings" }));
-  await user.click(screen.getByRole("button", { name: "Owner profile" }));
+  await user.click(screen.getByRole("button", { name: "System & Diagnostics" }));
   return user;
 }
 afterEach(() => {
@@ -115,24 +115,21 @@ test("identity check starts through a fixed authenticated API while Stop remains
     await screen.findByText("Complete the Windows dialog."),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Checking Windows identity…" }),
-  ).toBeDisabled();
+    screen.getByRole("button", { name: "Cancel Windows check" }),
+  ).toBeEnabled();
   const stop = screen.getByRole("button", { name: "Stop" });
   await waitFor(() => expect(stop).toBeEnabled());
   expect(
     fetcher.mock.calls.some(([url]) => url === "/api/owner/identity/check"),
   ).toBe(true);
   expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
-  expect(
-    screen.getByText(/native Windows password dialog/),
-  ).toBeInTheDocument();
   await user.click(stop);
   expect(
     await screen.findByText("Windows identity check cancelled."),
   ).toBeInTheDocument();
   expect(
-    screen.getByRole("button", { name: "Microphone unavailable" }),
-  ).toBeDisabled();
+    screen.getAllByRole("button", { name: "Microphone unavailable" }).every((button) => button.hasAttribute("disabled")),
+  ).toBe(true);
 });
 
 test.each<Pick<OwnerIdentity, "state" | "message">>([
@@ -144,21 +141,12 @@ test.each<Pick<OwnerIdentity, "state" | "message">>([
   },
   { state: "expired", message: "The temporary check has expired." },
 ])(
-  "$state identity status never enables enrollment or microphone commands",
+  "$state identity status remains visible without changing voice access policy",
   async (value) => {
     serveOwner({ ...identity, ...value });
     await openOwner();
     expect(screen.getByText(value.message)).toBeInTheDocument();
-    expect(screen.getByText("Voice profile not enrolled")).toBeInTheDocument();
-    expect(
-      screen.getByText(/informational setup check only/),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Microphone unavailable" }),
-    ).toBeDisabled();
-    expect(
-      screen.queryByRole("button", { name: /record|enroll/i }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Enroll pinned voice profile" })).not.toBeInTheDocument();
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   },
 );
@@ -186,9 +174,6 @@ test("a failed start exposes the network error and leaves checking retryable", a
   expect(
     screen.getByRole("button", { name: "Verify Windows identity" }),
   ).toBeEnabled();
-  expect(
-    screen.getByRole("button", { name: "Microphone unavailable" }),
-  ).toBeDisabled();
 });
 
 test("disconnected backend keeps the identity check disabled", async () => {
@@ -197,7 +182,7 @@ test("disconnected backend keeps the identity check disabled", async () => {
   render(<App />);
   await screen.findByText("Backend offline");
   await user.click(screen.getByRole("button", { name: "Settings" }));
-  await user.click(screen.getByRole("button", { name: "Owner profile" }));
+  await user.click(screen.getByRole("button", { name: "System & Diagnostics" }));
   expect(
     screen.getByRole("button", { name: "Verify Windows identity" }),
   ).toBeDisabled();

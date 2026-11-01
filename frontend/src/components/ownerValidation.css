@@ -1,0 +1,21 @@
+.voice-validation-modal { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; }
+.voice-validation-body { padding: 0 28px 28px; display: grid; gap: 18px; min-width: 0; }
+.voice-validation-body p { line-height: 1.6; overflow-wrap: anywhere; margin: 0; }
+.voice-validation-body h3 { margin: 0 0 10px; }
+.voice-validation-body section { display: grid; gap: 10px; }
+.voice-validation-options { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.voice-validation-options label { display: grid; gap: 8px; min-width: 0; }
+.voice-validation-options select { width: 100%; min-width: 0; padding: 10px; border: 1px solid #30494f; border-radius: 8px; background: #101e22; color: #e6f4f4; }
+.voice-validation-consent { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
+.voice-validation-consent input { margin-top: 5px; flex-shrink: 0; }
+.voice-validation-prompt, .voice-validation-result { border: 1px solid #30494f; border-radius: 12px; padding: 16px; background: #102126; }
+.voice-validation-prompt p { font-size: 20px; margin: 12px 0; }
+.voice-validation-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.voice-validation-body table { border-collapse: collapse; width: 100%; }
+.voice-validation-body th, .voice-validation-body td { padding: 10px; text-align: left; border-bottom: 1px solid #30494f; }
+@media (max-width: 500px) {
+  .voice-validation-body { padding: 0 16px 20px; }
+  .voice-validation-options { grid-template-columns: 1fr; }
+  .voice-validation-modal .enrollment-modal-header { padding: 20px 16px; }
+  .voice-validation-body th, .voice-validation-body td { padding: 8px 4px; }
+}

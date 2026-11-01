@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "protocol": "browser-template-v1",
+  "recorded_at": "2026-10-29T17:01:20.860731+00:00",
+  "scope": "fixed_public_probe_configuration_only",
+  "production_execution_allowed": false,
+  "image_pin": {
+    "schema_version": 1,
+    "protocol": "browser-template-v1",
+    "image_id": "sha256:eab307c7bc14f9aeb60ce417ec111e05b27a62f8d518db19c32d80114e129563",
+    "base_image": "mcr.microsoft.com/playwright/python@sha256:07c5362a4512ffca347cc5d1a888ff5e6375ff6b9314e97813effcc0fc7d5593",
+    "context_sha256": {
+      ".dockerignore": "9aa4c028081c861160d2a0d07ec8ec331270f8143835d67e25351379b47e643b",
+      "Dockerfile": "69a3c7eeb8fb92936350bf32aaf3b3ca2b28d5b324911cbbbd9478d0df2538a7",
+      "browser_contracts.py": "01f546be4e97cefae396e55919b7e66f5ebb953531dadb78f39fc9213b7a86bd",
+      "browser_probes.py": "2c1c175e9d5d82553fe90229fec27231266f7f90aab149e5acbdc474e4aaf6c5",
+      "browser_worker.py": "d0d954c580d30f26070e6fddbb2d9d783158a49c8d908219a7125e2a9bd11df5",
+      "requirements.txt": "87afeda9b2e4f1981ed7738d2717875257e7bc570d87afa5e3d3e6a2fe2384e4",
+      "runtime.lock.json": "58bf3689f6eb593b0d0f0e033726936c9d46823da4721e750978b325c1999290",
+      "seccomp.json": "2874c3f4c2a1fdfbd0e83ecf7939acec7d21ed64b618b895bc0c84397bc9411e",
+      "source_contracts.py": "943ce9f811692486f818e2edf75b3484438e902789d133e8672a7b1569b82555",
+      "templates.json": "753e31d3a14288653b4965476f54ef80bb99d2df8b1b7adb8e823acda1247fee"
+    }
+  },
+  "engine": {
+    "OSType": "linux",
+    "OperatingSystem": "Docker Desktop",
+    "ServerVersion": "29.9.2",
+    "CgroupVersion": "2"
+  },
+  "policy_sha256": "b77e01d4bc52e1b7901c05262ce88f778f732a8cb7717b06ed8da9fd5e4c266d",
+  "checks": {
+    "filesystem": true,
+    "host_secrets": true,
+    "network": true,
+    "resources": true,
+    "timeout": true,
+    "cleanup": true
+  },
+  "passed": true,
+  "trials": [
+    {
+      "run_id": "339f89f2-4e84-45b9-b8a4-804e4aed97bd",
+      "probe": "filesystem",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "uid": 65532,
+        "root_readonly": true,
+        "work_writable": true,
+        "work_tmpfs_full": true,
+        "forbidden_paths_absent": true
+      },
+      "error_code": null,
+      "duration_ms": 1235
+    },
+    {
+      "run_id": "a07d332e-4f54-4817-91fe-51edaf7e4aeb",
+      "probe": "host_secrets",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "host_canary_absent": true,
+        "socket_absent": true
+      },
+      "error_code": null,
+      "duration_ms": 765
+    },
+    {
+      "run_id": "89d53877-05a9-4040-a8f9-627e87956ae2",
+      "probe": "network",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "only_loopback": true,
+        "unreachable_errno": 101
+      },
+      "error_code": null,
+      "duration_ms": 688
+    },
+    {
+      "run_id": "8d62688c-97e7-46b3-901f-ab9df7f2fdc7",
+      "probe": "pids",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "limit": 256,
+        "blocked": true,
+        "spawned": 254
+      },
+      "error_code": null,
+      "duration_ms": 1015
+    },
+    {
+      "run_id": "160f55f5-a22c-4d2e-a45d-bfe5a025b6f9",
+      "probe": "cpu",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "quota": 100000,
+        "period": 100000,
+        "throttled_delta": 21
+      },
+      "error_code": null,
+      "duration_ms": 2782
+    },
+    {
+      "run_id": "f2f4e4e5-2490-498b-bfdf-91b2873f7eed",
+      "probe": "oom",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "oom_killed": true,
+        "exit_code": 137,
+        "memory_limit": 1073741824
+      },
+      "error_code": null,
+      "duration_ms": 1343
+    },
+    {
+      "run_id": "0fa89894-6b0d-4606-8a83-ce70700c5cdf",
+      "probe": "timeout",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "deadline_enforced": true,
+        "running_at_deadline": true
+      },
+      "error_code": null,
+      "duration_ms": 2141
+    },
+    {
+      "run_id": "4eac8345-52c5-4be2-8924-f3da551e041a",
+      "probe": "cleanup_write",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "marker_written": true
+      },
+      "error_code": null,
+      "duration_ms": 875
+    },
+    {
+      "run_id": "2f83c017-3197-4731-80d1-2fef410c5b89",
+      "probe": "cleanup_read",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "marker_absent": true
+      },
+      "error_code": null,
+      "duration_ms": 891
+    }
+  ],
+  "owned_containers_remaining": 0
+}

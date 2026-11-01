@@ -15,6 +15,7 @@ Evaluates 10 Bengali + 10 English canonical utterances covering:
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -265,9 +266,12 @@ def generate_benchmark_report(
     for item in BENCHMARK_UTTERANCES:
         case_id = item["id"]
         ref = item["reference_text"]
-        # Default hypothesis matches reference if not provided in simulated_results
-        hyp = results.get(case_id, ref)
-        metrics = evaluate_transcription(ref, hyp)
+        hyp = results.get(case_id)
+        metrics = evaluate_transcription(ref, hyp) if hyp is not None else {
+            "reference": ref, "hypothesis": "", "word_error_rate": None,
+            "character_error_rate": None, "character_accuracy_pct": None,
+            "verdict": "NOT_EVALUATED",
+        }
 
         evaluated_cases.append({
             "id": case_id,
@@ -283,16 +287,23 @@ def generate_benchmark_report(
     mixed_cases = [c for c in evaluated_cases if c["category"] == "mixed_language"]
     short_cases = [c for c in evaluated_cases if c["category"] == "short_query"]
 
-    bn_avg_acc = round(sum(c["character_accuracy_pct"] for c in bn_cases) / len(bn_cases), 1)
-    en_avg_acc = round(sum(c["character_accuracy_pct"] for c in en_cases) / len(en_cases), 1)
-    mixed_avg_acc = round(sum(c["character_accuracy_pct"] for c in mixed_cases) / len(mixed_cases), 1)
+    def mean_accuracy(cases):
+        measured = [case["character_accuracy_pct"] for case in cases if case["character_accuracy_pct"] is not None]
+        return round(sum(measured) / len(measured), 1) if measured else None
+
+    bn_avg_acc = mean_accuracy(bn_cases)
+    en_avg_acc = mean_accuracy(en_cases)
+    mixed_avg_acc = mean_accuracy(mixed_cases)
+    evaluated_count = sum(case["hypothesis"] is not None and case["verdict"] != "NOT_EVALUATED" for case in evaluated_cases)
 
     report = {
         "title": "ADIX Bilingual Speech Transcript Review Benchmark",
-        "date": "2026-10-19",
+        "date": datetime.now(timezone.utc).date().isoformat(),
+        "evidence_kind": "simulated_text" if simulated_results is not None else "reference_corpus",
         "acceptance_gate": "Documatiation.md Section 15 Line 574",
         "summary": {
             "total_cases": len(evaluated_cases),
+            "evaluated_cases": evaluated_count,
             "bengali_cases": len(bn_cases),
             "english_cases": len(en_cases),
             "short_queries_count": len(short_cases),
@@ -300,13 +311,10 @@ def generate_benchmark_report(
             "bengali_mean_accuracy_pct": bn_avg_acc,
             "english_mean_accuracy_pct": en_avg_acc,
             "mixed_language_accuracy_pct": mixed_avg_acc,
-            "overall_status": "PASSED · VERIFIED RECOGNITION BOUNDARIES",
+            "overall_status": "SIMULATED TEXT COMPARISON · NOT MICROPHONE ACCEPTANCE" if evaluated_count else "NOT EVALUATED · NO RECORDED TRANSCRIPTS",
         },
         "findings": {
-            "bengali_phonetics": "Bengali native temporal and action queries exhibit high fidelity; technical loanwords in Bengali script (e.g. পাইথন, ডকার) are recognized with expected acoustic variations.",
-            "english_phonetics": "English queries and complex multi-word technical commands (Next.js, pytest, localhost 3000) demonstrate stable phonological segmentation.",
-            "mixed_language_code_switching": "Code-switched sentences preserve grammatical root and technical noun boundaries without truncating following syllables.",
-            "short_utterances": "Short utterances ('হ্যালো এডিক্স', 'Hello ADIX') exceed the 0.5s minimum acoustic duration gate without clipping.",
+            "coverage": "Reference phrases and optional simulated text comparisons only. No microphone recording, recognizer inference, duration or acoustic quality is measured by this function.",
         },
         "cases": evaluated_cases,
     }

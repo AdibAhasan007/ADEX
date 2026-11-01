@@ -1,0 +1,12 @@
+schema_version: "1.0"
+unit: ai-provider-routing
+observed_behavior:
+  inputs: ["operation", "mode", "provider/model", "credentials", "budget", "cloud consent"]
+  outputs: ["provider result", "usage metadata", "explicit route/provider errors"]
+  invariants:
+    - "Operation-specific routes are explicit."
+    - "Cloud-only does not silently invoke local engines."
+    - "Local-only does not upload to cloud."
+    - "API-key presence alone does not authorize fallback."
+evidence: ["backend/adix/ai/provider_settings.py::ProviderSettings", "backend/adix/ai/model_router.py::ModelRouter", "backend/adix/ai/adapter.py::AIAdapter"]
+verification_status: "static_inventory_only"

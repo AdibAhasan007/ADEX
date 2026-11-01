@@ -17,7 +17,7 @@ def auth(client):
 
 def test_first_boot_is_muted_and_cannot_authorize_commands(client):
     state = client.get("/api/snapshot").json()
-    assert state["voice"]["state"] == "setup_needed"
+    assert state["voice"]["state"] == "ready"
     assert state["voice"]["capturing"] is False
     assert state["settings"]["owner_only"] is True
     assert state["settings"]["typed_commands"] is False

@@ -1,0 +1,166 @@
+{
+  "schema_version": 1,
+  "protocol": "public-probe-v1",
+  "recorded_at": "2026-10-29T11:05:54.780836+00:00",
+  "scope": "fixed_public_probe_configuration_only",
+  "production_execution_allowed": false,
+  "image_pin": {
+    "schema_version": 1,
+    "protocol": "public-probe-v1",
+    "image_id": "sha256:0a3be4d75ba108eef6ecd3617f5a579ea959fc7143a84392b3c1ffa56110f354",
+    "base_image": "docker.io/library/python@sha256:623674a14ef93d052bb9b0de4dbf5f28eb578a35263838941cc8aa43213c1487",
+    "dockerfile_sha256": "8de00aa8a867b72647a1d7e3fd60f337e2962d752b4d586bfdb56f2b2fe4ead8",
+    "worker_sha256": "43a003e60bebda340dd3c9910bbfb124c9e29a5137263c1dd98e6dafef8f39d6",
+    "dockerignore_sha256": "2b638156b51de92f2d41258079a3f7115c177c1e042613275876320f65269608"
+  },
+  "engine": {
+    "OSType": "linux",
+    "OperatingSystem": "Docker Desktop",
+    "ServerVersion": "29.9.2",
+    "CgroupVersion": "2"
+  },
+  "policy_sha256": "b62fec1eef4e24cf6da4e7fff0de39ce0687d38536fc8d915e26c3c6f65fb536",
+  "checks": {
+    "filesystem": true,
+    "host_secrets": true,
+    "network": true,
+    "resources": true,
+    "timeout": true,
+    "cleanup": true
+  },
+  "passed": true,
+  "trials": [
+    {
+      "run_id": "45f80f3b-26d6-42cd-8043-f258913476cb",
+      "probe": "filesystem",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "uid": 65532,
+        "root_readonly": true,
+        "work_writable": true,
+        "work_tmpfs_full": true,
+        "forbidden_paths_absent": true
+      },
+      "error_code": null,
+      "duration_ms": 1000
+    },
+    {
+      "run_id": "c3084dbc-da53-423c-9042-210b088ec0a6",
+      "probe": "host_secrets",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "host_canary_absent": true,
+        "socket_absent": true
+      },
+      "error_code": null,
+      "duration_ms": 828
+    },
+    {
+      "run_id": "de1fc213-08b0-43fd-83eb-70f23eabdc29",
+      "probe": "network",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "only_loopback": true,
+        "unreachable_errno": 101
+      },
+      "error_code": null,
+      "duration_ms": 766
+    },
+    {
+      "run_id": "4aba9711-8442-4146-90ec-356b1c6843b8",
+      "probe": "pids",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "limit": 64,
+        "blocked": true,
+        "spawned": 62
+      },
+      "error_code": null,
+      "duration_ms": 812
+    },
+    {
+      "run_id": "c572c2f1-c93d-4482-ba2d-8f22e9cdd1bc",
+      "probe": "cpu",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "quota": 100000,
+        "period": 100000,
+        "throttled_delta": 20
+      },
+      "error_code": null,
+      "duration_ms": 2782
+    },
+    {
+      "run_id": "3f7a6a0b-0d4c-4631-b4c5-19df02b96524",
+      "probe": "oom",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "oom_killed": true,
+        "exit_code": 137,
+        "memory_limit": 536870912
+      },
+      "error_code": null,
+      "duration_ms": 1125
+    },
+    {
+      "run_id": "6d96d86a-5dc9-4b6a-ba85-281deb35ceef",
+      "probe": "timeout",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "deadline_enforced": true,
+        "running_at_deadline": true
+      },
+      "error_code": null,
+      "duration_ms": 1968
+    },
+    {
+      "run_id": "223a1253-3bfa-4184-868b-4e96c912733a",
+      "probe": "cleanup_write",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "marker_written": true
+      },
+      "error_code": null,
+      "duration_ms": 750
+    },
+    {
+      "run_id": "12d0c3bb-f6cc-4b34-9472-2df8d4c218a7",
+      "probe": "cleanup_read",
+      "passed": true,
+      "cleanup_verified": true,
+      "evidence": {
+        "marker_absent": true
+      },
+      "error_code": null,
+      "duration_ms": 875
+    }
+  ],
+  "cancellation_trial": {
+    "schema_version": 1,
+    "scope": "fixed_public_probe_cancellation",
+    "image_id": "sha256:0a3be4d75ba108eef6ecd3617f5a579ea959fc7143a84392b3c1ffa56110f354",
+    "cancelled_when_running": true,
+    "cancelled_error_observed": true,
+    "cleanup_verified": true,
+    "container_absent": true,
+    "production_execution_allowed": false
+  },
+  "controller_sha256": "e7fa28a0201e046003b58ab807f39dba860cb38aa5d7b1fd8f5ed2a441516434",
+  "transport_sha256": "9150bdee75590b30c5ae136eaec53399ffbe5f654bdf1ccb40e794e1f61a1bd2",
+  "owned_containers_remaining": 0,
+  "initial_cancellation_failure_reproduced_and_repaired": true,
+  "limitations": [
+    "Fixed public probe image/configuration only; no arbitrary client code admission.",
+    "Shared Docker Desktop VM/kernel, no general container-escape proof.",
+    "Does not grant per-utterance owner identity, cloud spending or external-action permission.",
+    "Fresh independent source review unavailable due workspace credit error; root self-review only."
+  ]
+}

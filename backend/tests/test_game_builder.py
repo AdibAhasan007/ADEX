@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 from pathlib import Path
 import json
 import pytest
@@ -18,6 +20,7 @@ def game_setup(tmp_path: Path):
         db_path,
         manage_runtime=False,
         workspace_manager=workspace,
+        allow_test_bypass=True,
     )
     with TestClient(app) as client:
         yield client, workspace

@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-29",
+  "scope": "Selected static source audit production, image, operator scripts and fixture tests; no private runtime",
+  "fingerprint": "0c9ac3e5dfb9d259b1a3e19ad033b050d458db85ebeee9f362e7f1ddcf009e77",
+  "files": [
+    {
+      "path": "backend/adix/agent/tools.py",
+      "sha256": "a4e76e917712f13e65677c69e8b51352bcd11b61dccdf1bf8c87e145a62945c5"
+    },
+    {
+      "path": "backend/adix/agent/verification.py",
+      "sha256": "dde2a18149a8054fe25b6dd08d47e820cacabc4d4ed5380dead0bb56fb6e0e37"
+    },
+    {
+      "path": "backend/adix/app.py",
+      "sha256": "f0623dc7ef65fd196da303a191e398703955a1f326a3a866186f3a565f3c4046"
+    },
+    {
+      "path": "backend/adix/build_worker/.gitattributes",
+      "sha256": "baa92f91cff64910812ffba5898a56327803e3a0cddbb76cd6b7c9669dd3d8c5"
+    },
+    {
+      "path": "backend/adix/build_worker/audit-image.lock.json",
+      "sha256": "a0be818022b0b7c4a55cbb58bcc9ef185519dcf42bee82730d26eb47d2d81e63"
+    },
+    {
+      "path": "backend/adix/build_worker/audit-qualification.json",
+      "sha256": "7e627707f9923f7d06bacd0391a310482b4a1aacbf32f33aabced1e4396ccc94"
+    },
+    {
+      "path": "backend/adix/build_worker/audit_image/.dockerignore",
+      "sha256": "ca68a25c3c55164badf744a36196a470b9d816cb6e4ada3c1bc23d5a1f7e1f32"
+    },
+    {
+      "path": "backend/adix/build_worker/audit_image/.gitattributes",
+      "sha256": "a5071cf289016b7235e8469fa9e4afad69bad77ab25911ec075a2df37cb53878"
+    },
+    {
+      "path": "backend/adix/build_worker/audit_image/Dockerfile",
+      "sha256": "77e47d6c87536d9ad3ff69047c7fb59075ed06d40137c43d2e612ad9bb7b7831"
+    },
+    {
+      "path": "backend/adix/build_worker/audit_image/audit_worker.py",
+      "sha256": "12acc8131e0d3bdc69dcf6e4d7e632cd70063337c982d32928cee7215fc6de92"
+    },
+    {
+      "path": "backend/adix/build_worker/audit_pin.py",
+      "sha256": "8bd0f92db7c44f3abea7a9f03eb7908a0c957df1881235c1ae10e407a3b588a2"
+    },
+    {
+      "path": "backend/adix/build_worker/source_contracts.py",
+      "sha256": "943ce9f811692486f818e2edf75b3484438e902789d133e8672a7b1569b82555"
+    },
+    {
+      "path": "backend/adix/build_worker/source_session.py",
+      "sha256": "9133948506af3699e33c84efd8f50744d194d95af4e360e0b27a5c3908ecf8df"
+    },
+    {
+      "path": "backend/adix/build_worker/task_adapter.py",
+      "sha256": "b85bdf67ebb4a425e2a97cd10213e94a38c9addb741140715bcc69a9f0d386da"
+    },
+    {
+      "path": "backend/adix/build_worker/transport.py",
+      "sha256": "6c785967eb5104f68d9807504eb69d784792ec7af8aa265c2de0619557f96010"
+    },
+    {
+      "path": "backend/tests/test_audit_pin.py",
+      "sha256": "38252f752ec6ae1bfa17830b2cf7403dd31875d18fee4cc3cd74a6720a6d3bc8"
+    },
+    {
+      "path": "backend/tests/test_source_adapter_lifecycle.py",
+      "sha256": "60ca306162cb403be4fe32eadbb86616cd554d5bbac94478dd56bbf25161e5a4"
+    },
+    {
+      "path": "backend/tests/test_source_audit_worker.py",
+      "sha256": "a546149de90a746a57dc03ab7966c95e90181ea2e31b57800f008f5ad51e4e67"
+    },
+    {
+      "path": "backend/tests/test_source_contracts.py",
+      "sha256": "59d1a73e2a71993b08c4c97e1ee559e10fc674985354a3c8eab73f1fb93d5e60"
+    },
+    {
+      "path": "backend/tests/test_source_gateway.py",
+      "sha256": "f08b5e301339967287383ec48b78e2cee55f01903a4d84acffa44e58ac429d73"
+    },
+    {
+      "path": "backend/tests/test_source_session.py",
+      "sha256": "2c275bf5067413c46ac291b9cbf19a6311a001a8a61ddaba3ef871c85c8da69b"
+    },
+    {
+      "path": "backend/tests/test_source_task_adapter.py",
+      "sha256": "f8cce5ce12aee903bc9ef6fcbce71f700149319f26a72b76b3117f9cf904629d"
+    },
+    {
+      "path": "backend/tests/test_worker_transport.py",
+      "sha256": "1e821cb1dc6e95e87535ccf3f72ba742a0bc234ab3e741604a8c62d6ae839b4b"
+    },
+    {
+      "path": "scripts/build-source-audit-image.py",
+      "sha256": "5d7dc7d239d8cbc8c31d2ac2a83200a1d396df9bf25f7cef41c611c5e85c7fc1"
+    },
+    {
+      "path": "scripts/check-source-audit-worker.py",
+      "sha256": "606dbcea59f3a34fd7ebf8d43e16bf1bbf20b7223f5893f37b2a758c1b3379fd"
+    },
+    {
+      "path": "scripts/qualify-build-worker.py",
+      "sha256": "8c9b5ebd28ee9645b77c2626425819d32a5a3fef4256f616355a73a5681c7311"
+    },
+    {
+      "path": "scripts/test-backend-isolated.py",
+      "sha256": "b4cbf5926e807df6d98cc31d40e61c5896ff5a487e43840188bb892f47399023"
+    }
+  ]
+}

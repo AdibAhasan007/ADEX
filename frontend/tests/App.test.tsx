@@ -56,7 +56,21 @@ function serveApi(speechState = "not_run", language = "auto") {
     }),
   );
 }
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
+
+test("ADEX energy core starts by default while legacy appearance preferences remain preserved", async () => {
+  serveApi();
+  localStorage.setItem("adix.visual-mode.v1", "female");
+  const user = userEvent.setup();
+  render(<App />);
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
+  await user.click(screen.getByRole("button", { name: "Settings" }));
+  await user.click(screen.getByRole("button", { name: "Appearance & Animations" }));
+  expect(screen.queryByRole("button", { name: "Female 3D Hologram" })).not.toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Assistant" }));
+  expect(screen.getByRole("region", { name: "ADEX live energy Core" })).toHaveAttribute("data-persona", "adex");
+  expect(localStorage.getItem("adix.visual-mode.v1")).toBe("female");
+});
 
 test("disconnected service never appears voice ready or shows fabricated tasks", async () => {
   vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
@@ -72,7 +86,7 @@ test("navigation keeps command input locked and shows real empty project targets
   serveApi();
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Projects" }));
   expect(screen.getByRole("heading", { name: "Projects" })).toBeInTheDocument();
   await user.click(screen.getByRole("tab", { name: "iOS" }));
@@ -85,7 +99,7 @@ test("response languages offer only automatic, Bengali and English choices", asy
   serveApi();
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Settings" }));
   const options = within(
     screen.getByRole("combobox", { name: "Response language" }),
@@ -110,7 +124,7 @@ test.each([
     serveApi("not_run", initial);
     const user = userEvent.setup();
     render(<App />);
-    await screen.findByText("Set up your voice");
+    await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
     await user.click(screen.getByRole("button", { name: "Settings" }));
     await user.selectOptions(
       screen.getByRole("combobox", { name: "Response language" }),
@@ -141,7 +155,7 @@ test("failed save preserves the confirmed preference and exposes the error", asy
   );
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Settings" }));
   await user.selectOptions(
     screen.getByRole("combobox", { name: "Response language" }),
@@ -157,7 +171,7 @@ test("selected voice profile saves through the API and survives navigation", asy
   serveApi();
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Settings" }));
   const selector = screen.getByRole("combobox", { name: "Voice profile" });
   expect(selector).toHaveValue("male");
@@ -186,7 +200,7 @@ test("voice profile cannot change while another preference save is pending", asy
   );
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Settings" }));
   const selector = screen.getByRole("combobox", { name: "Voice profile" });
   expect(selector).toBeEnabled();
@@ -205,7 +219,7 @@ test("voice profile stays locked while the speech check is running", async () =>
   serveApi("running");
   const user = userEvent.setup();
   render(<App />);
-  await screen.findByText("Set up your voice");
+  await waitFor(() => expect(screen.getAllByText("VOICE UNAVAILABLE").length).toBeGreaterThan(0));
   await user.click(screen.getByRole("button", { name: "Settings" }));
   const selector = screen.getByRole("combobox", { name: "Voice profile" });
   expect(selector).toBeDisabled();

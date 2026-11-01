@@ -1,0 +1,5 @@
+# Optional on-demand career-page automation; restore explicitly with setup.ps1 -BrowserPackages.
+# Browser executables are separate and are never downloaded by setup.ps1.
+greenlet==3.5.6
+playwright==1.64.0
+pyee==14.0.0

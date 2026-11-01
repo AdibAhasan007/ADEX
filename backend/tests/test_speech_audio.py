@@ -27,6 +27,8 @@ def test_pcm_decode_rejects_silence_stereo_and_oversized_audio():
         with pytest.raises(ValueError):
             audio.decode_pcm(data)
     assert audio.decode_pcm(pcm(np.sin(np.arange(48000) * 0.08) * 8000)).shape == (48000,)
+    assert audio.decode_pcm(pcm(np.sin(np.arange(8000) * 0.08) * 8000)).shape == (16000,)
+
 
 
 @pytest.mark.parametrize(

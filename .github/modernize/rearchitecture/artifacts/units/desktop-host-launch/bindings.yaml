@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: desktop-host-launch
+source_bindings:
+  - path: "desktop/src/main.rs"
+    symbols: ["main", "backend process supervision", "health probe", "single instance"]
+  - path: "scripts/run.py"
+    symbols: ["main", "source launcher", "backend startup"]
+  - path: "packaging/adix_setup.iss"
+    symbols: ["installer", "release file selection"]
+contracts: [desktop-to-backend]
+state_bindings: [frontend-snapshot]
+shared_modules: [desktop-supervisor]
+boundary_notes: ["Clean-machine installer behavior is not established by source inspection."]

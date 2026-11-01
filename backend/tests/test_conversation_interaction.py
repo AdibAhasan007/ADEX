@@ -1,6 +1,11 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 import base64
+import hashlib
 import io
 import wave
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 import numpy as np
 import pytest
 from starlette.testclient import TestClient
@@ -9,6 +14,8 @@ from adix.app import create_app
 from adix.owner.profile import OwnerProfileStore
 from adix.owner.verifier import SpeakerVerifier
 from adix.owner.capture import CaptureController
+from adix.speech.config import REVISION
+from adix.speech.recognition_service import RecognitionResult
 
 
 def make_synthetic_speech(
@@ -93,6 +100,7 @@ def app_with_store(tmp_path):
         owner_profile=profile_store,
         speaker_verifier=verifier,
         capture_controller=capture,
+        allow_test_bypass=True,
     )
     return app, profile_store, verifier, capture
 
@@ -102,9 +110,22 @@ def auth(client):
     return {"X-Adix-Token": token}
 
 
-def test_voice_interaction_locked_when_unenrolled(app_with_store):
+def test_voice_interaction_does_not_require_owner_enrollment(app_with_store):
     app, _, _, _ = app_with_store
+    async def transcribe(data, language):
+        return RecognitionResult(
+            "Hello ADIX",
+            "en",
+            hashlib.sha256(data).hexdigest(),
+            REVISION,
+            0.1,
+        )
+
     with TestClient(app) as client:
+        app.state.recognition.local_service.transcribe = AsyncMock(side_effect=transcribe)
+        app.state.ai_router.generate = AsyncMock(
+            return_value=SimpleNamespace(text="Your request was received.")
+        )
         headers = auth(client)
         s_audio = make_wav_b64(make_synthetic_speech(f0=125.0, seed=1))
         res = client.post(
@@ -112,11 +133,10 @@ def test_voice_interaction_locked_when_unenrolled(app_with_store):
             headers=headers,
             json={"text": "Hello ADIX", "audio_base64": s_audio},
         )
-        assert res.status_code == 403
-        assert "enrolled owner voice profile" in res.json()["detail"]
+        assert res.status_code == 200
 
 
-def test_voice_interaction_rejects_impostor_audio(app_with_store):
+def test_voice_interaction_does_not_run_owner_speaker_matching(app_with_store):
     app, profile_store, _, _ = app_with_store
     # Enroll owner with f0=125Hz
     s_owner1 = make_synthetic_speech(f0=125.0, seed=10)
@@ -124,6 +144,9 @@ def test_voice_interaction_rejects_impostor_audio(app_with_store):
     s_owner3 = make_synthetic_speech(f0=125.0, seed=12)
 
     with TestClient(app) as client:
+        app.state.ai_router.generate = AsyncMock(
+            return_value=SimpleNamespace(text="Your request was received.")
+        )
         headers = auth(client)
         client.post(
             "/api/owner/enroll",
@@ -144,8 +167,7 @@ def test_voice_interaction_rejects_impostor_audio(app_with_store):
             headers=headers,
             json={"text": "Transfer control", "audio_base64": make_wav_b64(s_impostor)},
         )
-        assert res.status_code == 403
-        assert "Speaker verification failed" in res.json()["detail"]
+        assert res.status_code == 200
 
 
 def test_voice_interaction_succeeds_with_owner_in_bengali_and_english(app_with_store):
@@ -153,6 +175,11 @@ def test_voice_interaction_succeeds_with_owner_in_bengali_and_english(app_with_s
 
     with TestClient(app) as client:
         headers = auth(client)
+        # This checks API/history/audio wiring, not a live provider or real speech.
+        app.state.ai_router.generate = AsyncMock(side_effect=[
+            SimpleNamespace(text="বাংলা প্রশ্নটি পেয়েছি।"),
+            SimpleNamespace(text="Your English request was received."),
+        ])
         # Enroll owner
         s_owner1 = make_synthetic_speech(f0=125.0, seed=20)
         s_owner2 = make_synthetic_speech(f0=125.0, seed=21)
@@ -196,6 +223,7 @@ def test_voice_interaction_succeeds_with_owner_in_bengali_and_english(app_with_s
         assert data_en["verified"] is True
         assert data_en["language"] == "en"
         assert "Yes Adib" in data_en["assistant_message"]["text"]
+        assert app.state.ai_router.generate.await_count == 2
 
         # 3. Check audio file can be downloaded and is a valid WAV
         audio_id = data_bn["assistant_message"]["audio_url"].split("/")[-1]

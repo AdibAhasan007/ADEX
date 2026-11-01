@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 from fastapi.testclient import TestClient
 from adix.specialists.hermes import HermesMemoryEvaluator
 from adix.app import create_app
@@ -37,7 +39,7 @@ def test_hermes_evaluator_extracts_facts():
 def test_vision_analyze_api_endpoint(tmp_path, monkeypatch):
     monkeypatch.setenv("ADIX_DATA_DIR", str(tmp_path))
     db_path = tmp_path / "test_state.sqlite3"
-    app = create_app(database=db_path)
+    app = create_app(database=db_path, allow_test_bypass=True)
 
     with TestClient(app) as client:
         token = client.get("/api/session").json()["token"]
@@ -73,7 +75,7 @@ def test_vision_analyze_api_endpoint(tmp_path, monkeypatch):
 def test_vision_analyze_screen_source(tmp_path, monkeypatch):
     monkeypatch.setenv("ADIX_DATA_DIR", str(tmp_path))
     db_path = tmp_path / "test_state.sqlite3"
-    app = create_app(database=db_path)
+    app = create_app(database=db_path, allow_test_bypass=True)
 
     with TestClient(app) as client:
         token = client.get("/api/session").json()["token"]
@@ -104,7 +106,7 @@ def test_vision_analyze_screen_source(tmp_path, monkeypatch):
 def test_vision_analyze_disconnected_model_fails_honestly(tmp_path, monkeypatch):
     monkeypatch.setenv("ADIX_DATA_DIR", str(tmp_path))
     db_path = tmp_path / "test_state.sqlite3"
-    app = create_app(database=db_path)
+    app = create_app(database=db_path, allow_test_bypass=True)
 
     with TestClient(app) as client:
         token = client.get("/api/session").json()["token"]
@@ -114,6 +116,13 @@ def test_vision_analyze_disconnected_model_fails_honestly(tmp_path, monkeypatch)
             raise TimeoutError("Vision inference model timed out.")
 
         monkeypatch.setattr(app.state.ai.model, "generate", failing_generate)
+
+        import httpx
+
+        async def failing_ollama_post(*args, **kwargs):
+            raise httpx.ConnectError("Ollama disconnected")
+
+        monkeypatch.setattr(httpx.AsyncClient, "post", failing_ollama_post)
 
         dummy_b64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
         res = client.post(
@@ -130,3 +139,71 @@ def test_vision_analyze_disconnected_model_fails_honestly(tmp_path, monkeypatch)
         assert res.status_code == 503
         assert "cannot be fabricated" in res.json()["detail"]
 
+
+def test_voice_interaction_screen_vision_query(tmp_path, monkeypatch):
+    monkeypatch.setenv("ADIX_DATA_DIR", str(tmp_path))
+    db_path = tmp_path / "test_state.sqlite3"
+    app = create_app(database=db_path, allow_test_bypass=True)
+
+    with TestClient(app) as client:
+        token = client.get("/api/session").json()["token"]
+        headers = {
+            "X-Adix-Token": token,
+            "X-Test-Bypass-Owner": "true",
+        }
+        monkeypatch.setattr(app.state.owner_profile, "is_enrolled", lambda: True)
+        monkeypatch.setattr(app.state.owner_profile, "get_embeddings", lambda: [[0.1] * 192])
+
+        monkeypatch.setattr(
+            app.state.screen,
+            "capture_screen",
+            lambda max_dim=1280: {
+                "success": True,
+                "data_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+            },
+        )
+
+        class MockProviderResponse:
+            text = "Yes Adib, your screen shows VS Code with Python files open."
+
+        class MockRouter:
+            async def generate(self, *args, **kwargs):
+                return MockProviderResponse()
+
+        app.state.ai_router = MockRouter()
+        app.state.ai_settings.mode = "cloud_only"
+
+        class MockSpeechEvidence:
+            def __init__(self, p):
+                self.path = p
+
+        class MockSpeechRouter:
+            def select(self, *args, **kwargs):
+                return "mock_selection"
+
+            async def synthesize(self, text, selection, output_path, deadline):
+                output_path.parent.mkdir(parents=True, exist_ok=True)
+                output_path.write_bytes(b"RIFF" + b"\x00" * 100)
+                return MockSpeechEvidence(output_path)
+
+            def validate_evidence(self, *args, **kwargs):
+                return True
+
+            async def close(self):
+                pass
+
+        app.state.speech_router = MockSpeechRouter()
+
+        res = client.post(
+            "/api/voice/interaction",
+            headers=headers,
+            json={
+                "text": "আমার স্ক্রিন দেখে বলো কী সমস্যা",
+                "language": "bn",
+            },
+        )
+        assert res.status_code == 200
+        data = res.json()
+        assert data["verified"] is True
+        assert any(m["name"] == "vision_analyze" for m in data["assistant_message"]["modules"])
+        assert "VS Code" in data["assistant_message"]["text"]

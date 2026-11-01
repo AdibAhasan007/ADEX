@@ -1,11 +1,14 @@
 """Local offline speaker verification engine and utterance gate for ADIX."""
 
-import os
+import hashlib
+import math
+import threading
+import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 import time
-from typing import Literal
+from typing import Any, Literal
 import uuid
 
 import numpy as np
@@ -13,10 +16,10 @@ import numpy as np
 from ..ai.config import data_root
 from ..speech.audio import decode_pcm
 from .profile import OwnerProfileStore
+from .action_binding import ActionBinding
 
 THRESHOLD_ACCEPT = 0.58
 THRESHOLD_UNCERTAIN = 0.54
-EMBEDDING_DIM = 192
 SAMPLE_RATE = 16000
 MIN_DURATION_S = 0.5
 MAX_DURATION_S = 20.0
@@ -34,6 +37,35 @@ class VerificationResult:
     audio_duration_s: float
     reason: str
     verified_at: str
+    transcript: str | None = None
+    audio_sha256: str | None = None
+
+
+@dataclass
+class UtteranceReceipt:
+    request_id: str
+    issued_monotonic: float
+    decision: str
+    score: float
+    transcript: str | None
+    audio_sha256: str
+    consumed: bool = False
+    expires_monotonic: float = 0.0
+    profile_revision: str | None = None
+    action: ActionBinding | None = None
+
+
+@dataclass
+class ReceiptValidationResult:
+    valid: bool
+    reason: str
+    receipt: UtteranceReceipt | None = None
+
+    def __bool__(self) -> bool:
+        return self.valid
+
+    def __iter__(self):
+        return iter((self.valid, self.reason, self.receipt))
 
 
 class AudioQualityGate:
@@ -41,8 +73,14 @@ class AudioQualityGate:
 
     @staticmethod
     def validate(samples: np.ndarray, sample_rate: int = SAMPLE_RATE) -> tuple[bool, str]:
-        if not isinstance(samples, np.ndarray) or samples.ndim != 1:
+        if not isinstance(samples, np.ndarray) or samples.ndim != 1 or samples.dtype.kind not in "fiu":
             return False, "Audio must be a 1D float32 numpy array."
+        if (
+            isinstance(sample_rate, bool) or not isinstance(sample_rate, (int, float))
+            or not math.isfinite(sample_rate) or sample_rate <= 0
+            or not np.all(np.isfinite(samples))
+        ):
+            return False, "Audio must contain finite samples at a positive sample rate."
 
         duration_s = len(samples) / float(sample_rate)
         if duration_s < MIN_DURATION_S:
@@ -50,6 +88,9 @@ class AudioQualityGate:
         if duration_s > MAX_DURATION_S:
             return False, f"Audio exceeds maximum permitted duration ({duration_s:.2f}s > {MAX_DURATION_S}s)."
 
+        samples = samples.astype(np.float64)
+        if np.any(np.abs(samples) > 1.0):
+            return False, "Audio samples must be normalized to the range [-1, 1]."
         rms = float(np.sqrt(np.mean(samples**2)))
         if rms < MIN_RMS_ENERGY:
             return False, f"Audio energy too low or silent (RMS={rms:.4f} < {MIN_RMS_ENERGY})."
@@ -118,7 +159,12 @@ def compute_log_mel_spectrogram(
 
 
 class SpeakerEmbeddingExtractor:
-    """Extracts 192-dimensional L2-normalized speaker embeddings locally."""
+    """Uncalibrated 192-dimensional acoustic features for local diagnostics only.
+
+    No speaker-model architecture, preprocessing contract or approved digest has
+    been registered yet. Merely placing an ONNX file in the models folder must
+    never switch algorithms or turn these features into identity evidence.
+    """
 
     def __init__(self, model_path: Path | None = None):
         self.model_path = (
@@ -126,47 +172,24 @@ class SpeakerEmbeddingExtractor:
             if model_path is not None
             else (data_root() / "models" / "speaker_verifier.onnx")
         )
-        self._session = None
-        self._init_session()
 
-    def _init_session(self) -> None:
-        if self.model_path.is_file():
-            try:
-                import onnxruntime as ort
-
-                opts = ort.SessionOptions()
-                opts.intra_op_num_threads = min(4, max(1, os.cpu_count() or 1))
-                opts.inter_op_num_threads = 1
-                opts.graph_optimization_level = (
-                    ort.GraphOptimizationLevel.ORT_ENABLE_ALL
-                )
-                self._session = ort.InferenceSession(
-                    str(self.model_path),
-                    sess_options=opts,
-                    providers=["CPUExecutionProvider"],
-                )
-            except Exception:
-                self._session = None
+    def readiness(self) -> dict:
+        return {
+            "state": "diagnostic_only",
+            "trusted_model_ready": False,
+            "model": "adix-pitch-mfcc-diagnostic-v1",
+            "reason": "No pinned speaker model, preprocessing contract or real owner/non-owner acceptance is configured.",
+        }
 
     def extract(self, samples: np.ndarray) -> np.ndarray:
         """Extract a 192-dim L2-normalized embedding from 16 kHz mono samples."""
-        if self._session is not None:
-            try:
-                input_name = self._session.get_inputs()[0].name
-                inp = samples[np.newaxis, :].astype(np.float32)
-                out = self._session.run(None, {input_name: inp})[0]
-                vec = np.squeeze(out).astype(np.float32)
-                norm = float(np.linalg.norm(vec))
-                if norm > 1e-12:
-                    return (vec / norm).astype(np.float32)
-            except Exception:
-                pass
-
         # Deterministic pitch-harmonic and vocal tract spectral envelope representation (192 dims):
         # 1. Pitch autocorrelation profile (128 dims: lags 20 to 148, covering 108 Hz to 800 Hz human vocal range)
-        autocorr = np.correlate(samples, samples, mode="full")
-        center = len(autocorr) // 2
-        pitch_vec = autocorr[center + 20 : center + 148].astype(np.float32)
+        # Only 128 lags are used. Full autocorrelation did quadratic work over
+        # the entire 20-second recording and could hold up Stop for seconds.
+        pitch_vec = np.array([
+            np.dot(samples[lag:], samples[:-lag]) for lag in range(20, 148)
+        ], dtype=np.float32)
         p_norm = float(np.linalg.norm(pitch_vec))
         if p_norm > 1e-12:
             pitch_vec = pitch_vec / p_norm
@@ -194,10 +217,16 @@ class SpeakerEmbeddingExtractor:
 
 def cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
     """Compute cosine similarity between two 1D vectors."""
+    try:
+        a, b = np.asarray(a, dtype=np.float64), np.asarray(b, dtype=np.float64)
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+    if a.ndim != 1 or a.size == 0 or a.shape != b.shape or not np.all(np.isfinite(a)) or not np.all(np.isfinite(b)):
+        return 0.0
     dot = float(np.dot(a, b))
     norm_a = float(np.linalg.norm(a))
     norm_b = float(np.linalg.norm(b))
-    if norm_a < 1e-12 or norm_b < 1e-12:
+    if not math.isfinite(norm_a * norm_b) or norm_a < 1e-12 or norm_b < 1e-12:
         return 0.0
     return float(np.clip(dot / (norm_a * norm_b), -1.0, 1.0))
 
@@ -207,14 +236,20 @@ def score_against_profile(
     reference_embeddings: list[np.ndarray | list[float]],
 ) -> float:
     """Compute multi-template and centroid cosine similarity."""
-    if not reference_embeddings:
+    if not isinstance(reference_embeddings, list) or not reference_embeddings:
         return 0.0
 
-    ref_arrays = [
-        np.asarray(emb, dtype=np.float32)
-        for emb in reference_embeddings
-        if len(emb) == len(query_embedding)
-    ]
+    ref_arrays = []
+    for emb in reference_embeddings:
+        if not isinstance(emb, (np.ndarray, list, tuple)):
+            return 0.0
+        try:
+            ref = np.asarray(emb, dtype=np.float64)
+        except (TypeError, ValueError, OverflowError):
+            return 0.0
+        if ref.shape != query_embedding.shape or ref.ndim != 1 or not np.all(np.isfinite(ref)):
+            return 0.0
+        ref_arrays.append(ref)
     if not ref_arrays:
         return 0.0
 
@@ -243,25 +278,69 @@ class SpeakerVerifier:
         extractor: SpeakerEmbeddingExtractor | None = None,
         threshold_accept: float = THRESHOLD_ACCEPT,
         threshold_uncertain: float = THRESHOLD_UNCERTAIN,
+        issue_receipts: bool = True,
+        pinned_profile: Any | None = None,
     ):
         self.profile_store = profile_store
+        self.pinned_profile = pinned_profile
         self.extractor = extractor or SpeakerEmbeddingExtractor()
         self.threshold_accept = float(threshold_accept)
         self.threshold_uncertain = float(threshold_uncertain)
-        self.verified_receipts: dict[str, tuple[float, VerificationResult]] = {}
+        self.issue_receipts = issue_receipts
+        self.verified_receipts: dict[str, UtteranceReceipt] = {}
+        self._receipt_lock = threading.RLock()
+        self._receipt_attempts: dict[str, object] = {}
+
+    def _diagnostic_profile_revision(self) -> str | None:
+        """Legacy receipts cannot survive a switch to pinned enrollment."""
+        pinned = self.pinned_profile.snapshot() if self.pinned_profile is not None else None
+        if pinned is not None and pinned.embeddings:
+            return None
+        return self.profile_store.evidence_revision()
 
     def verify_utterance(
         self,
         audio: bytes | np.ndarray,
         *,
         request_id: str | None = None,
+        transcript: str | None = None,
+        bind_action: ActionBinding | None = None,
+    ) -> VerificationResult:
+        req_id = request_id or str(uuid.uuid4())
+        attempt = object()
+        with self._receipt_lock:
+            self.verified_receipts.pop(req_id, None)
+            self._receipt_attempts[req_id] = attempt
+        try:
+            return self._verify_utterance(audio, req_id, transcript, attempt, bind_action)
+        finally:
+            with self._receipt_lock:
+                if self._receipt_attempts.get(req_id) is attempt:
+                    self._receipt_attempts.pop(req_id, None)
+
+    def _verify_utterance(
+        self, audio: bytes | np.ndarray, req_id: str,
+        transcript: str | None, attempt: object,
+        bind_action: ActionBinding | None,
     ) -> VerificationResult:
         """Verify an audio utterance against the enrolled owner profile.
 
         Fails closed on any acoustic defect, unenrolled state, or score below threshold.
+        Binds transcript and SHA-256 digest to single-use authorization receipt.
         """
-        req_id = request_id or str(uuid.uuid4())
         now = datetime.now(timezone.utc).isoformat()
+        if isinstance(audio, np.ndarray) and (
+            audio.ndim != 1 or audio.dtype.kind not in "fiu" or audio.size > SAMPLE_RATE * MAX_DURATION_S
+        ):
+            return VerificationResult(
+                req_id, "reject", 0.0, self.threshold_accept, 0.0,
+                "Audio must be a bounded 1D real sample array.", now,
+            )
+        audio_sha256 = None
+        if isinstance(audio, (bytes, bytearray, np.ndarray)):
+            audio_sha256 = hashlib.sha256(
+                audio if isinstance(audio, (bytes, bytearray)) else audio.tobytes()
+            ).hexdigest()
 
         # Step 1: Decode PCM if binary WAV
         if isinstance(audio, (bytes, bytearray)):
@@ -276,6 +355,8 @@ class SpeakerVerifier:
                     audio_duration_s=0.0,
                     reason=f"Failed to decode audio: {exc}",
                     verified_at=now,
+                    transcript=transcript,
+                    audio_sha256=audio_sha256,
                 )
         elif isinstance(audio, np.ndarray):
             samples = audio.astype(np.float32)
@@ -288,6 +369,8 @@ class SpeakerVerifier:
                 audio_duration_s=0.0,
                 reason="Audio must be bytes or a numpy array.",
                 verified_at=now,
+                transcript=transcript,
+                audio_sha256=audio_sha256,
             )
 
         duration_s = float(len(samples) / SAMPLE_RATE)
@@ -303,10 +386,22 @@ class SpeakerVerifier:
                 audio_duration_s=duration_s,
                 reason=quality_msg,
                 verified_at=now,
+                transcript=transcript,
+                audio_sha256=audio_sha256,
             )
 
         # Step 3: Check Owner Enrollment
-        if not self.profile_store.is_enrolled():
+        pinned_snapshot = self.pinned_profile.snapshot() if getattr(self, "pinned_profile", None) is not None else None
+        is_pinned_enrolled = pinned_snapshot is not None and bool(pinned_snapshot.embeddings)
+        is_legacy_enrolled = self.profile_store.is_enrolled()
+
+        if is_pinned_enrolled:
+            return VerificationResult(
+                req_id, "reject", 0.0, self.threshold_accept, duration_s,
+                "Pinned verification requires the owned backend speaker and recognition evidence pipeline.", now,
+            )
+
+        if not is_pinned_enrolled and not is_legacy_enrolled:
             return VerificationResult(
                 request_id=req_id,
                 decision="reject",
@@ -315,10 +410,14 @@ class SpeakerVerifier:
                 audio_duration_s=duration_s,
                 reason="No enrolled owner voice profile exists.",
                 verified_at=now,
+                transcript=transcript,
+                audio_sha256=audio_sha256,
             )
 
         # Step 4: Retrieve Enrolled Templates
+        profile_revision = self._diagnostic_profile_revision() if self.issue_receipts else None
         reference_embeddings = self.profile_store.get_embeddings()
+
         if not reference_embeddings:
             return VerificationResult(
                 request_id=req_id,
@@ -328,11 +427,18 @@ class SpeakerVerifier:
                 audio_duration_s=duration_s,
                 reason="Enrolled profile does not contain valid speaker embeddings.",
                 verified_at=now,
+                transcript=transcript,
+                audio_sha256=audio_sha256,
             )
+
+        ref_dim = len(reference_embeddings[0])
 
         # Step 5: Extract Query Embedding
         try:
             query_emb = self.extractor.extract(samples)
+
+            if query_emb.shape != (ref_dim,) or not np.all(np.isfinite(query_emb)):
+                raise ValueError("Speaker embedding has invalid dimensions or nonfinite values.")
         except Exception as exc:
             return VerificationResult(
                 request_id=req_id,
@@ -342,6 +448,8 @@ class SpeakerVerifier:
                 audio_duration_s=duration_s,
                 reason=f"Embedding extraction failed: {exc}",
                 verified_at=now,
+                transcript=transcript,
+                audio_sha256=audio_sha256,
             )
 
         # Step 6: Compute Similarity Score
@@ -369,33 +477,110 @@ class SpeakerVerifier:
             audio_duration_s=duration_s,
             reason=reason,
             verified_at=now,
+            transcript=transcript.strip() if transcript else None,
+            audio_sha256=audio_sha256,
         )
-        if decision == "allow":
-            self.verified_receipts[req_id] = (time.monotonic(), result)
+        if decision == "allow" and self.issue_receipts:
+            with self._receipt_lock:
+                active_profile_revision = self._diagnostic_profile_revision()
+                if (
+                    self._receipt_attempts.get(req_id) is not attempt
+                    or profile_revision is None
+                    or profile_revision != active_profile_revision
+                ):
+                    return VerificationResult(
+                        req_id, "reject", 0.0, self.threshold_accept, duration_s,
+                        "Verification was superseded or the owner profile changed. Record a new utterance.", now,
+                    )
+                receipt_now = time.monotonic()
+                self._prune_receipts(receipt_now)
+                while len(self.verified_receipts) >= 256:
+                    self.verified_receipts.pop(next(iter(self.verified_receipts)))
+                self.verified_receipts[req_id] = UtteranceReceipt(
+                    request_id=req_id,
+                    issued_monotonic=receipt_now,
+                    decision="allow",
+                    score=score,
+                    transcript=transcript.strip() if transcript else None,
+                    audio_sha256=audio_sha256,
+                    consumed=False,
+                    expires_monotonic=receipt_now + 30.0,
+                    profile_revision=profile_revision,
+                    action=bind_action,
+                )
         return result
+
+    def _prune_receipts(self, now: float) -> None:
+        stale = [
+            key for key, receipt in self.verified_receipts.items()
+            if now - receipt.issued_monotonic > 60.0
+            or (receipt.expires_monotonic and now > receipt.expires_monotonic)
+        ]
+        for key in stale:
+            self.verified_receipts.pop(key, None)
 
     def validate_receipt(
         self,
         request_id: str,
+        expected_text: str | None = None,
         max_age_s: float = 30.0,
         consume: bool = True,
-    ) -> bool:
-        """Validate if a request_id corresponds to a recent backend verified 'allow' decision."""
+        *,
+        expected_action: ActionBinding | None = None,
+    ) -> ReceiptValidationResult:
+        # Sync FastAPI endpoints execute concurrently in worker threads. Checking
+        # and consuming a receipt must be one operation, including expiry cleanup.
+        with self._receipt_lock:
+            return self._validate_receipt(request_id, expected_text, max_age_s, consume, expected_action)
+
+    def _validate_receipt(
+        self, request_id: str, expected_text: str | None,
+        max_age_s: float, consume: bool,
+        expected_action: ActionBinding | None,
+    ) -> ReceiptValidationResult:
+        """Validate if a request_id corresponds to a recent backend verified 'allow' decision.
+
+        Enforces single-use consumption (anti-replay), strict expiration, and transcript integrity.
+        """
         now = time.monotonic()
-        stale = [k for k, (ts, _) in self.verified_receipts.items() if now - ts > 60.0]
-        for k in stale:
-            self.verified_receipts.pop(k, None)
+        self._prune_receipts(now)
 
         if not request_id or request_id not in self.verified_receipts:
-            return False
+            return ReceiptValidationResult(False, "Invalid or expired utterance verification receipt.")
 
-        ts, res = self.verified_receipts[request_id]
-        if now - ts > max_age_s:
+        receipt = self.verified_receipts[request_id]
+
+        active_profile_revision = self._diagnostic_profile_revision()
+        if receipt.profile_revision is None or receipt.profile_revision != active_profile_revision:
             self.verified_receipts.pop(request_id, None)
-            return False
+            return ReceiptValidationResult(False, "Owner profile changed; record a new utterance.")
+
+        if receipt.consumed:
+            return ReceiptValidationResult(False, "Replay attack detected: authorization receipt has already been consumed.")
+
+        if (now - receipt.issued_monotonic > max_age_s) or (receipt.expires_monotonic and now > receipt.expires_monotonic):
+            self.verified_receipts.pop(request_id, None)
+            return ReceiptValidationResult(False, f"Invalid or expired utterance verification receipt ({now - receipt.issued_monotonic:.1f}s > {max_age_s}s).")
+
+        if receipt.decision != "allow":
+            return ReceiptValidationResult(False, f"Utterance decision was '{receipt.decision}', not 'allow'.")
+
+        # Transcript Binding Check (server-side protection against command alteration)
+        if expected_text is not None or expected_action is not None:
+            norm_expected = unicodedata.normalize("NFC", expected_text or "").strip()
+            norm_bound = unicodedata.normalize("NFC", receipt.transcript or "").strip()
+            if not norm_expected or not norm_bound or norm_expected != norm_bound:
+                return ReceiptValidationResult(
+                    False,
+                    "Transcript mismatch: command must exactly match a nonempty backend-bound utterance.",
+                    receipt,
+                )
+
+        if receipt.action != expected_action:
+            return ReceiptValidationResult(False, "Action mismatch: utterance evidence belongs to a different backend operation or parameters.")
 
         if consume:
-            self.verified_receipts.pop(request_id, None)
+            receipt.consumed = True
 
-        return res.decision == "allow"
+        return ReceiptValidationResult(True, "Receipt verified and valid.", receipt)
 

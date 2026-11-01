@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: desktop-host-launch
+commit: false
+decomposition:
+  - id: source-launch
+    source: "scripts/run.py; Start-ADIX.cmd"
+    outcome: "Preserve source startup arguments, data-root selection, and no-browser behavior."
+  - id: desktop-supervision
+    source: "desktop/src/main.rs"
+    outcome: "Preserve process supervision, port probe, single-instance lock, and test-bypass removal."
+  - id: packaging
+    source: "packaging/adix_setup.iss"
+    outcome: "Preserve release payload boundaries without packaging private runtime data."

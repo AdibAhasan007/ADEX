@@ -14,11 +14,11 @@ from . import native
 
 
 MESSAGES = {
-    "not_checked": "Windows identity has not been checked. Voice enrollment remains locked.",
-    "checking": "Complete or cancel the native Windows password dialog. Stop remains available.",
-    "verified": "Current Windows account confirmed temporarily. Voice enrollment is still pending.",
+    "not_checked": "Windows identity has not been checked. Protected workstation actions remain locked.",
+    "checking": "Complete or cancel the native Windows identity dialog. Cancel remains available.",
+    "verified": "Current Windows account confirmed temporarily for protected workstation actions.",
     "expired": "The temporary identity check expired or the Windows session changed. Check again when needed.",
-    "cancelled": "Windows identity check cancelled. No voice access was enabled.",
+    "cancelled": "Windows identity check cancelled. Protected workstation actions remain locked.",
     "failed": "Windows identity could not be confirmed. Use the current account password; unsupported providers fail closed.",
     "unavailable": "Native Windows password checking is unavailable in this environment.",
 }
@@ -32,7 +32,9 @@ class OwnerIdentityChecks:
         self.clock = clock or time.monotonic
         self.ttl_seconds = ttl_seconds
         self.spawn = asyncio.create_subprocess_exec
-        self.timeout_seconds = 120
+        # A native prompt that is not visible must not leave Settings in a
+        # permanent "checking" state.
+        self.timeout_seconds = 45
         self.task = None
         self.process = None
         self.attempt = 0

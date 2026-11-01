@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 """Tests for system metrics telemetry, email dispatcher, and wake word expansion."""
 
 from fastapi.testclient import TestClient
@@ -31,6 +33,18 @@ def test_email_dispatcher_mailto():
     )
     assert url.startswith("mailto:adib@example.com?")
     assert "subject=Project%20Update" in url or "subject=Project+Update" in url
+    assert "body=Hello" in url
+
+
+def test_email_dispatcher_gmail_url():
+    url = EmailDispatcher.generate_gmail_url(
+        to="adib@example.com",
+        subject="Project Update",
+        body="Hello Adib, the build is ready.",
+    )
+    assert url.startswith("https://mail.google.com/mail/?view=cm&fs=1&tf=1&")
+    assert "to=adib%40example.com" in url
+    assert "su=Project%20Update" in url or "su=Project+Update" in url
     assert "body=Hello" in url
 
 
@@ -81,7 +95,7 @@ def test_wakeword_expanded_variants():
 
 
 def test_system_metrics_and_email_api():
-    app = create_app()
+    app = create_app(allow_test_bypass=True)
     with TestClient(app) as client:
         # 1. System metrics
         res = client.get("/api/system/metrics")
@@ -109,3 +123,17 @@ def test_system_metrics_and_email_api():
         assert "mailto_url" in mail_data
         assert mail_data["to"] == "test@example.com"
 
+        res_gmail = client.post(
+            "/api/documents/email/dispatch",
+            headers={"X-Adix-Token": token},
+            json={
+                "to": "test@example.com",
+                "subject": "Greetings",
+                "body": "Here are the project files.",
+                "method": "gmail_web",
+            },
+        )
+        assert res_gmail.status_code == 200
+        gmail_data = res_gmail.json()
+        assert gmail_data["method"] == "gmail_web"
+        assert gmail_data["gmail_url"].startswith("https://mail.google.com/mail/")

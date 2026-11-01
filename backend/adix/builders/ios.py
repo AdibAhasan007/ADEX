@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+from .artifacts import inspect_artifact
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any, Dict, List
 
@@ -34,8 +35,8 @@ class IOSBuilder:
             "apple_developer_team": has_apple_team,
         }
 
-        # Build readiness requires WSL (or native Swift/xtool)
-        build_ready = has_wsl and (has_swift or has_xtool)
+        # A Windows WSL build is unavailable until Stop can own Linux children.
+        build_ready = os.name != "nt" and has_swift and has_xtool and has_apple_team
 
         missing = [name for name, present in tools.items() if not present]
 
@@ -50,8 +51,10 @@ class IOSBuilder:
                 "xtool toolchain readiness."
             ),
             "summary": (
-                "WSL and SwiftPM build tools detected."
+                "Native Swift/xtool tools and Apple team setup detected; device acceptance pending."
                 if build_ready
+                else "Windows WSL compilation is unavailable until Linux process-family cancellation is implemented."
+                if os.name == "nt"
                 else f"Prerequisites incomplete: {', '.join(missing)}."
             ),
         }
@@ -72,6 +75,8 @@ class IOSBuilder:
         app_name = app_name[:30]
 
         preflight_info = cls.preflight()
+
+        swift_title = '"' + display_title.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r").replace("\t", "\\t") + '"'
 
         package_swift_content = f"""// swift-tools-version: 5.9
 import PackageDescription
@@ -132,7 +137,7 @@ struct ContentView: View {{
                     .frame(width: 64, height: 64)
                     .foregroundColor(Color(red: 0.267, green: 0.863, blue: 0.886))
 
-                Text("{display_title}")
+                Text({swift_title})
                     .font(.title2)
                     .fontWeight(.bold)
                     .foregroundColor(.white)
@@ -257,7 +262,17 @@ final class {app_name}Tests: XCTestCase {{
         has_physical_device = False
         device_details: List[str] = []
 
-        if not preflight_info["ready"]:
+        if os.name == "nt" and preflight_info["ready"]:
+            build_record = {
+                "status": "unsupported_environment", "target": "ios", "project_id": project_id,
+                "bundle_path": None, "analysis": analysis, "preflight": preflight_info,
+                "device_connected": False, "device_details": [],
+                "runtime_verification": "pending (physical iOS device required; WSL cancellation unavailable)",
+                "flutter_ios_comparison": "Native iOS compilation requires a supported Apple/xtool environment.",
+                "android_independence": "Android build success is independent of iOS verification.",
+                "summary": "WSL build is unavailable until Linux process-family cancellation is implemented.",
+            }
+        elif not preflight_info["ready"]:
             build_record = {
                 "status": "preflight_missing",
                 "target": "ios",
@@ -278,12 +293,15 @@ final class {app_name}Tests: XCTestCase {{
         else:
             cmd = ["wsl", "xtool", "build", "--target", "ios"] if shutil.which("wsl") else ["xtool", "build"]
             build_res = manager.execute_command(project_id, cmd, timeout_s=120.0)
-            build_success = build_res.exit_code == 0
+            expected_bundle = ".build/xtool/App.ipa"
+            artifact = inspect_artifact(manager, project_id, expected_bundle, "ipa") if build_res.exit_code == 0 else None
+            build_success = build_res.exit_code == 0 and artifact is not None
             build_record = {
                 "status": "completed" if build_success else "build_failed",
                 "target": "ios",
                 "project_id": project_id,
-                "bundle_path": ".build/xtool/App.ipa" if build_success else None,
+                "bundle_path": expected_bundle if build_success else None,
+                "artifact": artifact,
                 "analysis": analysis,
                 "preflight": preflight_info,
                 "device_connected": has_physical_device,
@@ -296,7 +314,7 @@ final class {app_name}Tests: XCTestCase {{
                 "summary": (
                     "iOS package compiled via xtool."
                     if build_success
-                    else f"xtool compilation returned exit code {build_res.exit_code}: {build_res.stderr[:200]}"
+                    else f"xtool produced no valid IPA or failed (exit code {build_res.exit_code}): {build_res.stderr[:200]}"
                 ),
             }
 

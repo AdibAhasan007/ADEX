@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: frontend-state-api
+commit: false
+decomposition:
+  - id: typed-api-client
+    source: "frontend/src/api.ts"
+    outcome: "Preserve endpoint paths, timeout policy, session token, and error conversion."
+  - id: shared-runtime-hook
+    source: "frontend/src/useAdix.ts"
+    outcome: "Preserve polling, revision guards, Stop, persona, notices, and errors."
+  - id: application-composition
+    source: "frontend/src/App.tsx"
+    outcome: "Preserve page routing and shared provider/state composition."

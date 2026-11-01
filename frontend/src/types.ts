@@ -1,11 +1,31 @@
 export type View =
   | "Assistant"
+  | "Virtual Office"
   | "Projects"
   | "Career"
   | "Documents"
   | "Media"
   | "Activity"
   | "Settings";
+export type PersonaId = "adex" | "mimi";
+export type PersonaStatus = {
+  active: PersonaId;
+  name: "ADEX" | "MIMI";
+  gender: "male" | "female";
+  voice: { en: string; bn: string } | Record<string, string>;
+  engine?: { provider_id: string; model_id: string; voice_id: string; language: "bn" | "en" } | null;
+  state: "unverified" | "switching" | "ready" | "unavailable";
+  message: string;
+};
+export type PersonaSwitchResult = { persona: PersonaStatus; audio_url: string; response_text: string };
+export type RemotePairing = {
+  pairing_id: string;
+  code: string;
+  expires_at: number;
+  companion_url: string;
+  lan_mode_required: boolean;
+  host?: string;
+};
 export type Settings = {
   language: "auto" | "bn" | "en";
   reduced_motion: boolean;
@@ -13,7 +33,68 @@ export type Settings = {
   voice_gender?: "male" | "female";
   owner_only: boolean;
   typed_commands: boolean;
+  live_voice?: boolean;
+  owner_profile?: {
+    full_name: string;
+    nickname: string;
+    title_or_bio: string;
+    avatar_data: string | null;
+  };
 };
+export type VoiceAuditionClarity = "not_reviewed" | "clear" | "unclear";
+export type BuildWorkerState = "runtime_missing" | "inspection_required" | "runtime_unavailable" | "runtime_invalid"
+  | "image_not_configured" | "image_missing" | "image_invalid" | "isolation_unaccepted" | "check_failed";
+export type BuildWorkerStatus = {
+  schema_version: 1; backend: "docker_desktop_linux"; state: BuildWorkerState;
+  runtime_detected: boolean; image_pinned: boolean; inspection: "not_run" | "passed" | "failed";
+  execution_allowed: false; acceptance: "not_run"; checked_at: string | null; reason_code: BuildWorkerState;
+  required_checks: ("filesystem" | "host_secrets" | "network" | "resources" | "timeout" | "cleanup")[];
+};
+
+export type AgencyBriefDocument = {
+  title: string; language: "auto" | "en" | "bn"; client_brief: string;
+  included_scope: string[]; excluded_scope: string[]; acceptance_criteria: string[]; assumptions: string[];
+};
+export type AgencyBriefVersion = {
+  brief_id: string; revision: number; digest: string; document: AgencyBriefDocument; created_at: string;
+  review: null | { revision: number; digest: string; reviewed_at: string };
+};
+export type AgencyBriefList = {
+  items: { brief_id: string; title: string; language: "auto" | "en" | "bn"; revision: number; digest: string; created_at: string; reviewed: boolean }[];
+  next_cursor: number | null;
+};
+export type AgencyBriefHistory = { items: { revision: number; digest: string; created_at: string; reviewed: boolean }[]; next_cursor: number | null };
+export type AgencyBriefProposal = { brief_id: string; revision: number; digest: string; filename: string; media_type: "text/markdown"; content: string; content_sha256: string };
+export type VoiceAuditionMatch = "not_reviewed" | "matches" | "does_not_match";
+export type VoiceAuditionSelection = {
+  provider_id: string; model_id: string; voice_id: string;
+  language: "en" | "bn"; gender: "male" | "female"; policy_sha256: string;
+};
+export type VoiceAuditionCaseId = "adex_en" | "adex_bn" | "mimi_en" | "mimi_bn";
+export type VoiceAuditionState = {
+  plan: {
+    digest: string | null; ready: boolean; mode: string; error_code: string | null;
+    cases: { id: VoiceAuditionCaseId; persona: "adex" | "mimi"; language: "en" | "bn"; text: string; selection: VoiceAuditionSelection | null }[];
+  };
+  run: null | {
+    run_id: string; plan_digest: string; state: "running" | "completed" | "failed" | "cancelled" | "interrupted";
+    started_at: string; finished_at?: string | null; error_code?: string | null; stale?: boolean;
+    cases: {
+      id: VoiceAuditionCaseId; state: "pending" | "running" | "generated" | "failed" | "cancelled" | "not_run";
+      selection: VoiceAuditionSelection | null; audio_url?: string; elapsed_ms?: number; error_code?: string | null;
+      review: { clarity: VoiceAuditionClarity; voice_match: VoiceAuditionMatch };
+    }[];
+  };
+};
+
+export type TaskStep = {
+  step_index: number;
+  thought: string;
+  tool_call?: { call_id: string; tool_name: string; arguments?: Record<string, any> } | null;
+  tool_result?: { call_id?: string; tool_name?: string; success: boolean; output?: any; error?: string | null } | null;
+  verdict?: string | null;
+};
+
 export type Task = {
   id: string;
   title: string;
@@ -23,6 +104,50 @@ export type Task = {
   updated_at?: string;
   project_id?: string | null;
   artifacts?: string[];
+  steps?: TaskStep[];
+  attempt_id?: string | null;
+  execution_mode?: "legacy" | "agentic" | "invalid";
+  error_code?: string | null;
+  error_stage?: string | null;
+  recovery_action?: string | null;
+  verification_records?: { criterion_id: string; passed: boolean; summary: string; verifier_name: string; artifacts: string[] }[];
+};
+
+export type DepartmentWorkerStatus = {
+  worker_id: string;
+  department_id: number;
+  name: string;
+  category: string;
+  mandate: string;
+  room: string;
+  capability: string;
+  approval_required: boolean;
+  status: "idle" | "working" | "blocked" | "failed" | "stopped";
+  current_work_id?: string | null;
+  last_event?: string | null;
+  last_error?: string | null;
+  completed_count: number;
+  blocked_count: number;
+  failed_count: number;
+  last_heartbeat: string;
+  started_at: string;
+  updated_at: string;
+};
+
+export type DepartmentWorkerWork = {
+  work_id: string;
+  worker_id: string;
+  department_id: number;
+  title: string;
+  source: string;
+  status: "queued" | "working" | "completed" | "blocked" | "failed" | "cancelled" | "interrupted";
+  payload: Record<string, any> | null;
+  result: Record<string, any> | null;
+  error_code?: string | null;
+  created_at: string;
+  claimed_at?: string | null;
+  finished_at?: string | null;
+  updated_at: string;
 };
 
 export type ArtifactItem = {
@@ -50,8 +175,57 @@ export type OwnerProfile = {
   sample_count: number;
   languages: string[];
   version: number;
+  pinned_profile?: {
+    pinned_enrolled: boolean;
+    sample_count: number;
+    authorization_ready: boolean;
+    acceptance: string;
+  };
+  pinned_model?: {
+    state: string;
+    model_valid: boolean;
+    runtime_pinned: boolean;
+    authorization_ready: boolean;
+    reason?: string;
+  };
+};
+export type VoiceTrialKind = "owner" | "non_owner" | "replay";
+export type VoiceValidationSummary = {
+  state: "not_run" | "collecting" | "comparison_available" | "inconclusive" | "stale";
+  running: boolean;
+  counts: Record<VoiceTrialKind, { bn: number; en: number }>;
+  candidate_threshold: number | null;
+  owner_min: number | null;
+  non_owner_max: number | null;
+  replay_max: number | null;
+  authorization_ready: false;
+  liveness: "not_validated";
+  message: string;
+};
+export type VoiceValidationChallenge = {
+  challenge_id: string;
+  kind: VoiceTrialKind;
+  language: "bn" | "en";
+  prompt: string;
+  expires_in_seconds: number;
+  authorization_ready: false;
+};
+export type VoiceValidationResult = {
+  trial: {
+    kind: VoiceTrialKind;
+    language: "bn" | "en";
+    score: number;
+    transcript: string;
+    prompt: string;
+    word_error_rate: number | null;
+    phrase_match: boolean | null;
+    wake_phrase_match: boolean;
+  };
+  summary: VoiceValidationSummary;
 };
 export type Snapshot = {
+  persona?: PersonaStatus;
+  engine_mode?: "local_only" | "cloud_only" | "hybrid";
   version: string;
   mode: string;
   settings: Settings;
@@ -59,10 +233,18 @@ export type Snapshot = {
     state: string;
     capturing: boolean;
     owner_enrolled: boolean;
+    owner_pinned_enrolled?: boolean;
+    command_authorization_ready?: boolean;
     reason: string;
   };
   tasks: Task[];
   conversation: ConversationMessage[];
+  remote_activity?: {
+    active: boolean;
+    active_requests: number;
+    last_activity_at?: number;
+    last_activity_kind?: string | null;
+  };
   ai?: AIState;
   speech?: SpeechState;
   owner_identity?: OwnerIdentity;
@@ -149,9 +331,7 @@ export type Diagnostics = {
   ollama: { state: string; models: { name: string; size: number }[] };
   voice: Record<string, string>;
 };
-export type Preferences = Partial<
-  Pick<Settings, "language" | "reduced_motion" | "glow" | "voice_gender">
->;
+export type Preferences = Partial<Settings>;
 
 export type EnrollmentSample = {
   language: "bn" | "en";
@@ -165,6 +345,8 @@ export type EnrollmentResult = {
   languages: string[];
   enrolled_at?: string;
   version?: number;
+  pinned_profile?: OwnerProfile["pinned_profile"];
+  pinned_model?: OwnerProfile["pinned_model"];
 };
 
 export type FileAttachment = {
@@ -190,6 +372,7 @@ export type ConversationMessage = {
   audio_path?: string;
   audio_url?: string;
   created_at?: string;
+  source?: "pc" | "phone";
   attachments?: FileAttachment[];
   modules?: ActionModuleCall[];
 };
@@ -203,6 +386,7 @@ export type VoiceInteractionRequest = {
 };
 
 export type VoiceInteractionResponse = {
+  persona?: PersonaStatus;
   verified: boolean;
   decision: "allow" | "reject" | "uncertain";
   language: "bn" | "en";
@@ -297,6 +481,31 @@ export type CareerMatchResponse = {
   total_matches: number;
 };
 
+export type JobLeadAnalysis = {
+  score: number;
+  readiness: string;
+  matched_skills: string[];
+  gap_skills: string[];
+  required_skills: string[];
+  candidate_skills: string[];
+  fit_rationale: string;
+};
+
+export type CareerProposal = {
+  job_title: string;
+  company_name: string;
+  match_score: number;
+  readiness: string;
+  matched_skills: string[];
+  gap_skills: string[];
+  fit_rationale: string;
+  estimated_timeline: string;
+  estimated_quote: string;
+  proposal_markdown: string;
+  language: "en" | "bn";
+  generated_by: string;
+};
+
 export type MediaToolStatus = {
   ready: boolean;
   ffmpeg: boolean;
@@ -373,14 +582,22 @@ export type AdversarialTrialCase = {
 
 export type AdversarialTrialsReport = {
   timestamp: string;
-  enrolled: boolean;
-  total_cases: number;
-  passed_cases: number;
-  failed_cases: number;
-  far_percent: number;
-  frr_percent: number;
-  separation_margin: number;
-  security_status: "PASSED · HIGH SECURITY" | "WARNING · ELEVATED ERROR" | "FAILED · SECURITY BREACH";
+  enrolled?: boolean;
+  total_cases?: number;
+  passed_cases?: number;
+  failed_cases?: number;
+  total_trials?: number;
+  owner_trials_count?: number;
+  impostor_trials_count?: number;
+  environment_trials_count?: number;
+  false_accepts?: number;
+  false_rejects?: number;
+  far_percent: number | null;
+  frr_percent: number | null;
+  separation_margin: number | null;
+  security_status?: "PASSED · HIGH SECURITY" | "WARNING · ELEVATED ERROR" | "FAILED · SECURITY BREACH";
+  overall_status?: "PASSED" | "FAILED" | "NOT_RUN";
+  security_verdict?: string;
   cases: AdversarialTrialCase[];
 };
 
@@ -414,10 +631,10 @@ export type TranscriptReviewCase = {
   category: string;
   reference: string;
   hypothesis: string;
-  word_error_rate: number;
-  character_error_rate: number;
-  character_accuracy_pct: number;
-  verdict: "PASS" | "REVIEW_NEEDED";
+  word_error_rate: number | null;
+  character_error_rate: number | null;
+  character_accuracy_pct: number | null;
+  verdict: "PASS" | "REVIEW_NEEDED" | "NOT_EVALUATED";
   english_translation: string;
   notes: string;
 };
@@ -432,9 +649,9 @@ export type TranscriptReviewReport = {
     english_cases: number;
     short_queries_count: number;
     mixed_language_cases_count: number;
-    bengali_mean_accuracy_pct: number;
-    english_mean_accuracy_pct: number;
-    mixed_language_accuracy_pct: number;
+    bengali_mean_accuracy_pct: number | null;
+    english_mean_accuracy_pct: number | null;
+    mixed_language_accuracy_pct: number | null;
     overall_status: string;
   };
   findings: Record<string, string>;
@@ -523,11 +740,93 @@ export type SystemMetrics = {
 
 export type EmailDispatchResult = {
   success: boolean;
-  method: "mailto" | "smtp";
+  method: "mailto" | "gmail_web" | "smtp";
   to: string;
   subject: string;
   mailto_url?: string;
+  gmail_url?: string;
   message?: string;
   error?: string;
 };
 
+export type AIProviderConfig = {
+  id: string;
+  name: string;
+  provider_type: "ollama" | "openai" | "gemini" | "claude" | "deepseek" | "custom";
+  enabled: boolean;
+  endpoint_url: string;
+  api_key_masked: string;
+  has_key: boolean;
+  default_model: string;
+  supported_capabilities: string[];
+  custom_headers?: Record<string, string>;
+  timeout_seconds: number;
+};
+
+export type AISettings = {
+  mode: "local_only" | "cloud_only" | "hybrid";
+  default_provider: string;
+  default_model: string;
+  cloud_enabled: boolean;
+  allow_cloud_fallback: boolean;
+  routing: Record<string, { provider: string; model: string }>;
+  providers: AIProviderConfig[];
+  daily_budget_usd: number;
+  daily_token_limit: number;
+};
+
+export type AIUsageSummary = {
+  daily_audio_requests?: { tts: number; stt: number };
+  daily_audio_request_limit?: number;
+  audio_cost_metering?: "unavailable";
+  total_requests: number;
+  total_input_tokens: number;
+  total_output_tokens: number;
+  total_tokens: number;
+  total_cost_usd: number;
+  total_errors: number;
+  daily_requests: number;
+  daily_tokens: number;
+  daily_cost_usd: number;
+  daily_budget_usd: number;
+  daily_token_limit: number;
+  providers: Record<
+    string,
+    {
+      requests: number;
+      input_tokens: number;
+      output_tokens: number;
+      cost_usd: number;
+      errors: number;
+      total_latency_seconds: number;
+    }
+  >;
+  models: Record<
+    string,
+    {
+      requests: number;
+      input_tokens: number;
+      output_tokens: number;
+      cost_usd: number;
+      errors: number;
+    }
+  >;
+};
+
+export type AIConnectionTestResult = {
+  success: boolean;
+  status: string;
+  message: string;
+  latency_ms: number;
+  details?: Record<string, any>;
+};
+
+export type AIModelInfo = {
+  id: string;
+  name: string;
+  provider_type: string;
+  capabilities: string[];
+  context_window?: number;
+  is_local?: boolean;
+  description?: string;
+};

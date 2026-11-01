@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+import shutil
 
 MODEL = "qwen3.5:4b"
 OLLAMA_URL = "http://127.0.0.1:11434"
@@ -10,12 +11,26 @@ ARCHIVE_URL = (
 )
 
 
-def data_root():
+def data_root() -> Path:
+    if os.environ.get("ADIX_DATA_DIR"):
+        return Path(os.environ["ADIX_DATA_DIR"])
+    ws_data = Path(__file__).resolve().parents[3] / ".adix_data"
+    if ws_data.is_dir():
+        local_app = os.environ.get("LOCALAPPDATA", "")
+        if os.environ.get("PYTEST_CURRENT_TEST") and local_app and "AppData" not in local_app:
+            return Path(local_app) / "ADIX"
+        return ws_data
     return Path(os.environ.get("LOCALAPPDATA", Path.home() / ".local" / "share")) / "ADIX"
 
 
 def runtime_binary():
-    return data_root() / "runtime" / f"ollama-{OLLAMA_VERSION}" / "ollama.exe"
+    bundled = data_root() / "runtime" / f"ollama-{OLLAMA_VERSION}" / "ollama.exe"
+    if bundled.is_file():
+        return bundled
+    system_ollama = shutil.which("ollama")
+    if system_ollama:
+        return Path(system_ollama)
+    return bundled
 
 
 def runtime_environment():

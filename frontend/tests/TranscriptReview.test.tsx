@@ -107,7 +107,7 @@ test("renders bilingual transcript review benchmark scorecard in Settings", asyn
   render(<App />);
 
   // Navigate to Settings
-  const settingsTab = await screen.findByRole("button", { name: /settings/i });
+  const settingsTab = await screen.findByRole("button", { name: "Settings" });
   await userEvent.click(settingsTab);
 
   // Assert benchmark title renders

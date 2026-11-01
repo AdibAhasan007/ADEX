@@ -1,0 +1,37 @@
+schema_version: "1.0"
+shared_modules:
+  - id: api-schemas
+    path: "backend/adix/schemas.py"
+    role: "Pydantic request/response validation and bounded enum/value contracts"
+    allowed_consumers: [backend-api-session, ai-provider-routing, speech-persona, owner-authorization, agent-task-execution, builders-workers, domain-services]
+    frontend_mirror: "frontend/src/types.ts"
+  - id: store
+    path: "backend/adix/store.py"
+    role: "SQLite schema, transactions, migrations, and durable state"
+    allowed_consumers: [backend-api-session, ai-provider-routing, owner-authorization, agent-task-execution, builders-workers, domain-services]
+    persistence_contract: "store connection context commits or rolls back"
+  - id: provider-settings
+    path: "backend/adix/ai/provider_settings.py"
+    role: "Explicit operation routing, mode policy, consent, provider/model, and budgets"
+    allowed_consumers: [ai-provider-routing, speech-persona, domain-services]
+    policy_contract: "cloud-only and local-only are explicit modes; API-key presence is not fallback authorization"
+  - id: authority
+    path: "backend/adix/agent/authority.py"
+    role: "Ephemeral task-scoped capability issuance and validation"
+    allowed_consumers: [agent-task-execution, builders-workers, owner-authorization]
+    policy_contract: "authority binds task, project, goal digest, profile revision, cancellation generation, workspace, tools, and step budgets"
+  - id: api-client
+    path: "frontend/src/api.ts"
+    role: "Typed endpoint registry, timeout handling, mutation token flow, and error conversion"
+    allowed_consumers: [frontend-state-api, frontend-views-shell]
+    backend_contract: "must preserve explicit non-success response behavior"
+  - id: runtime-state-hook
+    path: "frontend/src/useAdix.ts"
+    role: "Shared snapshot polling, state mutation guards, cancellation, persona, notices, and errors"
+    allowed_consumers: [frontend-state-api, frontend-views-shell]
+    policy_contract: "physical Stop/mute remains authoritative and stale mutation results do not overwrite newer state"
+  - id: desktop-supervisor
+    path: "desktop/src/main.rs"
+    role: "Windows process supervision and startup safety"
+    allowed_consumers: [desktop-host-launch]
+    policy_contract: "remove inherited ADIX_ALLOW_TEST_BYPASS and enforce single instance"

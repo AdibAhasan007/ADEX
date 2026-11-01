@@ -1,0 +1,13 @@
+**
+!Dockerfile
+!browser_worker.py
+!browser_probes.py
+!browser_contracts.py
+!source_contracts.py
+!templates.json
+!seccomp.json
+!requirements.txt
+!runtime.lock.json
+!wheels/
+!wheels/*.whl
+!.dockerignore

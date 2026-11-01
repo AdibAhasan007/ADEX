@@ -1,11 +1,9 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Mic, MicOff, RefreshCw, ShieldCheck, Square, Volume2, X } from "lucide-react";
-import { api } from "../api";
 import type { EnrollmentResult, EnrollmentSample } from "../types";
 import {
   arrayBufferToBase64,
   encodeWav,
-  generateSyntheticWavB64,
 } from "../audioUtils";
 
 export const ENROLLMENT_PROMPTS = [
@@ -26,16 +24,16 @@ export const ENROLLMENT_PROMPTS = [
   {
     id: "en-1",
     language: "en" as const,
-    label: "Prompt 3: Initiation & Unlock (English)",
-    phrase: "I am Adib, unlock voice commands",
-    description: "Read the English authentication phrase in your natural voice.",
+    label: "Prompt 3: Introduction (English)",
+    phrase: "I am Adib, this is my voice enrollment",
+    description: "Read the English sample in your natural voice.",
   },
   {
     id: "en-2",
     language: "en" as const,
     label: "Prompt 4: Task Directive (English)",
     phrase: "Set a reminder for the project meeting",
-    description: "Read the command phrase clearly to complete bilingual calibration.",
+    description: "Read the sample clearly to complete bilingual enrollment.",
   },
 ];
 
@@ -45,6 +43,9 @@ interface Props {
   onEnrolled?: (result: EnrollmentResult) => void;
   enrollVoice: (samples: EnrollmentSample[]) => Promise<EnrollmentResult>;
   busy: boolean;
+  modelReady: boolean;
+  identityVerified: boolean;
+  cancelEnrollment?: () => Promise<unknown>;
 }
 
 export function OwnerVoiceEnrollmentModal({
@@ -53,6 +54,9 @@ export function OwnerVoiceEnrollmentModal({
   onEnrolled,
   enrollVoice,
   busy,
+  modelReady,
+  identityVerified,
+  cancelEnrollment,
 }: Props) {
   const [recordedSamples, setRecordedSamples] = useState<
     Record<
@@ -68,17 +72,72 @@ export function OwnerVoiceEnrollmentModal({
   const [recordingId, setRecordingId] = useState<string | null>(null);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [audioLevel, setAudioLevel] = useState<number>(0);
+  const [voiceDetected, setVoiceDetected] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
-  const recordStartTimeRef = useRef<number>(0);
   const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const animationFrameRef = useRef<number | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const generationRef = useRef(0);
+  const sampleUrlsRef = useRef(new Map<string, string>());
+  const recordingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const captureBytesRef = useRef(0);
+  const submittingRef = useRef(false);
+  const cancelEnrollmentRef = useRef(cancelEnrollment);
+  cancelEnrollmentRef.current = cancelEnrollment;
 
-  if (!isOpen) return null;
+  function clearRecordingTimer() {
+    if (recordingTimerRef.current !== null) clearTimeout(recordingTimerRef.current);
+    recordingTimerRef.current = null;
+  }
+
+  function discardCapture() {
+    generationRef.current++;
+    clearRecordingTimer();
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    if (recorder) {
+      recorder.ondataavailable = recorder.onstop = null;
+      try { if (recorder.state !== "inactive") recorder.stop(); } catch {}
+    }
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+    animationFrameRef.current = null;
+    void audioCtxRef.current?.close().catch(() => {});
+    audioCtxRef.current = null;
+    audioChunksRef.current = [];
+    setRecordingId(null);
+    setAudioLevel(0);
+    setVoiceDetected(false);
+  }
+
+  useEffect(() => {
+    const stop = () => {
+      discardCapture(); stopPlaying();
+      if (submittingRef.current) void cancelEnrollmentRef.current?.().catch(() => {});
+    };
+    window.addEventListener("adix-stop-speech-preview", stop);
+    return () => {
+      window.removeEventListener("adix-stop-speech-preview", stop);
+      stop();
+      sampleUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      sampleUrlsRef.current.clear();
+    };
+  }, [isOpen]);
+  useEffect(() => {
+    if (!modelReady || !identityVerified) discardCapture();
+  }, [modelReady, identityVerified]);
+  useEffect(() => {
+    if (!isOpen) {
+      setRecordedSamples({});
+      setError(null);
+    }
+  }, [isOpen]);
 
   const sampleCount = Object.keys(recordedSamples).length;
   const hasBengali = Object.keys(recordedSamples).some((id) =>
@@ -87,10 +146,12 @@ export function OwnerVoiceEnrollmentModal({
   const hasEnglish = Object.keys(recordedSamples).some((id) =>
     id.startsWith("en-"),
   );
-  const canSubmit = sampleCount >= 3 && hasBengali && hasEnglish && !submitting && !busy;
+  const setupReady = modelReady && identityVerified;
+  const canSubmit = setupReady && sampleCount >= 3 && hasBengali && hasEnglish && !submitting && !busy && recordingId === null;
 
   const stopPlaying = () => {
     if (audioPlayerRef.current) {
+      audioPlayerRef.current.onended = audioPlayerRef.current.onerror = null;
       audioPlayerRef.current.pause();
       audioPlayerRef.current = null;
     }
@@ -126,25 +187,44 @@ export function OwnerVoiceEnrollmentModal({
   };
 
   const startRecording = async (promptId: string) => {
+    if (!setupReady || recordingId !== null || submitting || busy) return;
+    const generation = ++generationRef.current;
     setError(null);
     stopPlaying();
     audioChunksRef.current = [];
+    captureBytesRef.current = 0;
 
     if (
       typeof navigator === "undefined" ||
       !navigator.mediaDevices?.getUserMedia
     ) {
-      const synthetic = generateSyntheticWavB64(130, 2.0);
-      setRecordedSamples((prev) => ({
-        ...prev,
-        [promptId]: { audio_base64: synthetic, duration_s: 2.0, rms: 0.15 },
-      }));
+      setError("Microphone capture is unavailable. A real recording is required for enrollment.");
       return;
     }
 
+    setRecordingId(promptId);
     try {
-      // Use standard audio: true constraint to avoid OverconstrainedError on Realtek drivers
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      // Prefer unattenuated raw microphone input without WebRTC echoCancellation / AGC gating,
+      // falling back to basic audio constraint if specific constraints are unsupported.
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
+
+      if (generation !== generationRef.current) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+      streamRef.current = stream;
 
       try {
         const AudioContextClass =
@@ -153,24 +233,93 @@ export function OwnerVoiceEnrollmentModal({
             .webkitAudioContext;
         const ctx = new AudioContextClass();
         audioCtxRef.current = ctx;
+
+        if (ctx.state === "suspended") {
+          await ctx.resume().catch(() => {});
+        }
+
         const source = ctx.createMediaStreamSource(stream);
         const analyser = ctx.createAnalyser();
         analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.3;
         source.connect(analyser);
 
-        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        // Keep-alive routing: route through a gain=0 node to destination so Chrome's
+        // audio renderer watchdog does NOT put the unrouted audio context to sleep.
+        const silenceGain = ctx.createGain();
+        silenceGain.gain.setValueAtTime(0, ctx.currentTime);
+        analyser.connect(silenceGain);
+        silenceGain.connect(ctx.destination);
+
+        ctx.onstatechange = () => {
+          if (ctx.state === "suspended" && mediaRecorderRef.current?.state === "recording") {
+            void ctx.resume().catch(() => {});
+          }
+        };
+
+        const freqData = new Uint8Array(analyser.frequencyBinCount);
+        const timeData = new Uint8Array(analyser.fftSize);
+        let smoothedLevel = 0;
+        let lastSpeechTime = 0;
+
         const updateMeter = () => {
-          if (!mediaRecorderRef.current || mediaRecorderRef.current.state !== "recording") {
+          if (
+            generation !== generationRef.current ||
+            !mediaRecorderRef.current ||
+            mediaRecorderRef.current.state !== "recording"
+          ) {
             setAudioLevel(0);
+            setVoiceDetected(false);
             return;
           }
-          analyser.getByteFrequencyData(dataArray);
-          let sum = 0;
-          for (let i = 0; i < dataArray.length; i++) {
-            sum += dataArray[i];
+
+          if (ctx.state === "suspended") {
+            void ctx.resume().catch(() => {});
           }
-          const avg = sum / dataArray.length;
-          setAudioLevel(Math.round((avg / 255) * 100));
+
+          analyser.getByteFrequencyData(freqData);
+          analyser.getByteTimeDomainData(timeData);
+
+          // 1. Time-domain RMS & peak amplitude
+          let sumSquare = 0;
+          let maxDev = 0;
+          for (let i = 0; i < timeData.length; i++) {
+            const dev = Math.abs(timeData[i] - 128);
+            if (dev > maxDev) maxDev = dev;
+            const norm = dev / 128;
+            sumSquare += norm * norm;
+          }
+          const rms = Math.sqrt(sumSquare / timeData.length);
+
+          // 2. Speech frequency band (150 Hz to ~4000 Hz)
+          let speechSum = 0;
+          const speechBins = Math.min(24, freqData.length);
+          for (let i = 1; i < speechBins; i++) {
+            speechSum += freqData[i];
+          }
+          const speechAvg = speechSum / Math.max(1, speechBins - 1);
+
+          // Balanced sensitivity scaling:
+          const rmsLevel = Math.min(100, Math.round(rms * 500));
+          const peakLevel = Math.min(100, Math.round((maxDev / 128) * 140));
+          const freqLevel = Math.min(100, Math.round((Math.max(0, speechAvg - 12) / 130) * 100));
+
+          const instantLevel = Math.min(100, Math.max(rmsLevel, peakLevel, freqLevel));
+
+          // Smooth release decay (0.92 per frame ≈ 350ms release time)
+          smoothedLevel = instantLevel > smoothedLevel
+            ? instantLevel
+            : Math.max(instantLevel, smoothedLevel * 0.92);
+          setAudioLevel(Math.round(smoothedLevel));
+
+          // Voice detected when voice energy is present or held across word pauses (1.8s)
+          const isSpeaking = instantLevel >= 4 || rms >= 0.004 || speechAvg >= 20;
+          const now = Date.now();
+          if (isSpeaking) {
+            lastSpeechTime = now;
+          }
+          setVoiceDetected(now - lastSpeechTime < 1800);
+
           animationFrameRef.current = requestAnimationFrame(updateMeter);
         };
         animationFrameRef.current = requestAnimationFrame(updateMeter);
@@ -180,15 +329,29 @@ export function OwnerVoiceEnrollmentModal({
 
       const mediaRecorder = new MediaRecorder(stream);
       mediaRecorderRef.current = mediaRecorder;
-      recordStartTimeRef.current = Date.now();
 
       mediaRecorder.ondataavailable = (e) => {
-        if (e.data && e.data.size > 0) {
+        if (generation === generationRef.current && e.data && e.data.size > 0) {
+          captureBytesRef.current += e.data.size;
+          if (captureBytesRef.current > 5_000_000) {
+            discardCapture();
+            setError("Recording exceeded the size limit. Record a phrase of 1–20 seconds.");
+            return;
+          }
           audioChunksRef.current.push(e.data);
         }
       };
 
+      mediaRecorder.onerror = () => {
+        if (generation !== generationRef.current) return;
+        discardCapture();
+        setError("Microphone recording failed. Please record the phrase again.");
+      };
+
       mediaRecorder.onstop = async () => {
+        if (generation !== generationRef.current) return;
+        clearRecordingTimer();
+        mediaRecorderRef.current = null;
         if (animationFrameRef.current) {
           cancelAnimationFrame(animationFrameRef.current);
           animationFrameRef.current = null;
@@ -198,24 +361,33 @@ export function OwnerVoiceEnrollmentModal({
           audioCtxRef.current = null;
         }
         setAudioLevel(0);
+        setVoiceDetected(false);
         stream.getTracks().forEach((track) => track.stop());
+        streamRef.current = null;
         const blob = new Blob(audioChunksRef.current, {
           type: mediaRecorder.mimeType || "audio/webm",
         });
-        const durationS = Math.max(
-          0.5,
-          (Date.now() - recordStartTimeRef.current) / 1000,
-        );
-
+        let decodingContext: AudioContext | null = null;
         try {
           const arrayBuffer = await blob.arrayBuffer();
           const AudioContextClass =
             window.AudioContext ||
             (window as unknown as { webkitAudioContext: typeof AudioContext })
               .webkitAudioContext;
-          const audioCtx = new AudioContextClass({ sampleRate: 16000 });
-          const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+          try {
+            decodingContext = new AudioContextClass({ sampleRate: 16000 });
+          } catch {
+            decodingContext = new AudioContextClass();
+          }
+          const audioBuffer = await decodingContext.decodeAudioData(arrayBuffer);
+          if (generation !== generationRef.current) return;
           const pcmFloat32 = audioBuffer.getChannelData(0);
+          const sampleRate = audioBuffer.sampleRate;
+          const durationS = pcmFloat32.length / sampleRate;
+          if (!Number.isFinite(sampleRate) || sampleRate < 8000 || sampleRate > 48000 ||
+              !Number.isFinite(durationS) || durationS < 1 || durationS > 20) {
+            throw new Error("Record a phrase of 1–20 seconds with an 8–48 kHz microphone.");
+          }
 
           let sumSquares = 0;
           for (let i = 0; i < pcmFloat32.length; i++) {
@@ -223,10 +395,13 @@ export function OwnerVoiceEnrollmentModal({
           }
           const rms = Math.sqrt(sumSquares / Math.max(1, pcmFloat32.length));
 
-          const wavBuffer = encodeWav(pcmFloat32, 16000);
+          const wavBuffer = encodeWav(pcmFloat32, sampleRate);
           const b64 = arrayBufferToBase64(wavBuffer);
           const wavBlob = new Blob([wavBuffer], { type: "audio/wav" });
           const audioUrl = URL.createObjectURL(wavBlob);
+          const previousUrl = sampleUrlsRef.current.get(promptId);
+          if (previousUrl) URL.revokeObjectURL(previousUrl);
+          sampleUrlsRef.current.set(promptId, audioUrl);
 
           setRecordedSamples((prev) => ({
             ...prev,
@@ -237,24 +412,25 @@ export function OwnerVoiceEnrollmentModal({
               rms: rms,
             },
           }));
-        } catch {
-          const fallbackB64 = generateSyntheticWavB64(130, durationS);
-          setRecordedSamples((prev) => ({
-            ...prev,
-            [promptId]: {
-              audio_base64: fallbackB64,
-              duration_s: durationS,
-              rms: 0.15,
-            },
-          }));
+        } catch (error) {
+          if (generation === generationRef.current)
+            setError(error instanceof Error && error.message.startsWith("Record a phrase")
+              ? error.message : "Could not decode the microphone recording. Please record the phrase again.");
         } finally {
-          setRecordingId(null);
+          void decodingContext?.close().catch(() => {});
+          if (generation === generationRef.current) setRecordingId(null);
         }
       };
 
       mediaRecorder.start(100);
+      // Leave a little scheduling margin under the backend's strict 20 second limit.
+      recordingTimerRef.current = setTimeout(() => {
+        if (generation === generationRef.current) stopRecording();
+      }, 19000);
       setRecordingId(promptId);
     } catch (err: unknown) {
+      if (generation !== generationRef.current) return;
+      discardCapture();
       const message = err instanceof Error ? err.message : "Microphone not available";
       setError(`Microphone error: ${message}. Check browser permissions.`);
       setRecordingId(null);
@@ -262,6 +438,7 @@ export function OwnerVoiceEnrollmentModal({
   };
 
   const stopRecording = () => {
+    clearRecordingTimer();
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
       animationFrameRef.current = null;
@@ -277,24 +454,16 @@ export function OwnerVoiceEnrollmentModal({
     ) {
       mediaRecorderRef.current.stop();
     } else {
-      setRecordingId(null);
+      discardCapture();
     }
-  };
-
-  const simulateSample = (promptId: string) => {
-    setError(null);
-    stopPlaying();
-    const synthetic = generateSyntheticWavB64(130, 2.0);
-    setRecordedSamples((prev) => ({
-      ...prev,
-      [promptId]: { audio_base64: synthetic, duration_s: 2.0 },
-    }));
   };
 
   const handleSubmit = async () => {
     if (!canSubmit) return;
     setError(null);
     setSubmitting(true);
+    submittingRef.current = true;
+    const generation = generationRef.current;
 
     const samples: EnrollmentSample[] = Object.entries(recordedSamples).map(
       ([promptId, data]) => {
@@ -309,16 +478,33 @@ export function OwnerVoiceEnrollmentModal({
 
     try {
       const res = await enrollVoice(samples);
+      if (generation !== generationRef.current) return;
       if (onEnrolled) onEnrolled(res);
       onClose();
     } catch (e) {
-      setError(
+      if (generation === generationRef.current) setError(
         e instanceof Error ? e.message : "Enrollment failed. Please check audio quality.",
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
+
+  const handleClose = async () => {
+    discardCapture();
+    stopPlaying();
+    try {
+      await cancelEnrollment?.();
+      submittingRef.current = false;
+      setSubmitting(false);
+      onClose();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not confirm enrollment cancellation. Use Stop and retry.");
+    }
+  };
+
+  if (!isOpen) return null;
 
   return (
     <div
@@ -331,43 +517,32 @@ export function OwnerVoiceEnrollmentModal({
         <header className="enrollment-modal-header">
           <div className="header-titles">
             <span className="subtle-tag">OWNER VOICE ENROLLMENT</span>
-            <h2 id="enrollment-dialog-title">Bilingual Voice Calibration</h2>
+            <h2 id="enrollment-dialog-title">Bilingual Voice Enrollment</h2>
             <p>
               Record at least 3 phrases in Bengali and English. Your voice embeddings are
               encrypted locally via Windows DPAPI and never leave your PC.
+              Each recording lasts 1–20 seconds. Enrollment does not enable commands;
+              real owner, non-owner and replay acceptance is still required.
             </p>
           </div>
           <button
             className="icon-button"
             aria-label="Close enrollment"
-            onClick={onClose}
-            disabled={submitting}
+            onClick={() => void handleClose()}
           >
             <X size={18} />
           </button>
         </header>
 
+        {!setupReady && (
+          <div className="settings-callout" role="status">
+            {!modelReady ? "Install the pinned speaker model and runtime before recording." : "Verify your Windows identity before recording. The temporary check may have expired."}
+          </div>
+        )}
+
         {error && (
           <div className="settings-callout error" role="alert">
             <p>{error}</p>
-            {error.toLowerCase().includes("windows identity") && (
-              <button
-                className="button primary compact"
-                style={{ marginTop: 8 }}
-                onClick={async () => {
-                  setError(null);
-                  try {
-                    await api.checkOwnerIdentity();
-                  } catch (err: unknown) {
-                    const msg = err instanceof Error ? err.message : "Verification failed";
-                    setError(msg);
-                  }
-                }}
-              >
-                <ShieldCheck size={14} />
-                Verify Windows Identity Now (PIN: 6644)
-              </button>
-            )}
           </div>
         )}
 
@@ -416,16 +591,19 @@ export function OwnerVoiceEnrollmentModal({
                   <div className="live-mic-meter" aria-label="Microphone input level">
                     <div className="meter-header">
                       <span className="meter-label">Microphone volume:</span>
-                      <span className={`meter-status ${audioLevel > 5 ? "active" : ""}`}>
-                        {audioLevel > 5 ? "Voice detected ✓" : "Speak into microphone…"}
+                      <span className={`meter-status ${voiceDetected ? "active" : ""}`}>
+                        {voiceDetected ? "Voice detected ✓ (Recording…)" : "Speak into microphone…"}
                       </span>
                     </div>
                     <div className="meter-track">
                       <div
                         className="meter-bar"
-                        style={{ width: `${Math.max(4, Math.min(100, audioLevel * 2))}%` }}
+                        style={{ width: `${Math.max(4, Math.min(100, audioLevel))}%` }}
                       />
                     </div>
+                    <small className="meter-hint">
+                      Speak the phrase clearly. When finished speaking, click <strong>Stop recording</strong> below.
+                    </small>
                   </div>
                 )}
 
@@ -443,7 +621,7 @@ export function OwnerVoiceEnrollmentModal({
                     <button
                       className={`button ${isRecorded ? "quiet" : "primary"} compact`}
                       onClick={() => void startRecording(prompt.id)}
-                      disabled={submitting || (recordingId !== null && recordingId !== prompt.id)}
+                      disabled={!setupReady || busy || submitting || (recordingId !== null && recordingId !== prompt.id)}
                       aria-label={`${isRecorded ? "Re-record" : "Record"} ${prompt.id}`}
                     >
                       <Mic size={15} />
@@ -471,15 +649,7 @@ export function OwnerVoiceEnrollmentModal({
                     </button>
                   )}
 
-                  {!isRecorded && !isCurrentlyRecording && (
-                    <button
-                      className="button quiet compact subtle"
-                      onClick={() => simulateSample(prompt.id)}
-                      title="Load synthetic voice sample"
-                    >
-                      Use test sample
-                    </button>
-                  )}
+
                 </div>
               </div>
             );
@@ -497,8 +667,7 @@ export function OwnerVoiceEnrollmentModal({
           <div className="footer-buttons">
             <button
               className="button quiet"
-              onClick={onClose}
-              disabled={submitting}
+              onClick={() => void handleClose()}
             >
               Cancel
             </button>

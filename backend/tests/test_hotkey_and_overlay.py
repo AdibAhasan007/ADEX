@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 import base64
 import io
 import wave
@@ -65,7 +67,7 @@ def test_overlay_manager_state_and_toggle():
 
 def test_desktop_hotkey_and_overlay_api(tmp_path):
     db_file = tmp_path / "test.sqlite3"
-    app = create_app(database=db_file, manage_runtime=False)
+    app = create_app(database=db_file, manage_runtime=False, allow_test_bypass=True)
     with TestClient(app) as client:
         # 1. Fetch token
         s_res = client.get("/api/session")
@@ -103,7 +105,7 @@ def test_desktop_hotkey_and_overlay_api(tmp_path):
 
 def test_audio_calibrate_api(tmp_path):
     db_file = tmp_path / "test.sqlite3"
-    app = create_app(database=db_file, manage_runtime=False)
+    app = create_app(database=db_file, manage_runtime=False, allow_test_bypass=True)
     with TestClient(app) as client:
         # Fetch token
         token = client.get("/api/session").json()["token"]

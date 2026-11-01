@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: domain-services
+commit: false
+decomposition:
+  - id: career-and-agency
+    source: "backend/adix/career/service.py"
+    outcome: "Preserve on-demand job search, proposal, approval, and deal persistence."
+  - id: documents-and-media
+    source: "backend/adix/documents/service.py; backend/adix/media/service.py"
+    outcome: "Preserve local-file, OCR, media, and preview boundaries."
+  - id: email-and-integrations
+    source: "backend/adix/email/service.py"
+    outcome: "Preserve draft/dispatch separation and explicit provider failures."

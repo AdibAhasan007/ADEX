@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: agent-task-execution
+observed_behavior:
+  inputs: ["TaskSpec", "owner authority", "workspace", "tool request", "cancellation"]
+  outputs: ["task status", "progress", "artifacts", "verification record", "terminal error"]
+  invariants:
+    - "Authority is scoped to task/project/goal/profile/cancellation/workspace/tools/steps."
+    - "Leases and attempt IDs prevent stale workers from completing tasks."
+    - "Cancellation and terminal-state guards prevent resurrection."
+evidence: ["backend/adix/agent/authority.py::AuthorityIssuer", "backend/adix/tasks/runner.py::TaskRunner", "backend/adix/agent/tool_gateway.py::ToolGateway"]
+verification_status: "static_inventory_only"

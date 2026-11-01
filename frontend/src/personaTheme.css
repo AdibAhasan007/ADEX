@@ -1,0 +1,129 @@
+.adix-experience {
+  min-height: 100dvh; color: var(--persona-text); background: var(--persona-bg);
+  --panel: var(--persona-surface); --border: var(--persona-border); --caution: var(--persona-gold);
+  transition: background-color .7s ease, color .45s ease;
+}
+.adix-experience .app-frame.cinematic-shell { display: block; min-height: 100dvh; background: transparent; }
+.adix-experience .app-frame.cinematic-shell:not(.workspace-active) { padding-bottom: 0; }
+.cinematic-shell.workspace-active .voice-area { left: 0; }
+.cinematic-shell .cinematic-topbar { height: 68px; padding: 0 30px; display: flex; align-items: center; justify-content: space-between; gap: 20px; position: relative; z-index: 30; border-bottom: 1px solid color-mix(in srgb, var(--persona-accent) 18%, transparent); background: color-mix(in srgb, var(--persona-bg) 94%, transparent); }
+.cinematic-topbar .brand-home { padding: 0; display: flex; align-items: center; gap: 26px; color: var(--persona-accent); }
+.cinematic-shell .cinematic-topbar { position: sticky; top: 0; }
+.cinematic-topbar .brand { color: var(--persona-text); font-size: 25px; letter-spacing: 6px; }
+.cinematic-topbar .brand svg { color: var(--persona-accent); }
+.cinematic-topbar .brand-subtitle { font-size: 9px; color: var(--persona-muted); letter-spacing: 2px; }
+.command-top-actions { display: flex; align-items: center; gap: 14px; }
+.engine-status, .persona-status-chip, .voice-policy-chip { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border: 1px solid var(--persona-border); border-radius: 30px; background: color-mix(in srgb, var(--persona-accent) 4%, transparent); color: var(--persona-accent-soft); font: 10px Consolas, monospace; letter-spacing: 1.4px; white-space: nowrap; }
+.persona-status-chip { border-radius: 9px; color: var(--persona-accent); font-size: 12px; flex-direction: column; gap: 0; padding: 5px 12px; }
+.persona-status-chip small { font-size: 7px; letter-spacing: 1px; color: var(--persona-muted); }
+.engine-status .dot.green { background: var(--persona-accent); box-shadow: 0 0 10px var(--persona-accent); }
+.cinematic-topbar .profile-pill { display: inline-flex; align-items: center; gap: 9px; border-color: var(--persona-border); padding: 5px 8px; color: var(--persona-text); }
+.cinematic-topbar .avatar { color: var(--persona-accent); background: transparent; border-color: var(--persona-accent); }
+.cinematic-topbar .profile-name { font-size: 10px; }
+.header-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 82, 108, 0.4);
+  background: color-mix(in srgb, #ff3355 9%, var(--persona-surface));
+  color: #ff6b81;
+  font: 600 10px Consolas, var(--font-mono, monospace);
+  letter-spacing: 1.6px;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(255, 82, 108, 0.12), inset 0 0 8px rgba(255, 82, 108, 0.06);
+  transition: all 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(10px);
+}
+.header-stop svg {
+  color: #ff4757;
+  filter: drop-shadow(0 0 4px rgba(255, 71, 87, 0.6));
+  transition: transform 180ms ease;
+}
+.header-stop:hover:not(:disabled) {
+  background: color-mix(in srgb, #ff3355 20%, var(--persona-surface));
+  border-color: #ff526c;
+  color: #ffffff;
+  box-shadow: 0 0 18px rgba(255, 82, 108, 0.4), inset 0 0 12px rgba(255, 82, 108, 0.2);
+  transform: translateY(-1px);
+}
+.header-stop:hover:not(:disabled) svg {
+  transform: scale(1.12);
+}
+.header-stop:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 0 8px rgba(255, 82, 108, 0.3);
+}
+.header-stop:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  border-color: rgba(255, 82, 108, 0.18);
+  box-shadow: none;
+}
+.app-frame.cinematic-shell.view-settings-active {
+  padding-bottom: 0 !important;
+}
+.voice-area-hidden-settings {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+}
+.adix-experience .voice-dock .button.danger,
+.adix-experience .button.danger {
+  border-radius: 20px;
+  border: 1px solid rgba(255, 82, 108, 0.4);
+  background: color-mix(in srgb, #ff3355 12%, var(--persona-surface));
+  color: #ff6b81;
+  box-shadow: 0 0 10px rgba(255, 82, 108, 0.12);
+  transition: all 180ms ease;
+}
+.adix-experience .voice-dock .button.danger:hover:not(:disabled),
+.adix-experience .button.danger:hover:not(:disabled) {
+  background: color-mix(in srgb, #ff3355 24%, var(--persona-surface));
+  border-color: #ff526c;
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(255, 82, 108, 0.35);
+}
+.workspace-menu-wrap { position: relative; }
+.workspace-navigation { position: absolute; right: 0; top: 45px; width: 236px; display: grid; padding: 16px; background: var(--persona-surface); border: 1px solid var(--persona-border); border-radius: 16px; box-shadow: 0 24px 70px #0008; gap: 5px; }
+.workspace-navigation > .subtle-tag { padding: 4px 8px 10px; color: var(--persona-muted); font-size: 9px; }
+.workspace-navigation > button { display: flex; align-items: center; gap: 12px; padding: 10px; text-align: left; border-radius: 8px; }
+.workspace-navigation > button:hover, .workspace-navigation > button[aria-current] { background: color-mix(in srgb, var(--persona-accent) 9%, transparent); color: var(--persona-accent); }
+.cinematic-shell .cinematic-main { min-width: 0; margin: 0; padding: 0; grid-column: auto; background: transparent; }
+.cinematic-main .view-content:not(.dashboard-content) { padding: 40px max(24px, calc((100vw - 1280px) / 2)); }
+.cinematic-main .dashboard-content { padding: 0; }
+.adix-experience .notice { background: var(--persona-surface); color: var(--persona-accent-soft); border-color: var(--persona-border); z-index: 100; }
+.adix-experience .error-banner, .adix-experience .offline-banner { position: relative; z-index: 5; margin: 12px 24px; }
+.adix-experience .settings-content, .adix-experience .settings-card, .adix-experience .enrollment-modal, .adix-experience .modal { background-color: var(--persona-surface); border-color: var(--persona-border); }
+.adix-experience .settings-nav button[aria-current], .adix-experience .button.primary { border-color: var(--persona-accent); color: var(--persona-accent-soft); background: color-mix(in srgb, var(--persona-accent) 10%, var(--persona-bg)); }
+.adix-experience .settings-callout, .adix-experience input, .adix-experience select, .adix-experience textarea { border-color: var(--persona-border); }
+.adix-experience .settings-callout { background: color-mix(in srgb, var(--persona-accent) 5%, transparent); }
+.adix-experience .app-footer { position: static; color: var(--persona-muted); background: var(--persona-bg); border-color: var(--persona-border); }
+.adix-experience .voice-dock { border-color: var(--persona-border); background: var(--persona-surface); }
+.adix-experience .hud-modal-content { background: var(--persona-surface); border-color: var(--persona-border); color: var(--persona-text); }
+.adix-experience .hud-modal-header, .adix-experience .hud-fact-card { border-color: var(--persona-border); }
+.adix-experience .hud-modal-header h3, .adix-experience .hud-modal-header h3 svg, .adix-experience .fact-header { color: var(--persona-accent) !important; }
+.adix-experience .hud-fact-card { background: color-mix(in srgb, var(--persona-accent) 4%, transparent); }
+.adix-experience .hud-modal-header small, .adix-experience .skill-desc { color: var(--persona-muted); }
+@media (max-width: 1100px) { .cinematic-topbar .brand-subtitle, .voice-policy-chip span { display: none; } .cinematic-shell .cinematic-topbar { padding: 0 20px; gap: 12px; } .command-top-actions { gap: 10px; } }
+@media (max-width: 700px) { .cinematic-shell .cinematic-topbar { height: 62px; padding: 0 14px; gap: 8px; } .cinematic-topbar .brand { font-size: 18px; letter-spacing: 3px; gap: 6px; } .cinematic-topbar .brand svg { width: 25px; height: 25px; } .command-top-actions { gap: 6px; } .engine-status { display: none; } .voice-policy-chip, .cinematic-topbar .profile-pill { display: none; } .persona-status-chip { font-size: 10px; padding: 5px 9px; } .header-stop span { display: none; } .cinematic-main .view-content:not(.dashboard-content) { padding: 24px 16px; } }
+@media (prefers-reduced-motion: reduce) { .adix-experience, .adix-experience *, .adix-experience *::before, .adix-experience *::after { transition-duration: 0s !important; } }
+@media (max-width: 380px) {
+  .cinematic-shell .cinematic-topbar { padding-inline: 10px; gap: 6px; }
+  .cinematic-topbar .brand { font-size: 16px; letter-spacing: 2px; }
+  .cinematic-topbar .brand svg { width: 21px; height: 24px; }
+  .command-top-actions { gap: 4px; }
+  .persona-status-chip { padding: 7px; font-size: 9px; }
+  .persona-status-chip small { display: none; }
+  .cinematic-topbar .icon-button { width: 28px; height: 30px; padding: 4px; }
+  .header-stop { padding: 7px; }
+}
+.adix-experience.reduce-motion, .adix-experience.reduce-motion * { transition-duration: 0s !important; }

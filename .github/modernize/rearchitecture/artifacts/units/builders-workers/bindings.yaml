@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: builders-workers
+source_bindings:
+  - path: "backend/adix/builders/registry.py"
+    symbols: ["BuilderRegistry", "target selection"]
+  - path: "backend/adix/build_worker/routes.py"
+    symbols: ["worker routes", "progress and artifact responses"]
+  - path: "backend/adix/build_worker/qualification.py"
+    symbols: ["WorkerQualification", "lock and admission"]
+contracts: [task-to-build-worker, frontend-to-task-api, backend-to-store]
+state_bindings: [worker-progress-artifacts, task-lifecycle]
+shared_modules: [authority, store, api-schemas]
+boundary_notes: ["Generated output and external build tools require runtime evidence."]

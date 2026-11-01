@@ -1,0 +1,37 @@
+schema_version: "1.0"
+seams:
+  - id: frontend-backend-contract
+    units: [frontend-state-api, backend-api-session, shared-schemas]
+    seam: "Typed frontend fetches consume FastAPI JSON and error envelopes."
+    evidence: ["frontend/src/api.ts", "frontend/src/types.ts", "backend/adix/app.py", "backend/adix/schemas.py"]
+    verification: "Run frontend tests and backend route tests; exercise a source-mode snapshot and mutation."
+  - id: task-authority-cancellation
+    units: [agent-task-execution, owner-authorization, persistence-store]
+    seam: "Authority claims, lease expiry, cancellation generation, and terminal SQL guards."
+    evidence: ["backend/adix/agent/authority.py", "backend/adix/tasks/runner.py", "backend/adix/store.py"]
+    verification: "Run focused task/authority tests and exercise cancellation during an active bounded task."
+  - id: speech-policy-owner-gate
+    units: [speech-persona, owner-authorization, ai-provider-routing]
+    seam: "Explicit local/cloud speech policy and backend-owned per-utterance verification."
+    evidence: ["backend/adix/speech/router.py", "backend/adix/owner/verifier.py", "backend/adix/ai/provider_settings.py"]
+    verification: "Exercise cloud-only/local-only policy, Stop, receipt expiry/consumption, and rejected client scores."
+  - id: worker-build-evidence
+    units: [builders-workers, agent-task-execution, persistence-store]
+    seam: "Worker qualification, task-scoped execution, progress, artifacts, and terminal truth."
+    evidence: ["backend/adix/build_worker", "backend/adix/builders", "backend/adix/tasks/runner.py"]
+    verification: "Run worker qualification/build tests and inspect persisted artifact verification."
+  - id: frontend-stop-persona
+    units: [frontend-views-shell, frontend-state-api, speech-persona]
+    seam: "Shell controls issue Stop/mute and persona actions through shared state."
+    evidence: ["frontend/src/components/Shell.tsx", "frontend/src/useAdix.ts", "frontend/src/views/Dashboard.tsx"]
+    verification: "Run browser interaction checks for Stop, mute, persona activation, and stale response handling."
+  - id: desktop-startup
+    units: [desktop-host-launch, backend-api-session]
+    seam: "Tauri launches Python backend and validates port/single-instance state."
+    evidence: ["desktop/src/main.rs", "scripts/run.py", "Start-ADIX.cmd"]
+    verification: "Run source launcher and packaged startup checks on a Windows machine."
+  - id: external-provider-boundary
+    units: [domain-services, ai-provider-routing]
+    seam: "External API, email, live-data, OCR, and speech providers are explicit and fail visibly."
+    evidence: ["backend/adix/ai", "backend/adix/email", "backend/adix/live_data", "backend/adix/speech"]
+    verification: "Use controlled provider failures and confirm no silent fallback or fabricated success."

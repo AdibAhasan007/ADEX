@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "protocol": "public-probe-v1",
+  "image_id": "sha256:0a3be4d75ba108eef6ecd3617f5a579ea959fc7143a84392b3c1ffa56110f354",
+  "base_image": "docker.io/library/python@sha256:623674a14ef93d052bb9b0de4dbf5f28eb578a35263838941cc8aa43213c1487",
+  "dockerfile_sha256": "8de00aa8a867b72647a1d7e3fd60f337e2962d752b4d586bfdb56f2b2fe4ead8",
+  "worker_sha256": "43a003e60bebda340dd3c9910bbfb124c9e29a5137263c1dd98e6dafef8f39d6",
+  "dockerignore_sha256": "2b638156b51de92f2d41258079a3f7115c177c1e042613275876320f65269608"
+}

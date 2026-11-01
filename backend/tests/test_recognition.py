@@ -146,3 +146,19 @@ def test_incomplete_unicode_output_is_not_returned_as_usable_speech():
     )
     with pytest.raises(ValueError, match="incomplete|Incomplete"):
         transcriber.transcribe(speech_wave(), "bn")
+
+
+@pytest.mark.parametrize("detected", ["bn", "en", "hi"])
+def test_auto_detection_stays_within_supported_languages(detected):
+    transcriber = object.__new__(engines.LocalTranscriber)
+
+    def recognize(samples, **options):
+        assert options["language"] is None
+        return iter([SimpleNamespace(text="fixture transcript")]), SimpleNamespace(language=detected)
+
+    transcriber.model = SimpleNamespace(transcribe=recognize)
+    if detected == "hi":
+        with pytest.raises(ValueError, match="unsupported language"):
+            transcriber.transcribe(speech_wave(), "auto")
+    else:
+        assert transcriber.transcribe(speech_wave(), "auto")["language"] == detected

@@ -1,5 +1,9 @@
 # ADIX particle visualization modes
 
+**Historical checkpoint:** subsequent Antigravity edits force Dashboard CORE, hide the selector
+and add portrait PNG layers. Current behavior and remaining work are in
+[the 23 October assessment](PROJECT-SCAN-2026-10-23.md); do not treat this guide as current UI acceptance.
+
 Reference refinement verified · **23 October 2026 · Asia/Dhaka**. This extends the existing
 React 19/TypeScript/Vite Dashboard. The assistant's broader acceptance status remains in
 `PROJECT-SCAN-2026-10-21.md`; this unit changes frontend visuals only.

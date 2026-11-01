@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 import numpy as np
 import pytest
 from starlette.testclient import TestClient
@@ -229,6 +231,7 @@ def test_api_audio_endpoints(tmp_path):
         owner_profile=store,
         speaker_verifier=verifier,
         capture_controller=controller,
+        allow_test_bypass=True,
     )
 
     with TestClient(app) as client:

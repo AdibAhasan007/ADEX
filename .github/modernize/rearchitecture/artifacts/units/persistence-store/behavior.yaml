@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: persistence-store
+observed_behavior:
+  inputs: ["typed domain values", "serialized JSON", "task lifecycle guards"]
+  outputs: ["SQLite rows", "domain records", "committed or rolled-back transactions"]
+  invariants:
+    - "Connection context commits only after successful operation and rolls back on exception."
+    - "Task terminal transitions are guarded against stale attempts and cancellation."
+    - "Private data-root selection stays outside release/source payloads."
+evidence: ["backend/adix/store.py::Store", "backend/adix/store.py::tasks_schema", "backend/adix/store.py::conversation_schema"]
+verification_status: "static_inventory_only"

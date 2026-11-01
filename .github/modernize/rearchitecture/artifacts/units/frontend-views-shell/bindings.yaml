@@ -1,0 +1,17 @@
+schema_version: "1.0"
+unit: frontend-views-shell
+source_bindings:
+  - path: "frontend/src/components/Shell.tsx"
+    symbols: ["Shell", "navigation", "Stop/mute", "persona status"]
+  - path: "frontend/src/views/Dashboard.tsx"
+    symbols: ["Dashboard", "voice/task interaction"]
+  - path: "frontend/src/views/VirtualOffice.tsx"
+    symbols: ["VirtualOffice", "worker/task telemetry"]
+  - path: "frontend/src/views/Projects.tsx"
+    symbols: ["Projects", "builder workflows"]
+  - path: "frontend/src/views/Settings.tsx"
+    symbols: ["Settings", "AI/speech/owner/system settings"]
+contracts: [frontend-to-session-api, frontend-to-task-api, frontend-to-speech-api]
+state_bindings: [frontend-snapshot, speech-mode-and-persona, task-lifecycle, worker-progress-artifacts]
+shared_modules: [api-client, runtime-state-hook]
+boundary_notes: ["Visual and accessibility behavior requires browser execution, not static inspection."]

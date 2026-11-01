@@ -1,0 +1,1485 @@
+{
+  "date": "2026-10-29",
+  "branch": "codex/windows-agentic-step1",
+  "scope": "Selected production source, tests and build configuration; excludes private runtime, vendor assets and model binaries.",
+  "file_count": 369,
+  "fingerprint_sha256": "3c190f5b1d3c17e5e17e89da49c3f982d406d53afc376838a1d9d5002b8d8cf1",
+  "files": [
+    {
+      "path": "Start-ADIX.cmd",
+      "sha256": "d3b000805ecb13af075051b70d5f58eb460ecc3dba29042113f25a3aaf596a51"
+    },
+    {
+      "path": "backend/adix/__init__.py",
+      "sha256": "de40d76a1c26f7c52f32fa731ecb287af9b59baeb79a54368b8e53bf869aca67"
+    },
+    {
+      "path": "backend/adix/agent/__init__.py",
+      "sha256": "8a38ced062e897a52213e0a74a8f99cefbfa5f89672c0c4d036d8078d643609a"
+    },
+    {
+      "path": "backend/adix/agent/authority.py",
+      "sha256": "91ffc3454c15507bd9680bd692e1c567446f913d507d63168b8514d5c69e15a9"
+    },
+    {
+      "path": "backend/adix/agent/contracts.py",
+      "sha256": "f36bc25b639389352bd5118da2a745887a3ea9a88194faed7097551cf665e7fa"
+    },
+    {
+      "path": "backend/adix/agent/engine.py",
+      "sha256": "db9fc714f41cdd71567f0aaaf66c3cff70b5b4513c6e4c8b78acb47e3b3ef351"
+    },
+    {
+      "path": "backend/adix/agent/model_adapter.py",
+      "sha256": "96ddac4f9ffefadfb1c5e856ddf6de44e6bc10b11baca28f31ac83bd65fdc7ca"
+    },
+    {
+      "path": "backend/adix/agent/permissions.py",
+      "sha256": "759c53cd9f4a5d7fd11388c369d45e02f58bba54fc1c29dd98f69eb85612fa0a"
+    },
+    {
+      "path": "backend/adix/agent/planner.py",
+      "sha256": "518c365f88343b328837456c9886c50d72111c4188edc97a0221f09e930896a4"
+    },
+    {
+      "path": "backend/adix/agent/task_spec.py",
+      "sha256": "3470d133dbc88b46bd6a41b2f31020db5e99a891d3baabc39653258939507ec3"
+    },
+    {
+      "path": "backend/adix/agent/tools.py",
+      "sha256": "713016d4b7df9a632bebd191516032f6852490927e12482a24b10af19b2bf9cb"
+    },
+    {
+      "path": "backend/adix/agent/verification.py",
+      "sha256": "127bb63c605ee4ac6fef9abff062c34d4e62ea7b375fdf719906bf8fb2a9c460"
+    },
+    {
+      "path": "backend/adix/ai/__init__.py",
+      "sha256": "4dfca68bad793b8c792c9029bb0fdafca07f7e1bd388e8977ff7dfa5fafeea38"
+    },
+    {
+      "path": "backend/adix/ai/adapter.py",
+      "sha256": "244b4a795dd00b7174598ed4f2a06fae5139e95204de3f12e063bcc361b79c44"
+    },
+    {
+      "path": "backend/adix/ai/checks.py",
+      "sha256": "f3d93f12559052fd17e1b0f0fce396405b3d976274dd7e581125a495d1c5069b"
+    },
+    {
+      "path": "backend/adix/ai/config.py",
+      "sha256": "998134b1f2560f2a921772a7e83aca302e638749d401cb3b2277e25a55ac65d3"
+    },
+    {
+      "path": "backend/adix/ai/endpoints.py",
+      "sha256": "cb84bcd844861fb271c3a7a9ba50308f3a1e107032f6a371f2e30b474a58a254"
+    },
+    {
+      "path": "backend/adix/ai/hybrid.py",
+      "sha256": "faebf6df3ed1067bce9806cb57fbe036b14f8786110783bcabe0a6b0a69b9248"
+    },
+    {
+      "path": "backend/adix/ai/install.py",
+      "sha256": "dafe85ec1489d9ac965ba0fde88e1e57a3b628f6a7232021350c6dcad880dfcc"
+    },
+    {
+      "path": "backend/adix/ai/model_router.py",
+      "sha256": "cff426260ed91c1e7b8c9f524d371b878b14bfc35dd5e4029e724edc518dc887"
+    },
+    {
+      "path": "backend/adix/ai/persistence.py",
+      "sha256": "54704a30ca375527defa1f8177f2aa0e62b1c1c0ffe18766546366f9ffd45239"
+    },
+    {
+      "path": "backend/adix/ai/provider_interface.py",
+      "sha256": "e06eecb52713a50e5b91822df4e39cdb6543dad630ac78c66e2066b9d0245306"
+    },
+    {
+      "path": "backend/adix/ai/provider_registry.py",
+      "sha256": "f65233fad85b7572ff0bc8afea6271d6861de1d06e91bd55c930fe47e75d79c2"
+    },
+    {
+      "path": "backend/adix/ai/provider_settings.py",
+      "sha256": "96eb61cf57c9d783081771a640a992172b90429e89063db0872179a8c6e4670b"
+    },
+    {
+      "path": "backend/adix/ai/providers/__init__.py",
+      "sha256": "d628c5d2ef452567fabf84090851c6638036609782b28067e81f009e46491924"
+    },
+    {
+      "path": "backend/adix/ai/providers/claude_provider.py",
+      "sha256": "dce1771768cc900023b9887b85d00d8c4cabffb1d5e1aa96dd436fb235b082c8"
+    },
+    {
+      "path": "backend/adix/ai/providers/custom_provider.py",
+      "sha256": "4c39d678295e326e3775f87530d5c84e9dac71b9b0055c06cb2196adf50ff73a"
+    },
+    {
+      "path": "backend/adix/ai/providers/deepseek_provider.py",
+      "sha256": "15fde89143ded65b4c76b343afe5e58424dd3aa202d9dd06fd8af0b36cb73a5f"
+    },
+    {
+      "path": "backend/adix/ai/providers/gemini_provider.py",
+      "sha256": "46df4684b53c3f67acda9bdc163da308a52ddb53c9f791b3fa7d329f287d2764"
+    },
+    {
+      "path": "backend/adix/ai/providers/ollama_provider.py",
+      "sha256": "88a89f2d46cd84e9153fad8e9230e3163fec5ef4b3774794f5780efc23fa9caa"
+    },
+    {
+      "path": "backend/adix/ai/providers/openai_provider.py",
+      "sha256": "71b0e8002f70b09b59971111dc397c8397865be9617761c14b5dccfe097d6751"
+    },
+    {
+      "path": "backend/adix/ai/runtime.py",
+      "sha256": "39d63352ca1fd6ddf5b7658c883383da390e19c20583b0c68f7be86939b4cc06"
+    },
+    {
+      "path": "backend/adix/ai/secure_credentials.py",
+      "sha256": "37b7d1efb2eb5a780e0f9189dc3408aaa3869f11576a8293c0cea377f406a03f"
+    },
+    {
+      "path": "backend/adix/ai/usage_tracker.py",
+      "sha256": "10feeef1b3d03415526dee31fdade4fb5b99921edb3e8c361b3800f5e875d8d0"
+    },
+    {
+      "path": "backend/adix/app.py",
+      "sha256": "4eec745f3c909a9f9fd0034bb5c198f298ddc472c2fd46eacdd0a2d1d6fc84f6"
+    },
+    {
+      "path": "backend/adix/builders/__init__.py",
+      "sha256": "0363648229814f1e9a0ec9cb2ce7042c3307763b603d35f319c800dd643c4d80"
+    },
+    {
+      "path": "backend/adix/builders/android.py",
+      "sha256": "77851776af7ac07b23ab508225f059d3dd994a77e847bf4bc872060a337b28a9"
+    },
+    {
+      "path": "backend/adix/builders/artifacts.py",
+      "sha256": "d707b91660bc162bae8339033aa53a677329cc5d6306118ca942dd415ac8ae14"
+    },
+    {
+      "path": "backend/adix/builders/diagram.py",
+      "sha256": "2174d9bb6ab2de738daf5c5fa2f977d8975959df750ec756ef39849d995e137e"
+    },
+    {
+      "path": "backend/adix/builders/game.py",
+      "sha256": "4a5d7664e26224614ffd1e5e8db679f31ae71fbf6844280af7d99422144989b5"
+    },
+    {
+      "path": "backend/adix/builders/ios.py",
+      "sha256": "45ffbc5f3977c13b3711c2a6c653983e4ae07bc5871cc7e15f610ad3c81f0ca4"
+    },
+    {
+      "path": "backend/adix/builders/operations.py",
+      "sha256": "4bb68be3ad59e92dfe40e04762e7a8a01d864511c105ccd475f0c5c2c4362164"
+    },
+    {
+      "path": "backend/adix/builders/operations_worker.py",
+      "sha256": "f732dbc4c9da1e8ebdbd75ed8145352c1d93aa269787ca6809d96ea6c31db728"
+    },
+    {
+      "path": "backend/adix/builders/web.py",
+      "sha256": "83aa4e6096cbb1683d3defec885ad21aea699b812ddd625410a6d69ebb5d6e18"
+    },
+    {
+      "path": "backend/adix/builders/web_templates.py",
+      "sha256": "6128d434fdf210f4970e197377a6e0b7c27bdef1e4f371bb09c83aa44457c5f4"
+    },
+    {
+      "path": "backend/adix/desktop/__init__.py",
+      "sha256": "8a5b6762d96bd69e2ec63b6d0e3460020bca1ba189423281adc642d4e3fa5525"
+    },
+    {
+      "path": "backend/adix/desktop/dictation.py",
+      "sha256": "314719b6221e1d8826962fd5e2fc51747b541b631e9af9903c491462b8f66eb4"
+    },
+    {
+      "path": "backend/adix/desktop/hotkey.py",
+      "sha256": "4b03f2f53f1d4767623d9be734c805d599bf7414078809a222b4dae16331b4c1"
+    },
+    {
+      "path": "backend/adix/desktop/notifications.py",
+      "sha256": "d35e1d16a0547c30baac86d0fa0c80300b3d7c4bb5c6a5a742ef87da38d6d901"
+    },
+    {
+      "path": "backend/adix/desktop/overlay.py",
+      "sha256": "0d838b053d300e918eeef9d01233ca976b08ce213039829d1f001c07d3e0342c"
+    },
+    {
+      "path": "backend/adix/desktop/screen.py",
+      "sha256": "53e66f2728eb8f29e84503998a176760eb612de3aa81d4d995681e4209d5fd53"
+    },
+    {
+      "path": "backend/adix/desktop/security.py",
+      "sha256": "26f9133b2879494c9c7bbfb49ced329afa578db159b469222cd22f3ccf4e0979"
+    },
+    {
+      "path": "backend/adix/desktop/startup.py",
+      "sha256": "76c8df76efaab269dd6d157a1bf46dd09edad1b611af7fa4dd5fd819eaa6811c"
+    },
+    {
+      "path": "backend/adix/desktop/tray.py",
+      "sha256": "99567e5dba86a4a1e630cef456a9f4ea156ce1ddf4f74008a46ceacbc2274073"
+    },
+    {
+      "path": "backend/adix/diagnostics.py",
+      "sha256": "bd46dbe07654f0ba9ca0ffe2cb09d33b4777ab5650e106819d9514466da67552"
+    },
+    {
+      "path": "backend/adix/owned_process_job.py",
+      "sha256": "aa4cc28ec2f3c1a12596061eef5583a711b594a7ec95447517a28e333dfc0bac"
+    },
+    {
+      "path": "backend/adix/owned_worker.py",
+      "sha256": "1b460f6f3a4f2bca631b10d738a901bef9fe9ba26ffa30cf398591af873470c0"
+    },
+    {
+      "path": "backend/adix/owner/__init__.py",
+      "sha256": "74c042e4683e54c299e1f47c22fe43c53d16db8c27b7a8928a014785af5a814c"
+    },
+    {
+      "path": "backend/adix/owner/access.py",
+      "sha256": "772217a5f67a271535030d0280467ab3e477d5a3f43a4a723d1a95a0af9350e0"
+    },
+    {
+      "path": "backend/adix/owner/action_binding.py",
+      "sha256": "23f139ea89e3ef44fba656ccf111344f37e29aed5345f284792c934ab73c9e9d"
+    },
+    {
+      "path": "backend/adix/owner/capture.py",
+      "sha256": "b6b4156b152891022e1d4916ea0f7af283778dddeebadb384e7095a153bfd5d8"
+    },
+    {
+      "path": "backend/adix/owner/checks.py",
+      "sha256": "cd3f90681def1c39f1cbeec03bc9aeeadee606cdb0bde6e3d74ddc7a4326ff86"
+    },
+    {
+      "path": "backend/adix/owner/crypto.py",
+      "sha256": "913b222875672a77cf7a92465303d2b2ce7aca5153eabf047d4e9f90027cfd21"
+    },
+    {
+      "path": "backend/adix/owner/devices.py",
+      "sha256": "0023d69085f414c2cf9ff6470bbcb2ee3cd3529b5b762999f5f53c621bbb20c2"
+    },
+    {
+      "path": "backend/adix/owner/enrollment_service.py",
+      "sha256": "871e7346fb6391cbd041709dcf8950f77d149394dc7ddb0e136ffb59313e4e73"
+    },
+    {
+      "path": "backend/adix/owner/evidence_pipeline.py",
+      "sha256": "cb4d611448f6837583f8906c4d84257c9f5d511a0d1eea10fabf9d96c05411c5"
+    },
+    {
+      "path": "backend/adix/owner/model_assets.py",
+      "sha256": "7b39ca897d4eeb095774e1b5337405fff0018afd4d978d522fe2ef0065f4c39f"
+    },
+    {
+      "path": "backend/adix/owner/model_service.py",
+      "sha256": "a1c27f3d8441c89534c6aa1f3d5ecc2a30a885d77028c70b21386c93295cf402"
+    },
+    {
+      "path": "backend/adix/owner/model_worker.py",
+      "sha256": "ce835fd663482bc417b2cafa5b1b9acd56c1b9973db5017f88802cce8041e307"
+    },
+    {
+      "path": "backend/adix/owner/native.py",
+      "sha256": "6aebeabcfa387912c7ea2fdaa0d99f9af14c3a0369920072b4ee9913912c9081"
+    },
+    {
+      "path": "backend/adix/owner/pinned_engine.py",
+      "sha256": "cb59885789bc1df3b62d1eb38897192dcc9d6c0f99f102096860be2976308a06"
+    },
+    {
+      "path": "backend/adix/owner/pinned_profile.py",
+      "sha256": "a8c63c755d48acbdc957dad5dc548c71a4d497738b092db1c4b5f828a7a578d2"
+    },
+    {
+      "path": "backend/adix/owner/profile.py",
+      "sha256": "8e9f575ddee8cd4baa8721901b7cc0c07bc5c06bf183563d5169c9dab5c9f5e3"
+    },
+    {
+      "path": "backend/adix/owner/trials.py",
+      "sha256": "ff248f3fda68a941bb9e023b90206e9940f042fab19da621105b146a526165e8"
+    },
+    {
+      "path": "backend/adix/owner/validation_service.py",
+      "sha256": "a726dd4cfdaf2f828bd29e5de3578c7bc57fc44f0d1f7bf2e8b2a3f42243e6fd"
+    },
+    {
+      "path": "backend/adix/owner/verifier.py",
+      "sha256": "2ca6182114f708ff790c79d22542f0042c10e5154993e3af0edc3ecf3ce13e49"
+    },
+    {
+      "path": "backend/adix/owner/worker.py",
+      "sha256": "f874a51db6db30a99244cecf8d0e16f34e87fc34e0a4a36a9952c7e6eb3897c2"
+    },
+    {
+      "path": "backend/adix/personas.py",
+      "sha256": "2ed39868fd72461bdb2fd9017fbef93b5d9d613aca4c9e2bf5533df28d29f114"
+    },
+    {
+      "path": "backend/adix/processes.py",
+      "sha256": "4417f4b25e8af4c4463e00da206f1e4733fef2952fc68aa96ddbf9df5e4654a1"
+    },
+    {
+      "path": "backend/adix/schemas.py",
+      "sha256": "3544ca4357925c24f879ad48bd664733d2e997a5eeab996f95cbfe70c4179b67"
+    },
+    {
+      "path": "backend/adix/services/__init__.py",
+      "sha256": "66db316ff044a4b188f36db47c352eaf21fcdba657af2ad21deff032f7a02c59"
+    },
+    {
+      "path": "backend/adix/services/diagnostics.py",
+      "sha256": "18092f05e376306041cb44cf31725958e8184b3e23278a17d52598fefc80a138"
+    },
+    {
+      "path": "backend/adix/services/dictation.py",
+      "sha256": "fe9fb2a78d1ad8575af79edaee1563b34e5d33a2b2cc13aa1507708c096b361d"
+    },
+    {
+      "path": "backend/adix/services/email_service.py",
+      "sha256": "cdb0a4f1d6f6e41b2d1e615980dfd14cbb6cc5edd18e4800c3c3e836caf438c0"
+    },
+    {
+      "path": "backend/adix/services/live_data.py",
+      "sha256": "50019de0f71c855f4e2cb22ef4980344b406205b15e53c89f33603a67d96eaa5"
+    },
+    {
+      "path": "backend/adix/services/ocr.py",
+      "sha256": "04c9bd7a560e360fd6c3de7471b0cab891fc5c156cf2036b33557e3589264581"
+    },
+    {
+      "path": "backend/adix/services/startup.py",
+      "sha256": "e0323c0bbfa45e3d9f02ff683543bd667a15428e426cd02086d30dfe70f78894"
+    },
+    {
+      "path": "backend/adix/skills/__init__.py",
+      "sha256": "caa87cc72d540ac14a33b6913f7f14625aa93b48c8e36b18f43817ffd5074d98"
+    },
+    {
+      "path": "backend/adix/skills/executor.py",
+      "sha256": "95db97accceafb5a2e2dc152ebe7b97811d5b22c32be46e65ab95bb300d684e0"
+    },
+    {
+      "path": "backend/adix/specialists/__init__.py",
+      "sha256": "cc9f69c21a77ee141bdfe4ca43a6f8bb5bbb02c6ad38ea1e1b7396379220e830"
+    },
+    {
+      "path": "backend/adix/specialists/browser_agent.py",
+      "sha256": "ca4c5f6537a3da60da9336d91a486790094cb6b1e2dc1c0722ba423409b8b0d8"
+    },
+    {
+      "path": "backend/adix/specialists/career.py",
+      "sha256": "3fe24086553035bb16e93d1d2bc06e1cdf806bcde1172e8fd5145207a4460240"
+    },
+    {
+      "path": "backend/adix/specialists/documents.py",
+      "sha256": "9d9f56978b1a76f44fbf724c1c2abf770808c1a0ff0305398ba3577a035b9e5f"
+    },
+    {
+      "path": "backend/adix/specialists/email.py",
+      "sha256": "af0a792118787130b241bf36971dd6e7a489c3e135ea64fdb8bd57ebc4769199"
+    },
+    {
+      "path": "backend/adix/specialists/hermes.py",
+      "sha256": "0e5228ef91d52f30e133757f00d541e028577053c2e9218591d82ac72b098467"
+    },
+    {
+      "path": "backend/adix/specialists/media.py",
+      "sha256": "634a83dfd99f7b4ec81b228007ba51d207c7d08e6dfea5b243e7a0b431ef4aa0"
+    },
+    {
+      "path": "backend/adix/speech/__init__.py",
+      "sha256": "8c82d39dc73e8be36756d55e60db603378844878abac41268b700674aa41b645"
+    },
+    {
+      "path": "backend/adix/speech/acoustic_spotter.py",
+      "sha256": "c1d71dd6d6f7866dada31cf30f62d9b2fcf11331d82c530e3068cbb6c0e8c050"
+    },
+    {
+      "path": "backend/adix/speech/audio.py",
+      "sha256": "5672e9c771ff0bdcc389d06f8d16d9333d89e7c065ccf0e656630e1515674597"
+    },
+    {
+      "path": "backend/adix/speech/bengali.py",
+      "sha256": "75efabbb33090d23e06aff9e3f143a689493e8e7dece79f9b0c5b78c748905ce"
+    },
+    {
+      "path": "backend/adix/speech/bengali_service.py",
+      "sha256": "90f5b953ec6c82633b54866318c5f62df00dbb61a95f99d071d27237386e3c5d"
+    },
+    {
+      "path": "backend/adix/speech/checks.py",
+      "sha256": "9a620a7d0d5fdef70cbee61ddf31442a61d2590318509ea53173cc99528cdbb8"
+    },
+    {
+      "path": "backend/adix/speech/cloud_recognition.py",
+      "sha256": "fe215e50b7bf18109b7a144cc6f44024dfb5337cf2e807f069064da17d03911f"
+    },
+    {
+      "path": "backend/adix/speech/config.py",
+      "sha256": "489d753bb2d7ea0e7484dd8060a5f671b35feb2016c823b4daa1b524d6459bb6"
+    },
+    {
+      "path": "backend/adix/speech/conversation_service.py",
+      "sha256": "ddfdea228c3917b254ca818c3d4bcb89592fb6679555e8c51e8e88463982b746"
+    },
+    {
+      "path": "backend/adix/speech/conversation_worker.py",
+      "sha256": "f91159c810afc26286b7a76930c6429a136f4c4c10c3d5acb3fab86f2d305c38"
+    },
+    {
+      "path": "backend/adix/speech/engines.py",
+      "sha256": "075e6263f2d773901cea2c960cf93d60f92ddeb6c475243a94477d4300434d5c"
+    },
+    {
+      "path": "backend/adix/speech/google_tts.py",
+      "sha256": "de0f6aecd9a3ae81027f94ffde4dfde2c46b11c052567b331624b98f1504092f"
+    },
+    {
+      "path": "backend/adix/speech/neural.py",
+      "sha256": "4deb17ebde62e15295ac6c402a2f0cee70033104edeedd463ca93099a6004378"
+    },
+    {
+      "path": "backend/adix/speech/profiles.py",
+      "sha256": "cd315a12857c7662091f5bf6c284c7eea2e2160796666a1badc43a75952fcbef"
+    },
+    {
+      "path": "backend/adix/speech/quality.py",
+      "sha256": "fe6f08557879dd54cbbf677979acf77a1aa23ab32d153a1a9132609afaf04f97"
+    },
+    {
+      "path": "backend/adix/speech/recognition_context.py",
+      "sha256": "713309d85af6eb8e867bec97fe23c60b09adf588f80820a6961651b4b1957607"
+    },
+    {
+      "path": "backend/adix/speech/recognition_router.py",
+      "sha256": "fd026c4c36458898ba91cca161d10d88fe52a906dbe18f407af4f944d74384c2"
+    },
+    {
+      "path": "backend/adix/speech/recognition_service.py",
+      "sha256": "6ae5f0564842d7e6b6626cdec163fc446dcb79ec522ee3100885b9f5adf64ad4"
+    },
+    {
+      "path": "backend/adix/speech/recognition_worker.py",
+      "sha256": "449d461385e9f21723c8a97786e53a1c84ca84b4b7f8daf2185b502e022ad460"
+    },
+    {
+      "path": "backend/adix/speech/response_validation.py",
+      "sha256": "675ad71da4624d8bb509c4ff39771706ba6e0078e1ac969f721efd1d5bbc827d"
+    },
+    {
+      "path": "backend/adix/speech/router.py",
+      "sha256": "b3b5f60450337651374fb8b6ac01c33883cca23ac99ca2b55ef2a2ccd83e1d98"
+    },
+    {
+      "path": "backend/adix/speech/selected.py",
+      "sha256": "08ce6c7747aa563d54e46b02df2068220345782e570a37d99bf819447a16311e"
+    },
+    {
+      "path": "backend/adix/speech/transcript_review.py",
+      "sha256": "f6db704b1c8b979808817a8e58b9dd6db4f3dc469d796bb109855742f13abcb7"
+    },
+    {
+      "path": "backend/adix/speech/wakeword.py",
+      "sha256": "e730d55fa5f09c7038d36e0071d6885a359a9b249ca453d98a5c5ce4939906bd"
+    },
+    {
+      "path": "backend/adix/speech/worker.py",
+      "sha256": "8da5f8a95d18c4bfbc1f5729183070af0c6c46e3fbcf0d86e35b8be7cd5eadc9"
+    },
+    {
+      "path": "backend/adix/store.py",
+      "sha256": "279b3c449b1857908aeca86cd5b4ea4bfb8d992c09fe6bc5488e89589fa5c687"
+    },
+    {
+      "path": "backend/adix/tasks/__init__.py",
+      "sha256": "2408959d95ab02e159222d6ecaa5052b50c2cfd0d97d0d3bb08e0e3e06f475b7"
+    },
+    {
+      "path": "backend/adix/tasks/android_builder.py",
+      "sha256": "f0ba99f6a457cda035b14d851766ca6f512ea9edcbaa0804e116b2c637b4bffe"
+    },
+    {
+      "path": "backend/adix/tasks/game_builder.py",
+      "sha256": "9b79f02df0e99480186b50e97bd5cc42f6d6d30930d5819f84946ee2bf6b0f6e"
+    },
+    {
+      "path": "backend/adix/tasks/ios_builder.py",
+      "sha256": "33c8ff04a3f88883ee04fd0b1099bf35a7506c44131670905af03a61129c67b0"
+    },
+    {
+      "path": "backend/adix/tasks/mobile.py",
+      "sha256": "165f98b64e12735b2c824cd5aeebe0925dd5449ae6cb5d092fae946e3dca1c49"
+    },
+    {
+      "path": "backend/adix/tasks/mobile_worker.py",
+      "sha256": "8cc055b5aa07512d4f2dd280adbbfc4053d37bce6be555899855aa1c7e7e12d1"
+    },
+    {
+      "path": "backend/adix/tasks/runner.py",
+      "sha256": "ed7dac9932ad5076402670d35597eec0545bba8b781289c5b1d95f3cc7465563"
+    },
+    {
+      "path": "backend/adix/workspace/__init__.py",
+      "sha256": "4d521b145101205c210f94aa57ac8516976347748051b51ecd666d75a7210dae"
+    },
+    {
+      "path": "backend/adix/workspace/manager.py",
+      "sha256": "215d8e4ada65b983e90399d230aa9fddcfee6e2d4f4b851289115b4b404aa94f"
+    },
+    {
+      "path": "backend/pyproject.toml",
+      "sha256": "bbb0ab13eee74fd7050886e4064ca4ee681868b5a2eb2a931613b38a4de8b2ac"
+    },
+    {
+      "path": "backend/requirements-browser-lock.txt",
+      "sha256": "329c024a8a24eda2b84390afef8a4226a26855b153c8ab7408408f1504a34327"
+    },
+    {
+      "path": "backend/requirements-lock.txt",
+      "sha256": "40cd7955365deeab4fb1721a44a6804d151565d086bd9114faa2e58a60ff3590"
+    },
+    {
+      "path": "backend/requirements-owner-lock.txt",
+      "sha256": "c2aa60f9f180c0b845176a8d4ca691ed33d13826ae44843d492f0c4c3c76684c"
+    },
+    {
+      "path": "backend/tests/authority_fixtures.py",
+      "sha256": "a41de2dd4face2445ceef02309798f26158d2e5ac2964d40c1a1c7859a5d1193"
+    },
+    {
+      "path": "backend/tests/test_adversarial_trials.py",
+      "sha256": "e4c233d26f4192b57f0f7a8329addbee783fe3ed5bdaf9759cfcdf3767ef9a99"
+    },
+    {
+      "path": "backend/tests/test_agent_goal_authority.py",
+      "sha256": "ccb75956d8b82dbc54d339f041617a98ddd47e8b5a4f26f1be80bcc7309c0f9f"
+    },
+    {
+      "path": "backend/tests/test_agent_lifecycle.py",
+      "sha256": "7832e3a0316100b7cb65b5f4fbd29d0a3ea766cc8ece11c8173b245030a864a4"
+    },
+    {
+      "path": "backend/tests/test_agent_loop.py",
+      "sha256": "fcc62060a2032faca6ae4f7fa8560c324c2f9ac674e1cbad9fba2606d1ef3bac"
+    },
+    {
+      "path": "backend/tests/test_agent_observability.py",
+      "sha256": "9976667415db76350c3016c7f264ede31967ed8398041ab50268709e84e96f32"
+    },
+    {
+      "path": "backend/tests/test_agent_outcomes.py",
+      "sha256": "62bf7fba7e44f59ac7d3919fd6cabf01a0af0c9a6e89a4d91755c52cefc8f756"
+    },
+    {
+      "path": "backend/tests/test_agent_provider_policy.py",
+      "sha256": "66e7be99aea4082b8c1bd0ff0940dfe604870ede3a326e05d3f4d35d10be2019"
+    },
+    {
+      "path": "backend/tests/test_agent_tools.py",
+      "sha256": "f2625de029c2fc85470e8ca9913b7c3eb9068bad76ef5352b5b29cc6bd9ff1e4"
+    },
+    {
+      "path": "backend/tests/test_agent_verification.py",
+      "sha256": "8e9a045e6b32d3a17f1f54ea33e6e24da18773beed56f902d0e37bc8529f9125"
+    },
+    {
+      "path": "backend/tests/test_agent_workflows.py",
+      "sha256": "aec4c5d9ce9d26664f3278a4308ddd86728a3bc33ad98714de1fe81e54b0096d"
+    },
+    {
+      "path": "backend/tests/test_ai_api.py",
+      "sha256": "a9f8b833ff323bfdd3e2584bfd58e07d8f22b737f0b0d9ef56ca7cc488f09e03"
+    },
+    {
+      "path": "backend/tests/test_ai_import_isolation.py",
+      "sha256": "13beb8f916e677404e11bdeb2b2881ff39525b6afcf6ed49dd2b06ba0350861b"
+    },
+    {
+      "path": "backend/tests/test_ai_runtime.py",
+      "sha256": "69a6390b1c2f6b09f5b678378f3913a3885e5278530be0b44b13993cd64ac1ff"
+    },
+    {
+      "path": "backend/tests/test_api.py",
+      "sha256": "d3123fab2c29cef76d00d91fdba6358f299480d65c9e2d1f29bac2b0c146df4d"
+    },
+    {
+      "path": "backend/tests/test_app_provider_ownership.py",
+      "sha256": "ca1c5d4923309cbd5c138c001284f0e732953039a046b2af31fb6675b2c0edb1"
+    },
+    {
+      "path": "backend/tests/test_audio_budget.py",
+      "sha256": "2e3fb95a5bac745cb5f42eb32963a23a938212a54d32f7eaa76c60c6cf1eccdb"
+    },
+    {
+      "path": "backend/tests/test_audio_capture.py",
+      "sha256": "acbf98f732dc7f96f5462c8d144162164920715dfdbedab188d08b93669ed909"
+    },
+    {
+      "path": "backend/tests/test_audio_devices.py",
+      "sha256": "0a556c7a85ea85fca494dcff7e6d04ab278a8894d1c6819912e35ef74ffc1fef"
+    },
+    {
+      "path": "backend/tests/test_audio_trials_api.py",
+      "sha256": "fb25b8f4c201114eb176725743f86fff34ec5c6d4a18730a8a00c1eb2a059416"
+    },
+    {
+      "path": "backend/tests/test_backend_recognition.py",
+      "sha256": "52889e9b6d66d1c44bd045fe3f68d8e3d5d9464c112ebbbf85639906869d1c31"
+    },
+    {
+      "path": "backend/tests/test_bengali_boundaries.py",
+      "sha256": "ef9790e64f61a39664f6c66c6a98b85cd6e50d081a810bfc5b20249ca655facd"
+    },
+    {
+      "path": "backend/tests/test_bengali_fast.py",
+      "sha256": "14e3765545192de5b1e624f259965be5eded6f890755fb1af602c8d12a5a14e1"
+    },
+    {
+      "path": "backend/tests/test_bengali_service.py",
+      "sha256": "8c8732d68ecd5afe3ac901d6cf00751ded5623311c99babe4970761b95641931"
+    },
+    {
+      "path": "backend/tests/test_browser_boundaries.py",
+      "sha256": "b47a8574b240e83807aa50a10ca0e7882b8db2cd814fa0b5cef20fedc546f5f5"
+    },
+    {
+      "path": "backend/tests/test_builder_api.py",
+      "sha256": "b19d62056e525c619d45613a445cf346137e705135c9121180472c3abe85918d"
+    },
+    {
+      "path": "backend/tests/test_builder_operation_ownership.py",
+      "sha256": "daee0858bb62191bc3161d8296d1bb15ab4a397d32bb389a34a21560d4f578f1"
+    },
+    {
+      "path": "backend/tests/test_builder_result_integrity.py",
+      "sha256": "773f122a54d1ad3a86ea6db59fbd6fd029769476a8e7e7e44bef6a1ab729d079"
+    },
+    {
+      "path": "backend/tests/test_builders.py",
+      "sha256": "573aeed29c16b765437a55887433ccb202ccb6ef1f0f655ed1316a3f2b1c0c79"
+    },
+    {
+      "path": "backend/tests/test_career_specialist.py",
+      "sha256": "154af59a02663c2669fe551326e13bdbce9a6dbd202fe0f91c502439142c6acc"
+    },
+    {
+      "path": "backend/tests/test_command_lock.py",
+      "sha256": "ad034d94377e1f5c516a4739a9f6a220d77d2df1c6b3864346d57ff0843eaf9f"
+    },
+    {
+      "path": "backend/tests/test_concurrency_scheduler.py",
+      "sha256": "02bb57e776d3bc8a5a2e3a413b0317367adc8d437e5e9fd80523b50b76f66e6f"
+    },
+    {
+      "path": "backend/tests/test_conversation_interaction.py",
+      "sha256": "6168dbd19bea8be2e80cc8fe740d91b145e7ee5dff2b7b287f4560b594cab0a0"
+    },
+    {
+      "path": "backend/tests/test_conversation_speech.py",
+      "sha256": "7fbb5886c04940834397b92ce4c52313bf642bb6998693282db58a46c90a634e"
+    },
+    {
+      "path": "backend/tests/test_default_runtime_lock.py",
+      "sha256": "2e3c7523ea1e80059eb2c96b3091f01a49a565a6cffe2756d74228fb08241972"
+    },
+    {
+      "path": "backend/tests/test_desktop_api.py",
+      "sha256": "27481ba9275cf6db3e6c449608522f369ced2f40643c6815ff0e2aa855883d70"
+    },
+    {
+      "path": "backend/tests/test_desktop_autostart.py",
+      "sha256": "3f96922f45c208631b11374b6803aa4958403996a756931eb96f7b7368a517f4"
+    },
+    {
+      "path": "backend/tests/test_desktop_lifecycle.py",
+      "sha256": "db9174200f7365478fce703b91b696f376a344a575e0a2d58169f72859666cfb"
+    },
+    {
+      "path": "backend/tests/test_diagnostics.py",
+      "sha256": "2d71ed442fcbd2cac31469a734c62a968583e0c12a133db1cbfe6214d0193dca"
+    },
+    {
+      "path": "backend/tests/test_dictation_and_screen.py",
+      "sha256": "174a04edad260c86b13ea434e8f5411aeeb7f42886ab06fd245919b930970925"
+    },
+    {
+      "path": "backend/tests/test_dictation_delivery.py",
+      "sha256": "8f8ed2a8bbff835f9581c2a19c2012bc390f889f3453ad9f8da70e1b09c6bd16"
+    },
+    {
+      "path": "backend/tests/test_document_specialist.py",
+      "sha256": "cc5f43fd8b5ecb0753ddcf48aef6d2d8a3826c371a3a0f3c07d78b7109a4390a"
+    },
+    {
+      "path": "backend/tests/test_e2e_integration_pipeline.py",
+      "sha256": "06c36edbc6ac7da0c22b7f52bee6d42db6428403ffb8a05b4be99c231dfbaeea"
+    },
+    {
+      "path": "backend/tests/test_email_persistence.py",
+      "sha256": "b76cb15d78cce40219de5c92dc7b9fbcfcad9164409b1b68f6fbcf7dea5bd621"
+    },
+    {
+      "path": "backend/tests/test_engine_completion_gate.py",
+      "sha256": "6cf959f48c5bae748b400eda4f94ad3afbca0004e20725ae24760d949c13f493"
+    },
+    {
+      "path": "backend/tests/test_game_builder.py",
+      "sha256": "ebc014058ba206fed82d385aee7628b5ab0275b57e0f7d04d2903f333483fcd7"
+    },
+    {
+      "path": "backend/tests/test_google_tts.py",
+      "sha256": "db71171ce33d4150ffa92f0426d0ca00729a0eb3bc27290b4307455782551876"
+    },
+    {
+      "path": "backend/tests/test_google_tts_contract.py",
+      "sha256": "6d009697630549a7b6e31e8f7d5e80c32c593f3ea61ce5412ebcddd99e1ce95c"
+    },
+    {
+      "path": "backend/tests/test_hardware_session_resilience.py",
+      "sha256": "acf709e7fa85c70801e5dbe0082529b4210dce3fc963e4609e08de445791b828"
+    },
+    {
+      "path": "backend/tests/test_hotkey_and_overlay.py",
+      "sha256": "511050a15ff5f673619b3297099f75b689521f9337b3baeda8543bc020d3f256"
+    },
+    {
+      "path": "backend/tests/test_installed_capabilities.py",
+      "sha256": "0754e9c20bf58cfd93c8ecbe54b50be5e1e95474c53499a7f419f007c7bd0f43"
+    },
+    {
+      "path": "backend/tests/test_isolated_io.py",
+      "sha256": "c6a1b7738e23063eb89096df5e9be3529843def45b82d88e27bcd7d1d7a9e711"
+    },
+    {
+      "path": "backend/tests/test_launcher_owner_lock.py",
+      "sha256": "e35aa4802c760356c1263ccbe1a31cd13f4aed8c7cb5491bb34c32151a8c7328"
+    },
+    {
+      "path": "backend/tests/test_legacy_dictation_adapter.py",
+      "sha256": "aba2f85a8beca41dda6e739f3daeda3cd63b5109d2fa3652ece904bccf744e55"
+    },
+    {
+      "path": "backend/tests/test_live_services.py",
+      "sha256": "cf05ad2c54b11759a38167e728d5870d3a63090ab0f8350222cf8dccfc8c5332"
+    },
+    {
+      "path": "backend/tests/test_local_ai.py",
+      "sha256": "41a1083935250b4b905d212e2bc9f40acd2239908aaec8d8735f744a8d10eb7d"
+    },
+    {
+      "path": "backend/tests/test_media_specialist.py",
+      "sha256": "6f6305fd9d7aea306e5058bd9f92a55e729a74df27fe3d77fb6aac55e1ad8583"
+    },
+    {
+      "path": "backend/tests/test_media_transform_api.py",
+      "sha256": "5aa899afaba69837375322913477ba3f52de6d8367401abae2b85f0a690ec6b2"
+    },
+    {
+      "path": "backend/tests/test_mobile_publication.py",
+      "sha256": "904feac02df250ea107f99fb399b3c67a25dcb716263181556350dea970b5a9e"
+    },
+    {
+      "path": "backend/tests/test_mobile_task_cancellation.py",
+      "sha256": "1788e4bc3686b83882c281d5b0ec4c61df7a80ac2cb3b9f92b79425110691b37"
+    },
+    {
+      "path": "backend/tests/test_multi_provider.py",
+      "sha256": "47a0125aacd28bd4a20bfafe7e8f35af0811ff91089036f6423c1d5a4057d715"
+    },
+    {
+      "path": "backend/tests/test_neural_voice.py",
+      "sha256": "aefafbe11ca82c437a196335fbb280e479a5a553e8666c1a714942fe1e2d99bf"
+    },
+    {
+      "path": "backend/tests/test_owner_crypto.py",
+      "sha256": "95cea365e85d6b06c9c065cdc29c4c3bb5523b6002f8c9bde718633d9d2ae4ef"
+    },
+    {
+      "path": "backend/tests/test_owner_current_sid.py",
+      "sha256": "dcc0bdfdd7b0b2903b33a5fab1fe2358105b6c56151d967c4339326bb998cb11"
+    },
+    {
+      "path": "backend/tests/test_owner_edge_cases.py",
+      "sha256": "318ecda4a698925e45103156e7ae17f9504535c75f4c3365bef2e57a9e5a0802"
+    },
+    {
+      "path": "backend/tests/test_owner_enroll_api.py",
+      "sha256": "7ad6e99c5f728a964ed9f781751aae306baabe9a7cd28bc0725f0e4a308a05bf"
+    },
+    {
+      "path": "backend/tests/test_owner_enrollment_flow.py",
+      "sha256": "ba0e7b2f8bdfffe59def5af1f1e3bd53434d205151a6e9f94501e24f0956a8aa"
+    },
+    {
+      "path": "backend/tests/test_owner_evidence_lifecycle.py",
+      "sha256": "417ce1a37e8e9ac0e7262c13f6d13ef366370bbf563c7454e54b7a307806d54a"
+    },
+    {
+      "path": "backend/tests/test_owner_identity.py",
+      "sha256": "49683fe6584a2656afb3b2d68df7198778484e464d05979e5b3e0840970193d5"
+    },
+    {
+      "path": "backend/tests/test_owner_identity_api.py",
+      "sha256": "e52881e3b502940ec86b3d817adb92e8756663bc01f2b479792c4ff60cce36e7"
+    },
+    {
+      "path": "backend/tests/test_owner_model_assets.py",
+      "sha256": "897eca115411b0e0ca84ab000a9bf0523006b1a3bdb55ca201c3ad58cc1ba37f"
+    },
+    {
+      "path": "backend/tests/test_owner_native.py",
+      "sha256": "0528d076345a13e49f09ff7695025dc3645865973b9bb55ed4ff19ef3d06cfc2"
+    },
+    {
+      "path": "backend/tests/test_owner_profile.py",
+      "sha256": "cdb2ba38495a13afdaa0cf3ce8eec2252d4190a86c0ede6a9f2231b8aca54be0"
+    },
+    {
+      "path": "backend/tests/test_owner_validation_api.py",
+      "sha256": "e3717d74d000818d56ed0b756f42e4e4cb46f2d8f6ac7a8e64dc0e248669506a"
+    },
+    {
+      "path": "backend/tests/test_owner_validation_service.py",
+      "sha256": "1141fa0bade3b9061e9db156f0687856156a5f2e10f467a26a6da829bd9e15bd"
+    },
+    {
+      "path": "backend/tests/test_persona_api.py",
+      "sha256": "e7ff4018b44796bae62646777012ff9bad73a51aed257b05462b8a644ec61ee5"
+    },
+    {
+      "path": "backend/tests/test_personas.py",
+      "sha256": "136373a386550df0aa5f945df999bec525d96b36e119a24c2c98375b20072018"
+    },
+    {
+      "path": "backend/tests/test_phase2_api.py",
+      "sha256": "704f8cfd197629615df79925102a7b728f9be6e75f16185706c5894d3fd1d2fc"
+    },
+    {
+      "path": "backend/tests/test_phase2_services.py",
+      "sha256": "789fea8943f1f97ef2070e7a54d90ed90ecd37a7560320f476105ee3ce462e6c"
+    },
+    {
+      "path": "backend/tests/test_pinned_enrollment_api.py",
+      "sha256": "eccd271c4935240b4da721f03f5cce4502f75655caa92beadb24d1db981070eb"
+    },
+    {
+      "path": "backend/tests/test_pinned_enrollment_service.py",
+      "sha256": "e83fce3ce2f2bfb7c3c88371be5b4ff28c886ff67c3c4b924291a88390544114"
+    },
+    {
+      "path": "backend/tests/test_pinned_owner_pipeline.py",
+      "sha256": "9c391f205f8f0628d13aebf0264af776504c39ed578329e952e6589a75826adb"
+    },
+    {
+      "path": "backend/tests/test_pinned_speaker_engine.py",
+      "sha256": "d2bb6308d0d213ca302812faaf0d288300e1cbefc02b3300c3905ef9b07c8635"
+    },
+    {
+      "path": "backend/tests/test_provider_regressions.py",
+      "sha256": "43f65598151e1ada13a71c7874895e5ec1a602472706c295c2fc22f95b27c81f"
+    },
+    {
+      "path": "backend/tests/test_recognition.py",
+      "sha256": "77783beb4538c07c3b12604aa9dde5e40df9c5bdc3bc36d9a80b2f03495c1345"
+    },
+    {
+      "path": "backend/tests/test_recognition_fallback.py",
+      "sha256": "72bd698e7616d0acf8452a0bd4293eaf507120148f7011d24d48946b2498e84c"
+    },
+    {
+      "path": "backend/tests/test_recognition_integration.py",
+      "sha256": "d6c5970ccb85ecbe51b346d0069231d12d7cc59309ae5f203d89f394d6694a63"
+    },
+    {
+      "path": "backend/tests/test_recognition_provider_policy.py",
+      "sha256": "e8524a7213b02aba36dc2a642156645860bf03f48a927189468402f4daa3444a"
+    },
+    {
+      "path": "backend/tests/test_runner_verdicts.py",
+      "sha256": "88194a81433dc621f96ff720b2a548e8957af8a1cf24533169a120bb1134570e"
+    },
+    {
+      "path": "backend/tests/test_runtime_install.py",
+      "sha256": "2bd25842c7821a931350986a26277791e59a94c33343d9d06ab8d121ad02ff7c"
+    },
+    {
+      "path": "backend/tests/test_runtime_mode_startup.py",
+      "sha256": "4d537acda9b09fa654fc8c62e313abe5ca2ca8ced7a8ec45a969f6dbe9da13dc"
+    },
+    {
+      "path": "backend/tests/test_selected_synthesis.py",
+      "sha256": "3d5df3ddd863f492d15f517800576f81bcbb63eddf98aa36c0d8166ba1673514"
+    },
+    {
+      "path": "backend/tests/test_skills_executor.py",
+      "sha256": "376c3a638f4626bd9d8a7220d0125f7585de269f337385ee9a67a8959fd1473f"
+    },
+    {
+      "path": "backend/tests/test_speaker_model_service.py",
+      "sha256": "edaaadd85edef844067ed92f7a450b85bc1258668da278b6a2e5ee8dabc28647"
+    },
+    {
+      "path": "backend/tests/test_speaker_verification.py",
+      "sha256": "b2d5299caf7b8d2bf26675b37a5e74ab2f13c1b682f7bdceee5af365ca909f0f"
+    },
+    {
+      "path": "backend/tests/test_specialist_api.py",
+      "sha256": "bff0f0356f28dfaf8f7c5bc8e94cc3e9486d89260a17b5e898511d7093669b15"
+    },
+    {
+      "path": "backend/tests/test_speech_audio.py",
+      "sha256": "3704ca69d7d122b88c3933467f6feb66f571433af914c126f34acdc884822127"
+    },
+    {
+      "path": "backend/tests/test_speech_boundaries.py",
+      "sha256": "2ec7eff05212fcd9240473a6763197f4d9e3727bd91fb058ea5aa3058e208419"
+    },
+    {
+      "path": "backend/tests/test_speech_cleanup_and_engine.py",
+      "sha256": "b67866ff2a8e10ba1d62263b97ce8baa2373ace3a9a854154b43532159edd2d5"
+    },
+    {
+      "path": "backend/tests/test_speech_provider_policy.py",
+      "sha256": "16c010b6f533802418b88176aa6a05a578b8a64555ae92aef4cfe160b18feb31"
+    },
+    {
+      "path": "backend/tests/test_speech_quality.py",
+      "sha256": "2dd87be13fb4a1544d7061f46a64d635596b0739ccd89f48218a54d323c9e674"
+    },
+    {
+      "path": "backend/tests/test_speech_service.py",
+      "sha256": "15d6439319ba07758826f7d91d5a5675fac0f937223f5a58d14954cc6c751f0d"
+    },
+    {
+      "path": "backend/tests/test_speech_timeout_completion.py",
+      "sha256": "eadd1719f9d089d8fe7dc8b9cccaed22548236308e89465aa6c85567d0e4ea7b"
+    },
+    {
+      "path": "backend/tests/test_startup_consistency.py",
+      "sha256": "1faa7b551c0ff34ea380d3ca22f77384cd5631092233ed85466374be26c45e24"
+    },
+    {
+      "path": "backend/tests/test_stop_and_trial_isolation.py",
+      "sha256": "3560ba6c9d2924ef07b3921d984924b12826c7719f44c3c658afbce97d5a249c"
+    },
+    {
+      "path": "backend/tests/test_supported_languages.py",
+      "sha256": "c7a9a85ca5123c5f008badfb40bb81fc246b343dac32d91d9532f41bdddf65ae"
+    },
+    {
+      "path": "backend/tests/test_system_metrics_and_email.py",
+      "sha256": "8f38c8e3d54f520d61d22b035308c28f4e90b93acd795a151926ab278339985a"
+    },
+    {
+      "path": "backend/tests/test_task_api.py",
+      "sha256": "328fe7012caa399067b7328eea4a74f65d6602214525d1ec2caecaebf6ccb38f"
+    },
+    {
+      "path": "backend/tests/test_task_provider_dispatch.py",
+      "sha256": "b54b138902d3b9ce83faa54b27c3023a9a1d5d99d15819a7a90e0917d13a9d53"
+    },
+    {
+      "path": "backend/tests/test_task_runner.py",
+      "sha256": "d18c1148a2bd54e4e11069b0a69ef8e814c4b6e8850ae7fd8040544bd13e5ed5"
+    },
+    {
+      "path": "backend/tests/test_task_spec_persistence.py",
+      "sha256": "59407a5df5458067ea91e468dc53f2229954592469fceb804f9d840d92bc5a75"
+    },
+    {
+      "path": "backend/tests/test_transcript_evidence.py",
+      "sha256": "9ef8ca2cc6a8da3ad76c2089434cc8942571d027e18bf50db8be40826e49fc4a"
+    },
+    {
+      "path": "backend/tests/test_transcript_review.py",
+      "sha256": "4e21740eef69987b94144e20dd532f8592002fe0d057d76dc16d7a53105821a6"
+    },
+    {
+      "path": "backend/tests/test_vision_and_hermes.py",
+      "sha256": "a3ba1a49b3967f075a94cfda11d2a6d2aa1cb4366f9be08c1096c78e03deace2"
+    },
+    {
+      "path": "backend/tests/test_voice_authentication_pipeline.py",
+      "sha256": "6836c454ccccb474bb897f4347439919043e7ec50d5118a71c9da0a004eae028"
+    },
+    {
+      "path": "backend/tests/test_voice_profiles.py",
+      "sha256": "b54fac8ec66821a7b0f632453d56d729440f7f60363984d6ec3d76aa0870deef"
+    },
+    {
+      "path": "backend/tests/test_voice_recognition_errors.py",
+      "sha256": "257ac546053c1439a44c2c4a795c25d7d89cca18dc90510e52f7dd9d08c12b7c"
+    },
+    {
+      "path": "backend/tests/test_voice_response_failures.py",
+      "sha256": "24ace964df11bb3866e154267d279fef1ef8548d782f8803ffcb2d33fc43d54b"
+    },
+    {
+      "path": "backend/tests/test_voice_stop_epoch.py",
+      "sha256": "4219413b5f6b87878c2bdfe0e3e7be6f638ff49fbb19ce84b9bc102a04ff15a2"
+    },
+    {
+      "path": "backend/tests/test_wakeword.py",
+      "sha256": "b34d912175876fe2950ae173fccb59cd163fe88200b9640be607db1ab976dd49"
+    },
+    {
+      "path": "backend/tests/test_workspace_manager.py",
+      "sha256": "a9afeb9b27e6b9be96d224047cc279da8bacdf43804fa9fac1b448c80af12aeb"
+    },
+    {
+      "path": "backend/tests/test_workspace_publication.py",
+      "sha256": "948d1ae220bd718456aad437b3cd3286cdc800e141221240092bac79fbaa3d87"
+    },
+    {
+      "path": "desktop/Cargo.lock",
+      "sha256": "e8ff5703e09d34d3709a244a63e3ae62985c9b57679f24ce67edf5ce4c261a82"
+    },
+    {
+      "path": "desktop/Cargo.toml",
+      "sha256": "8d5e81ee719568449cf5d8cdfbf3b98d3500be47c2b66114ef47c2881ba3b80c"
+    },
+    {
+      "path": "desktop/src/main.rs",
+      "sha256": "406cf02a069696ba2ed4461de30909ecc8d737f946caba0f65ec7f01727267a2"
+    },
+    {
+      "path": "desktop/tauri.conf.json",
+      "sha256": "b857dc34b691fbffd360f1cf4eb55d8f0a7b6dbc98c553c0e9bdffcc05c514d8"
+    },
+    {
+      "path": "frontend/package-lock.json",
+      "sha256": "578c6782e3cf65e1e7f585b91adc99af32d1cb23073e97338518b4c590c287b4"
+    },
+    {
+      "path": "frontend/package.json",
+      "sha256": "4599ae293a3508aeba668b9ebccb663db819ca849099ea43ac3461701aa421db"
+    },
+    {
+      "path": "frontend/scripts/copy-pdf-assets.mjs",
+      "sha256": "12d70abc474f80fed5cae4272b41013bf94030bbf5ef4a92608259255ef48e95"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha256": "e51f510de684d39016ab647179a46fe0b83e4bc451850892a243452af1768696"
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "sha256": "28058d43966e4643bafc06ac8e95eb9377d46eb4d09fb7d9becd55897287b9e3"
+    },
+    {
+      "path": "frontend/src/audio/playbackMeter.ts",
+      "sha256": "68000e64792cac85f4a336a214df77b5fdf0c7a967e50076e253c5aeacd6f2b6"
+    },
+    {
+      "path": "frontend/src/audioUtils.ts",
+      "sha256": "1a524cae3753965870899693e422d0bbd69f654cd952cf593a89a7654dafda2d"
+    },
+    {
+      "path": "frontend/src/commandCenter.css",
+      "sha256": "b6cba33b6109b3af7b192c269a602b3a6c3f4af788a507070bba379f467dc3ad"
+    },
+    {
+      "path": "frontend/src/components/AIProvidersSettings.tsx",
+      "sha256": "be15f7af07958a96de7f3f866c581c6eddd3026e7c9902822e26d377380ebfc5"
+    },
+    {
+      "path": "frontend/src/components/AgentVisualization.tsx",
+      "sha256": "e65f6812f8e30cf2e4fc16e93dabfabdebb9748769a64f08c894bf0fc02cef4b"
+    },
+    {
+      "path": "frontend/src/components/Brand.tsx",
+      "sha256": "72977cb90246c05840abdb166a329db0f9fa0c21ac27671220b3db540846a20a"
+    },
+    {
+      "path": "frontend/src/components/CommandCenterStage.tsx",
+      "sha256": "2b89127326907c403bc2aba487be95ca058abdd6e2995df44f14a1cd04245ddd"
+    },
+    {
+      "path": "frontend/src/components/EnergyCore.tsx",
+      "sha256": "f7aa14832933ad5e1f9173fc446ae7c428379b7a87163fb56bde65945faec53b"
+    },
+    {
+      "path": "frontend/src/components/FloatingOverlay.tsx",
+      "sha256": "422a4927fb57ffdb448b52833d436b3d77cfa8269051b95b772a5eea4bdf9e5a"
+    },
+    {
+      "path": "frontend/src/components/GlowSlider.tsx",
+      "sha256": "3916dc7d66f615a299da639b4837c12a35b6c0df6ac5ec54aaed8f1346706fed"
+    },
+    {
+      "path": "frontend/src/components/LocalModelChecks.tsx",
+      "sha256": "a7b37a03ff4666f6823f6803054536cfbd72a44dbf76048719ef07bdaa584aa1"
+    },
+    {
+      "path": "frontend/src/components/OwnerVoiceEnrollmentModal.tsx",
+      "sha256": "ab48b6771f308790c2f557d3acfff20160885d363df2bd46e84b8b1b44e7c314"
+    },
+    {
+      "path": "frontend/src/components/OwnerVoiceValidationModal.tsx",
+      "sha256": "ba691941bdb94b4aeb810986e761a9aafcaa77292f16f4691cc0a33d1b19a3fa"
+    },
+    {
+      "path": "frontend/src/components/PdfPreview.tsx",
+      "sha256": "3b6182c20edd4f1e2386aeace80704f1de7f9bf40c406c545569c5925cf2c718"
+    },
+    {
+      "path": "frontend/src/components/Primitives.tsx",
+      "sha256": "9201dabfebc7fde8308244fae37ba83ab7eee2f4d2c6f27d39a6319ce50d694e"
+    },
+    {
+      "path": "frontend/src/components/Shell.tsx",
+      "sha256": "a97bf024336458e2b591b9a7fb92057dbb0b27a114b991d30f7ce0a61bf865bc"
+    },
+    {
+      "path": "frontend/src/components/SpeechChecks.tsx",
+      "sha256": "c6f6de19067185d92baf7f38953fd44756cf8a8079574980f0df8324dc5d87e5"
+    },
+    {
+      "path": "frontend/src/components/SpeechRoutingSettings.tsx",
+      "sha256": "c6ed51ee96104d71bdb5e88f4456127b13b3757591beebeab0d99472baaeff07"
+    },
+    {
+      "path": "frontend/src/components/VoiceDock.tsx",
+      "sha256": "7b40c95e97d0822c590bcf0d8eb82c5a545af49a04598cfce6f67eaabd6c3a4d"
+    },
+    {
+      "path": "frontend/src/components/VoiceRing.tsx",
+      "sha256": "d9385c8f19798b8a30bb0f7327228f52aa313ab6d1e3dbb83ee6e3033a3f23b3"
+    },
+    {
+      "path": "frontend/src/components/energyCore.css",
+      "sha256": "35d6cbeb115e22e6a7ffbb64e22146b1fa6073851c6e2dd53879f5a536604cbd"
+    },
+    {
+      "path": "frontend/src/components/ownerValidation.css",
+      "sha256": "026c3b9a8ed3f22b9fd8d9efa7d492a2fb55514a80649419dc812c1c918975e9"
+    },
+    {
+      "path": "frontend/src/main.tsx",
+      "sha256": "d7ac0a33935137c50aad29410bba15d9d72a984716c2a30dbace8cdce4b9f5dd"
+    },
+    {
+      "path": "frontend/src/personaTheme.css",
+      "sha256": "07a5b105c594d4bec229d3047e0c6bc8bd9c2ab2a67ddfbb7677bfcef6e945c2"
+    },
+    {
+      "path": "frontend/src/personaTheme.ts",
+      "sha256": "8dadd0fbbad405aac64863e185d225f839a379e3017ea413d959d4be85848f7d"
+    },
+    {
+      "path": "frontend/src/styles.css",
+      "sha256": "3a3e360db89981b06d16739906c8c53be4dbb51a67e41dd74a2c659eb710e0d4"
+    },
+    {
+      "path": "frontend/src/types.ts",
+      "sha256": "af226911c1e586d37624c3432c208f81bfa74e929b120c92501800d0d135cba0"
+    },
+    {
+      "path": "frontend/src/useAdix.ts",
+      "sha256": "dbc18265adee291a6d9f39316ecc4eac68fe147ab89fd0842288d48f57bd7e17"
+    },
+    {
+      "path": "frontend/src/useSpeechPlayback.ts",
+      "sha256": "1c8f2f4a4d98ab313e6f719db62aa23b6f49c7b55efa92f95ecc3bb6ca8aac6f"
+    },
+    {
+      "path": "frontend/src/utils/documentText.ts",
+      "sha256": "6f93b1db38bcb2dacedcf0862611e67fe740273b551fab2aec57ca1b04b88317"
+    },
+    {
+      "path": "frontend/src/utils/speechClean.ts",
+      "sha256": "f4dce2e537dc940e0428a9bcd29f1e35b65298dc1f57e8fec53a86955997d6b9"
+    },
+    {
+      "path": "frontend/src/views/Activity.tsx",
+      "sha256": "bce83575537548668915ea3d2cb9916397e4c8edd842bc09b7d0052d194a9d49"
+    },
+    {
+      "path": "frontend/src/views/Dashboard.tsx",
+      "sha256": "dbd6c281d25007512a813500b71efa81cdb2456b957ed32d83418171a57dfa7f"
+    },
+    {
+      "path": "frontend/src/views/LocalFiles.tsx",
+      "sha256": "5e645592df0da10341b2b2ec73cad208a0469d169f2e215fc84c46e574629ca5"
+    },
+    {
+      "path": "frontend/src/views/Projects.tsx",
+      "sha256": "2a27255242729f7d5f0a0c20b90352a374ba1dc18016b69583e0d54f94ce2950"
+    },
+    {
+      "path": "frontend/src/views/Settings.tsx",
+      "sha256": "05b49bf61af93d0bd5aa2521553a0de367d0922f317cf074f6348ac26b679bdc"
+    },
+    {
+      "path": "frontend/src/visualization/ParticleScene.ts",
+      "sha256": "8a30a8cfdd92a84809c9cf1f4577533377eafda02d3ab72a260d93bdf95a316f"
+    },
+    {
+      "path": "frontend/src/visualization/SurfaceDepth.ts",
+      "sha256": "ee18f74a9adc3c574e985eb7eea69d8bc3aff445dd652ef9862a01ad508090c9"
+    },
+    {
+      "path": "frontend/src/visualization/avatarGeometry.ts",
+      "sha256": "c7cdac40f6e7d5120967515cda72584daf74bba59e87f856da289e8e53fd96a5"
+    },
+    {
+      "path": "frontend/src/visualization/data/humanBust.ts",
+      "sha256": "fd821921cae0c5a31235e650959cee65574bae5eaded02223ad14e23ecaca079"
+    },
+    {
+      "path": "frontend/src/visualization/hairGeometry.ts",
+      "sha256": "eb31a18a875cfb60bcc4011360f78ae758dc35a425d4b17f3436847e34730833"
+    },
+    {
+      "path": "frontend/src/visualization/morph.ts",
+      "sha256": "1358938ea4ae78320b40d78bdc65be0958d1d8a572fbd68f333e770ad2c876cb"
+    },
+    {
+      "path": "frontend/src/visualization/visualMode.ts",
+      "sha256": "c6c806df25fa6d269b7faa3f1f7732144c365d23312d9780c1b6233be1e23169"
+    },
+    {
+      "path": "frontend/src/visualization/visualization.css",
+      "sha256": "275ad91c22f236d5a28de07b6154a0c9938618c9c4404ef6388a09d19c67764a"
+    },
+    {
+      "path": "frontend/src/vite-env.d.ts",
+      "sha256": "65996936fbb042915f7b74a200fcdde7e410f32a669b1ab9597cfaa4b0faddb5"
+    },
+    {
+      "path": "frontend/tests/AIProvidersSettings.test.tsx",
+      "sha256": "1f429bd24f5056fbb1547669501c3208afc73d8ac5cca3e295a76311eba5b950"
+    },
+    {
+      "path": "frontend/tests/Activity.test.tsx",
+      "sha256": "008116e16b09c70544bda69565d1284bd2160e23e1475a5b0c3cfc7e191094cd"
+    },
+    {
+      "path": "frontend/tests/AgentTaskLifecycle.test.tsx",
+      "sha256": "ae6a082672a280d78b54432a75645588226c05b68978f7534456c8ee6b1df68a"
+    },
+    {
+      "path": "frontend/tests/AgentVisualization.test.tsx",
+      "sha256": "fee6c5cb187b261249c9359ab71fccf6f4c1e488d9841eaa9a69243743a00baa"
+    },
+    {
+      "path": "frontend/tests/App.test.tsx",
+      "sha256": "8d011b24a4282bb1331e3a3e7de050e943d437a5d585a7e4e33343365ec18569"
+    },
+    {
+      "path": "frontend/tests/CommandBoundary.test.tsx",
+      "sha256": "8d8fdf0c8aba32acd830c0b0a882e88256959c98f9fd7100a5892bbc57563794"
+    },
+    {
+      "path": "frontend/tests/CommandCenter.test.tsx",
+      "sha256": "935b57230db7e8b4950c7273140b3ad8cd005b572663f27b3614740774a60141"
+    },
+    {
+      "path": "frontend/tests/EnergyCore.test.tsx",
+      "sha256": "a047242c86a1030bc0792bd29f2d17bf4eeb957eb28ccf21ae9eba2e04b88c76"
+    },
+    {
+      "path": "frontend/tests/EnrollmentCapture.test.tsx",
+      "sha256": "84cc43cee938a6980a417e2db2e734ecc8b3b6e5af622c66af69c0656417d392"
+    },
+    {
+      "path": "frontend/tests/FloatingOverlay.test.tsx",
+      "sha256": "d8e8d460ff8083576ce7c1152137bbaf5ef38d5cd680c2f31e0f584af34466d1"
+    },
+    {
+      "path": "frontend/tests/GlowSlider.test.tsx",
+      "sha256": "69fd1e841301b9612158cd02c8cdcfb17b639dd3cc1e70e8f6f39ef58a033534"
+    },
+    {
+      "path": "frontend/tests/LocalFiles.test.tsx",
+      "sha256": "9a791010d3b1cf8ac7741fe8bf900ffa1e19b42da72a549be95cbc888133d18e"
+    },
+    {
+      "path": "frontend/tests/LocalModelChecks.test.tsx",
+      "sha256": "a9dc7703d1a78321047ca8f7a4ccaf3701457a9d585d832e098e0619ea90a851"
+    },
+    {
+      "path": "frontend/tests/OwnerIdentity.test.tsx",
+      "sha256": "b2aee6d1d0ef0343d7e6185fc0932cfdea2812a134eaa009b0ad7c0dc78657c5"
+    },
+    {
+      "path": "frontend/tests/OwnerProfile.test.tsx",
+      "sha256": "866f86e93b965904cd295b8aecc4655ad714aa490717393ee0bbd46b5cd29d7c"
+    },
+    {
+      "path": "frontend/tests/OwnerProfileEditor.test.tsx",
+      "sha256": "1d37c17a98b37495643b4409cdd596c2ca31b4fcdd1532c132d959c32d8eb799"
+    },
+    {
+      "path": "frontend/tests/OwnerValidation.test.tsx",
+      "sha256": "34449f8e8fd13564290d77f8699d2f6006fe11047f80ba054bef097f2b18211b"
+    },
+    {
+      "path": "frontend/tests/ParticleScene.test.ts",
+      "sha256": "f7dd395d051bcf40098dd13ec1e0053ed9211c1a776f0b868f880f2234a981ba"
+    },
+    {
+      "path": "frontend/tests/PersonaState.test.tsx",
+      "sha256": "23be4d1e1d77e364ca1589f3b17fbad08850922121568a1a44d3be0a83e1986c"
+    },
+    {
+      "path": "frontend/tests/Projects.test.tsx",
+      "sha256": "96c9c43343613442f340af2a32cb075acd1d20e80e16ab8858bb17a56c496d94"
+    },
+    {
+      "path": "frontend/tests/SettingsRedesign.test.tsx",
+      "sha256": "0bee9e7582f2522b11393cfa337679e4c482b4b14d50d255aa123f9131c499fe"
+    },
+    {
+      "path": "frontend/tests/SettingsStartup.test.tsx",
+      "sha256": "ce72211b08ca6851d83408e6bace108cdeaacccd674c0d5a9802706db113d01a"
+    },
+    {
+      "path": "frontend/tests/SpeechChecks.test.tsx",
+      "sha256": "dfd2686210c28e3770f33f291b7123e9f291f426fd6b7ce504b58575688a92ad"
+    },
+    {
+      "path": "frontend/tests/SpeechRoutingSettings.test.tsx",
+      "sha256": "75b4d73f8e0a9a5be0922959def807ce8e3de0d961645a771a439e77206c370b"
+    },
+    {
+      "path": "frontend/tests/SurfaceDepth.test.ts",
+      "sha256": "80ea692466a1096ac5052aed5ede759ebd46319dd0cfc8f9e767b5a0505718c5"
+    },
+    {
+      "path": "frontend/tests/TranscriptReview.test.tsx",
+      "sha256": "69015c029135824e30c3c9a225b7a601c9a193102f00d17ecc6055ca9f460547"
+    },
+    {
+      "path": "frontend/tests/VoiceInteraction.test.tsx",
+      "sha256": "db89a1ded9e4da8585f32fd9f4db49b880059168b9a0875f8359c493fac803f4"
+    },
+    {
+      "path": "frontend/tests/avatarGeometry.test.ts",
+      "sha256": "ab7bf27477fb25ec0e4794c8a261c301b1e1bec90adcc257113672098eed5388"
+    },
+    {
+      "path": "frontend/tests/avatarMesh.test.ts",
+      "sha256": "3abaf2a4a9d96d6c294def04ef83837f26d01bb340b295e508dd74cac40ac72f"
+    },
+    {
+      "path": "frontend/tests/hairGeometry.test.ts",
+      "sha256": "a2e21e37a3f350816fd68283e7e199fe34cf1902bec7ecebabc0aa796cddb77a"
+    },
+    {
+      "path": "frontend/tests/particleMorph.test.ts",
+      "sha256": "44d6915b924728de251e305d9bf7985657c9e6e7b41194363db710bb1b6474ee"
+    },
+    {
+      "path": "frontend/tests/playbackMeter.test.ts",
+      "sha256": "c11d079e25a0cbfd5d9a3d60fe52195839f8ca566ea40026bd45e269336c5dae"
+    },
+    {
+      "path": "frontend/tests/setup.ts",
+      "sha256": "ace51ddf220516380965ca2e146ee99b1024f32578c033689c32f834de4baab0"
+    },
+    {
+      "path": "frontend/tests/speechClean.test.ts",
+      "sha256": "5653184278c02eacc71a7a8bc566bcc4f8d12566401d95b7518aef10ea4bd0bd"
+    },
+    {
+      "path": "frontend/tests/useAdix.test.ts",
+      "sha256": "b50ab2eace31b71a0549f8fc09974f1b3c075689ac4b2e51dd39e1bf056a5800"
+    },
+    {
+      "path": "frontend/tests/useSpeechPlayback.test.ts",
+      "sha256": "2f248b30cad09895f83d11535582bc8c2e2a44fb7c7152cd52a85c22aeb156bd"
+    },
+    {
+      "path": "frontend/tsconfig.json",
+      "sha256": "79aa63abd1be737b7da3e453cf91e159d73d1bd4233e92e457084a21b60aa40f"
+    },
+    {
+      "path": "frontend/vite.config.ts",
+      "sha256": "fb8ee2d9ecc8e81e3a10b41ec8af698d1691d02cd6a39445e98626f417e0b9af"
+    },
+    {
+      "path": "packaging/adix_setup.iss",
+      "sha256": "eebcac300c259125422650d5db2f209b52895cd2e66b8b72c45547ecd747e5e3"
+    },
+    {
+      "path": "packaging/build_installer.py",
+      "sha256": "b6646f064d4f67be6e2757bcb46a7771e0161225225ac6feb546b4cbb7570150"
+    },
+    {
+      "path": "packaging/tests/test_distribution.py",
+      "sha256": "7a2bdca05e14d99162eefe5c03831e10422f8855e991b6a89db2090cf076e18a"
+    },
+    {
+      "path": "packaging/tests/test_voice_setup.py",
+      "sha256": "e28ca001e59ff80bc66d9d169a614f7b28851a18d2f4cf8e52bc337b4fb37a41"
+    },
+    {
+      "path": "scripts/_adix_source.py",
+      "sha256": "834f65bf7210967bf1c9d99629501555e6944c7af9179824051b51369f101b05"
+    },
+    {
+      "path": "scripts/build_avatar_mesh.py",
+      "sha256": "2e90a5de59d29e997575409cf84e1e0a345595304f7c7f14b768aab37f8de9a2"
+    },
+    {
+      "path": "scripts/evaluate-local-ai.py",
+      "sha256": "dc89283834617f56b8fbefae9d5b04147c59399ac4f4ba8d9cdc4db50e42f0d7"
+    },
+    {
+      "path": "scripts/evaluate-speech.py",
+      "sha256": "46e74abd00ae22bd97781286d3eed927baedd7546c625512486bf6bed08c0e20"
+    },
+    {
+      "path": "scripts/preview-american-voices.py",
+      "sha256": "8cfa8819be2d2a1073016b7cea2844237981f4c0e0b5fb453b2c69b70dee4379"
+    },
+    {
+      "path": "scripts/preview-bengali-mms.py",
+      "sha256": "1bd1b1eeb5f82955dca42358dd0b5eb99c8b58ae4047d30d8bfd6e9566ec68a4"
+    },
+    {
+      "path": "scripts/preview-bengali-voices.py",
+      "sha256": "1f0d21e44ce81e573ea498a758bb88f2a18929303bc39966c43f32945e086680"
+    },
+    {
+      "path": "scripts/preview-british-voices.py",
+      "sha256": "12c5b7d36c6cdd8a35b857697351103d1420ce107ecb1ef56267c5f0cc0bdc08"
+    },
+    {
+      "path": "scripts/run.py",
+      "sha256": "0938a226de87e08ee272ce61b62d8ea82bb981160ceccef413b2cd43b4c77c46"
+    },
+    {
+      "path": "scripts/setup-local-ai.py",
+      "sha256": "5521295a459a116b2b49f44cbc0398a1ae3eb0dcb7599cd7b552927784f778e5"
+    },
+    {
+      "path": "scripts/setup-owner-model.py",
+      "sha256": "44262839ed0fa8404738af56f5d6454fa134b67a101e824eaad11eeb5004feaa"
+    },
+    {
+      "path": "scripts/setup-selected-voices.py",
+      "sha256": "2010618383c0ade2f30ea88be88b3f49c7752850d3fda52b8dfcc98ab8422dc5"
+    },
+    {
+      "path": "scripts/setup-speech.py",
+      "sha256": "9e881ba9e8a660c10e4929ebfe1387c2d6349101997fa9e74fc21fec7daaa6b9"
+    },
+    {
+      "path": "scripts/setup.ps1",
+      "sha256": "b41ba30c1d6c8f88302228f1a0d56e685523c0f49314b6e893ba7e3e49cf667d"
+    },
+    {
+      "path": "scripts/start.ps1",
+      "sha256": "4091dadaaa445078ab545b4d33e4c4ef5e4cb98150ede564349a7a3025052944"
+    },
+    {
+      "path": "scripts/test-backend-isolated.py",
+      "sha256": "fb2ae1c2f4f468d1a7342a6693cc34aaeed67dcacf4715a28bf9d247f7a1aae9"
+    }
+  ]
+}

@@ -43,6 +43,8 @@ function makeMockState(overrides?: Partial<AdixState>): AdixState {
     loading: false,
     busy: false,
     checking: false,
+    personaBusy: false,
+    switchPersona: vi.fn(async () => null),
     error: "",
     notice: "",
     ringLevel: 0.3,
@@ -56,7 +58,9 @@ function makeMockState(overrides?: Partial<AdixState>): AdixState {
     }),
     clearConversation: vi.fn(),
     cancelTask: vi.fn(),
+    resumeTask: vi.fn(),
     save: vi.fn(),
+    patchSettings: vi.fn().mockResolvedValue(true),
     control: vi.fn(),
     runModelChecks: vi.fn(),
     runSpeechChecks: vi.fn(),
@@ -67,6 +71,7 @@ function makeMockState(overrides?: Partial<AdixState>): AdixState {
     setNotice: vi.fn(),
     setError: vi.fn(),
     clearError: vi.fn(),
+    cancelOwnerEnrollment: vi.fn(async () => {}),
     ...overrides,
   };
 }
@@ -101,9 +106,13 @@ describe("FloatingOverlay Component", () => {
     expect(screen.getByLabelText(/Push to Talk Voice Intake/i)).toBeDefined();
     expect(screen.getByLabelText(/Emergency Stop/i)).toBeDefined();
 
-    // Click Dictation toggle
-    fireEvent.click(screen.getByText(/Dictation: STANDBY/i));
-    expect(screen.getByText(/Dictation: ACTIVE/i)).toBeDefined();
+    // Enrollment cannot enable this unfinished voice/dictation path.
+    expect(screen.getByText(/Dictation: STANDBY/i).closest("button")).toBeDisabled();
+    const intake = screen.getByLabelText(/Push to Talk Voice Intake/i);
+    expect(intake).toBeDisabled();
+    fireEvent.mouseDown(intake);
+    fireEvent.mouseUp(intake);
+    expect(mockState.sendVoiceInteraction).not.toHaveBeenCalled();
 
     // Trigger Emergency Stop
     fireEvent.click(screen.getByLabelText(/Emergency Stop/i));

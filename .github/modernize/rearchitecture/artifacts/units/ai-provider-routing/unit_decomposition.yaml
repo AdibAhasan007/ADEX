@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: ai-provider-routing
+commit: false
+decomposition:
+  - id: route-policy
+    source: "backend/adix/ai/provider_settings.py"
+    outcome: "Preserve explicit operation routing, consent, budgets, and fallback policy."
+  - id: provider-adapters
+    source: "backend/adix/ai/adapter.py"
+    outcome: "Preserve provider-specific request/response and error translation."
+  - id: model-selection
+    source: "backend/adix/ai/model_router.py"
+    outcome: "Preserve capability-aware model/provider selection."

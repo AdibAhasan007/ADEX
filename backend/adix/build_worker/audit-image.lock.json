@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "protocol": "source-audit-v1",
+  "image_id": "sha256:1082d972d8af6a1f3cf17e44c0d0eee8964abdb90a856a53f8404de9d6304ad8",
+  "base_image": "docker.io/library/python@sha256:623674a14ef93d052bb9b0de4dbf5f28eb578a35263838941cc8aa43213c1487",
+  "context_sha256": {
+    ".dockerignore": "ca68a25c3c55164badf744a36196a470b9d816cb6e4ada3c1bc23d5a1f7e1f32",
+    "Dockerfile": "77e47d6c87536d9ad3ff69047c7fb59075ed06d40137c43d2e612ad9bb7b7831",
+    "audit_worker.py": "12acc8131e0d3bdc69dcf6e4d7e632cd70063337c982d32928cee7215fc6de92",
+    "public_probes.py": "43a003e60bebda340dd3c9910bbfb124c9e29a5137263c1dd98e6dafef8f39d6",
+    "source_contracts.py": "943ce9f811692486f818e2edf75b3484438e902789d133e8672a7b1569b82555"
+  }
+}

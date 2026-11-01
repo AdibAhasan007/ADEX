@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Code2,
+  Building2,
   Check,
   Copy,
   ExternalLink,
@@ -8,9 +10,17 @@ import {
   FileUp,
   Mail,
   Search,
+  Send,
   Sparkles,
   Wrench,
   X,
+  ArrowUp,
+  Folder,
+  FolderOpen,
+  HardDrive,
+  Target,
+  Zap,
+  Briefcase,
 } from "lucide-react";
 import { PdfPreview } from "../components/PdfPreview";
 import {
@@ -20,8 +30,13 @@ import {
   Tabs,
 } from "../components/Primitives";
 import { api } from "../api";
+import { arrayBufferToBase64 } from "../audioUtils";
+import { extractPdfText } from "../utils/documentText";
 import type {
+  View,
   CareerRoleMatch,
+  JobLeadAnalysis,
+  CareerProposal,
   DocumentSummary,
   EmailDraft,
   MediaToolStatus,
@@ -150,6 +165,14 @@ export function Documents() {
   const [summary, setSummary] = useState<DocumentSummary | null>(null);
   const [summarizing, setSummarizing] = useState(false);
   const [summaryError, setSummaryError] = useState("");
+  const summaryGeneration = useRef(0);
+  useEffect(() => {
+    summaryGeneration.current++;
+    setSummary(null);
+    setSummaryError("");
+    setSummarizing(false);
+    return () => { summaryGeneration.current++; };
+  }, [local.selected]);
 
   // Email drafting state
   const [emailIntent, setEmailIntent] = useState("");
@@ -158,6 +181,7 @@ export function Documents() {
   const [emailContext, setEmailContext] = useState("");
   const [emailDraft, setEmailDraft] = useState<EmailDraft | null>(null);
   const [drafting, setDrafting] = useState(false);
+  const [draftError, setDraftError] = useState("");
   const [copied, setCopied] = useState(false);
   const [dispatchStatus, setDispatchStatus] = useState("");
 
@@ -166,48 +190,161 @@ export function Documents() {
   const [researchNotes, setResearchNotes] = useState("");
   const [researchBrief, setResearchBrief] = useState<ResearchBrief | null>(null);
   const [researching, setResearching] = useState(false);
+  const [researchError, setResearchError] = useState("");
+
+  // OCR state
+  const [ocrLang, setOcrLang] = useState("eng+ben");
+  const [ocrRunning, setOcrRunning] = useState(false);
+  const [ocrResult, setOcrResult] = useState<{
+    success: boolean;
+    filename: string;
+    total_pages: number;
+    total_words: number;
+    combined_text: string;
+    engine: string;
+  } | null>(null);
+  const [ocrError, setOcrError] = useState("");
+  const [ocrCopied, setOcrCopied] = useState(false);
+  const [smtpConfirmed, setSmtpConfirmed] = useState(false);
+  const [smtpSending, setSmtpSending] = useState(false);
+  const [clipboardError, setClipboardError] = useState("");
+  const ocrGeneration = useRef(0);
+  const emailGeneration = useRef(0);
+  const mounted = useRef(true);
+  const emailCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ocrCopyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // PC Folder Explorer state
+  const [quickFolders, setQuickFolders] = useState<Array<{ name: string; path: string; category: string; icon: string }>>([]);
+  const [pcDrives, setPcDrives] = useState<Array<{ name: string; path: string; category: string; icon: string }>>([]);
+  const [pcCurrentPath, setPcCurrentPath] = useState<string>("");
+  const [pcBrowseData, setPcBrowseData] = useState<{
+    path: string;
+    parent: string | null;
+    name: string;
+    entries: Array<{ name: string; path: string; is_dir: boolean; size: number | null; modified: string; ext: string }>;
+    total: number;
+  } | null>(null);
+  const [pcLoading, setPcLoading] = useState(false);
+  const [pcError, setPcError] = useState("");
+  const [pcNotice, setPcNotice] = useState("");
+
+  const loadPcFolder = async (path?: string) => {
+    setPcLoading(true);
+    setPcError("");
+    setPcNotice("");
+    try {
+      const data = await api.browsePcFolder(path);
+      setPcBrowseData(data);
+      setPcCurrentPath(data.path);
+    } catch (err: unknown) {
+      setPcError(err instanceof Error ? err.message : "Failed to load directory.");
+    } finally {
+      setPcLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (tab === "PC Folders") {
+      api.getQuickFolders().then((res) => {
+        setQuickFolders(res.quick || []);
+        setPcDrives(res.drives || []);
+        if (!pcCurrentPath && res.quick.length > 0) {
+          void loadPcFolder(res.quick[0].path);
+        }
+      }).catch(() => {});
+      if (!pcBrowseData && !pcCurrentPath) {
+        void loadPcFolder();
+      }
+    }
+  }, [tab]);
+
+  const handleOpenInExplorer = async (path: string) => {
+    try {
+      await api.openInExplorer(path);
+      setPcNotice(`Opened in File Explorer: ${path}`);
+      setTimeout(() => setPcNotice(""), 3500);
+    } catch (err: unknown) {
+      setPcError(err instanceof Error ? err.message : "Could not open in Windows Explorer.");
+    }
+  };
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      ocrGeneration.current++;
+      emailGeneration.current++;
+      if (emailCopyTimer.current) clearTimeout(emailCopyTimer.current);
+      if (ocrCopyTimer.current) clearTimeout(ocrCopyTimer.current);
+    };
+  }, []);
 
   const handleSummarize = async () => {
     if (!local.selected) return;
+    const turn = ++summaryGeneration.current;
     setSummarizing(true);
     setSummaryError("");
     try {
-      const textToSummarize =
-        local.selected.text ||
-        `Document ${local.selected.file.name}. Review local document contents and verify operational requirements.`;
+      const textToSummarize = local.selected.text ?? await extractPdfText(local.selected.file);
+      if (turn !== summaryGeneration.current) return;
+      if (!textToSummarize.trim()) throw new Error("This document contains no readable text.");
       const res = await api.summarizeDocument(textToSummarize);
-      setSummary(res);
-    } catch {
-      setSummaryError("Failed to summarize document with local engine.");
+      if (turn === summaryGeneration.current) setSummary(res);
+    } catch (e) {
+      if (turn === summaryGeneration.current)
+        setSummaryError(e instanceof Error ? e.message : "Failed to summarize document with local engine.");
     } finally {
-      setSummarizing(false);
+      if (turn === summaryGeneration.current) setSummarizing(false);
     }
   };
 
   const handleDraftEmail = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!emailIntent.trim()) return;
+    const turn = ++emailGeneration.current;
     setDrafting(true);
+    setDraftError("");
+    setClipboardError("");
+    setCopied(false);
+    if (emailCopyTimer.current) clearTimeout(emailCopyTimer.current);
+    setSmtpConfirmed(false);
+    setDispatchStatus("");
     try {
       const res = await api.draftEmail(emailIntent, emailRecipient, emailTone, emailContext);
+      if (turn !== emailGeneration.current) return;
       setEmailDraft(res);
-      setCopied(false);
+    } catch (e) {
+      if (turn === emailGeneration.current)
+        setDraftError(e instanceof Error ? e.message : "Could not generate an email draft.");
     } finally {
-      setDrafting(false);
+      if (turn === emailGeneration.current) setDrafting(false);
     }
   };
 
-  const handleCopyEmail = () => {
+  const handleCopyEmail = async () => {
     if (!emailDraft) return;
-    navigator.clipboard.writeText(
-      `To: ${emailDraft.to}\nSubject: ${emailDraft.subject}\n\n${emailDraft.body}`,
-    );
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    const turn = emailGeneration.current;
+    setClipboardError("");
+    try {
+      await navigator.clipboard.writeText(
+        `To: ${emailDraft.to}\nSubject: ${emailDraft.subject}\n\n${emailDraft.body}`,
+      );
+      if (turn !== emailGeneration.current) return;
+      setCopied(true);
+      if (emailCopyTimer.current) clearTimeout(emailCopyTimer.current);
+      emailCopyTimer.current = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      if (turn === emailGeneration.current) {
+        setCopied(false);
+        setClipboardError("Could not copy the email to the clipboard. Select the text and copy it manually.");
+      }
+    }
   };
 
   const handleLaunchMailClient = async () => {
     if (!emailDraft) return;
+    const turn = emailGeneration.current;
     setDispatchStatus("Opening Windows Mail client...");
     try {
       const res = await api.dispatchEmail({
@@ -216,26 +353,176 @@ export function Documents() {
         body: emailDraft.body,
         method: "mailto",
       });
+      if (turn !== emailGeneration.current) return;
       if (res.success) {
         setDispatchStatus("Mail client opened with draft!");
       } else {
         setDispatchStatus(res.error || "Failed to launch mail client.");
       }
     } catch {
-      setDispatchStatus("Mail dispatch failed.");
+      if (turn === emailGeneration.current) setDispatchStatus("Mail dispatch failed.");
     }
-    setTimeout(() => setDispatchStatus(""), 4000);
+  };
+
+  const handleOpenGmail = async () => {
+    if (!emailDraft) return;
+    const turn = emailGeneration.current;
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) {
+      setDispatchStatus("The browser blocked the Gmail window. Allow pop-ups for ADIX and try again.");
+      return;
+    }
+    setDispatchStatus("Preparing Gmail compose window...");
+    try {
+      const res = await api.dispatchEmail({
+        to: emailDraft.to,
+        subject: emailDraft.subject,
+        body: emailDraft.body,
+        method: "gmail_web",
+      });
+      if (turn !== emailGeneration.current) {
+        popup.close();
+        return;
+      }
+      if (res.success && res.gmail_url) {
+        popup.opener = null;
+        popup.location.href = res.gmail_url;
+        setDispatchStatus("Gmail opened in the browser with the draft ready. Review it before sending.");
+      } else {
+        popup.close();
+        setDispatchStatus(res.error || "Failed to prepare Gmail.");
+      }
+    } catch {
+      popup.close();
+      if (turn === emailGeneration.current) setDispatchStatus("Could not open Gmail in the browser.");
+    }
   };
 
   const handleGenerateResearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!researchTopic.trim()) return;
     setResearching(true);
+    setResearchError("");
     try {
       const res = await api.researchBrief(researchTopic, researchNotes);
-      setResearchBrief(res);
+      if (mounted.current) setResearchBrief(res);
+    } catch (e) {
+      if (mounted.current) setResearchError(e instanceof Error ? e.message : "Could not generate a research brief.");
     } finally {
-      setResearching(false);
+      if (mounted.current) setResearching(false);
+    }
+  };
+
+  const handleRunOcr = async (fileToOcr?: File) => {
+    const targetFile = fileToOcr || local.selected?.file;
+    if (!targetFile) {
+      setOcrError("Please select a document or image first.");
+      return;
+    }
+    const turn = ++ocrGeneration.current;
+    summaryGeneration.current++;
+    setSummary(null);
+    setSummaryError("");
+    setSummarizing(false);
+    setOcrCopied(false);
+    setClipboardError("");
+    setOcrResult(null);
+    if (targetFile.size > 20 * 1024 * 1024) {
+      setOcrError("Choose an OCR file under 20 MB.");
+      setOcrRunning(false);
+      return;
+    }
+    if (!/\.(pdf|png|jpe?g|bmp|tiff?)$/i.test(targetFile.name)) {
+      setOcrError("Choose a PDF, PNG, JPEG, BMP or TIFF file for OCR.");
+      setOcrRunning(false);
+      return;
+    }
+    setOcrRunning(true);
+    setOcrError("");
+    setOcrResult(null);
+    try {
+      const buffer = await targetFile.arrayBuffer();
+      if (turn !== ocrGeneration.current) return;
+      const base64 = arrayBufferToBase64(buffer);
+      const res = await api.extractOcr({
+        file_base64: base64,
+        filename: targetFile.name,
+        language: ocrLang,
+      });
+      if (turn !== ocrGeneration.current) return;
+      if (res.success) {
+        setOcrResult(res);
+      } else {
+        setOcrError(res.error || "OCR extraction failed.");
+      }
+    } catch (err: unknown) {
+      if (turn === ocrGeneration.current)
+        setOcrError(err instanceof Error ? err.message : "Failed to process OCR request.");
+    } finally {
+      if (turn === ocrGeneration.current) setOcrRunning(false);
+    }
+  };
+
+  const handleCopyOcr = async () => {
+    if (!ocrResult?.combined_text) return;
+    const turn = ocrGeneration.current;
+    setClipboardError("");
+    try {
+      await navigator.clipboard.writeText(ocrResult.combined_text);
+      if (turn !== ocrGeneration.current) return;
+      setOcrCopied(true);
+      if (ocrCopyTimer.current) clearTimeout(ocrCopyTimer.current);
+      ocrCopyTimer.current = setTimeout(() => setOcrCopied(false), 2000);
+    } catch {
+      if (turn === ocrGeneration.current) {
+        setOcrCopied(false);
+        setClipboardError("Could not copy extracted text to the clipboard. Select the text and copy it manually.");
+      }
+    }
+  };
+
+  const handleSummarizeOcr = async () => {
+    if (!ocrResult?.combined_text.trim()) return;
+    const turn = ++summaryGeneration.current;
+    setSummarizing(true);
+    setSummaryError("");
+    try {
+      const result = await api.summarizeDocument(ocrResult.combined_text);
+      if (turn !== summaryGeneration.current) return;
+      setSummary(result);
+      setTab("Document");
+    } catch (error) {
+      if (turn === summaryGeneration.current)
+        setSummaryError(error instanceof Error ? error.message : "Could not summarize the extracted text.");
+    } finally {
+      if (turn === summaryGeneration.current) setSummarizing(false);
+    }
+  };
+
+  const handleSendSmtpEmail = async () => {
+    if (!emailDraft) return;
+    if (!smtpConfirmed) {
+      setDispatchStatus("Please check the confirmation box to authorize sending.");
+      return;
+    }
+    setSmtpSending(true);
+    setDispatchStatus("Connecting to SMTP server and transmitting...");
+    try {
+      const res = await api.sendEmailDirect({
+        recipients: [emailDraft.to],
+        subject: emailDraft.subject,
+        body: emailDraft.body,
+        confirmed: true,
+      });
+      if (res.success) {
+        setDispatchStatus(`Email dispatched successfully! Message ID: ${res.message_id || "sent"}`);
+      } else {
+        setDispatchStatus(`Failed to send: ${res.error || "SMTP delivery error"}`);
+      }
+    } catch (err: any) {
+      setDispatchStatus(`Delivery failed: ${err?.message || "Check SMTP settings in Settings."}`);
+    } finally {
+      setSmtpSending(false);
     }
   };
 
@@ -256,7 +543,7 @@ export function Documents() {
         }
       />
       <Tabs
-        items={["Document", "Email drafts", "Research"]}
+        items={["Document", "PC Folders", "Email drafts", "Research", "OCR Extraction"]}
         selected={tab}
         onSelect={setTab}
         label="Document mode"
@@ -266,6 +553,7 @@ export function Documents() {
           {local.error}
         </p>
       )}
+      {clipboardError && <p role="alert" className="inline-error">{clipboardError}</p>}
       <div className="workspace-grid document-grid">
         <aside className="file-rail">
           <h2 className="mono">FILE LIBRARY</h2>
@@ -320,6 +608,148 @@ export function Documents() {
                 Open a PDF or text document to preview it locally.
               </EmptyState>
             )
+          ) : tab === "PC Folders" ? (
+            <div className="pc-folder-explorer">
+              <div className="pc-quick-bar">
+                <span className="mono pc-bar-title">QUICK ACCESS:</span>
+                <div className="pc-quick-pills">
+                  {quickFolders.map((q) => (
+                    <button
+                      key={q.path}
+                      type="button"
+                      className={`pc-quick-pill ${pcCurrentPath === q.path ? "active" : ""}`}
+                      onClick={() => void loadPcFolder(q.path)}
+                    >
+                      <Folder size={13} />
+                      <span>{q.name}</span>
+                    </button>
+                  ))}
+                  {pcDrives.map((d) => (
+                    <button
+                      key={d.path}
+                      type="button"
+                      className={`pc-quick-pill ${pcCurrentPath === d.path ? "active" : ""}`}
+                      onClick={() => void loadPcFolder(d.path)}
+                    >
+                      <HardDrive size={13} />
+                      <span>{d.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pc-path-toolbar">
+                <button
+                  type="button"
+                  className="button-small"
+                  disabled={!pcBrowseData?.parent || pcLoading}
+                  onClick={() => pcBrowseData?.parent && void loadPcFolder(pcBrowseData.parent)}
+                  title="Go up to parent directory"
+                >
+                  <ArrowUp size={14} />
+                  <span>Up</span>
+                </button>
+                <div className="pc-current-path-display">
+                  <FolderOpen size={15} />
+                  <span className="path-text" title={pcCurrentPath}>{pcCurrentPath || "Loading directory..."}</span>
+                </div>
+                <button
+                  type="button"
+                  className="button-small open-explorer-btn"
+                  disabled={!pcCurrentPath}
+                  onClick={() => pcCurrentPath && void handleOpenInExplorer(pcCurrentPath)}
+                  title="Open this folder in Windows File Explorer"
+                >
+                  <ExternalLink size={14} />
+                  <span>Open in Windows</span>
+                </button>
+              </div>
+
+              {pcNotice && <div className="notice-banner" style={{ margin: "8px 0" }}>{pcNotice}</div>}
+              {pcError && <div className="inline-error" style={{ margin: "8px 0" }}>{pcError}</div>}
+
+              {pcLoading ? (
+                <div className="pc-loading-state">
+                  <p className="muted">Scanning PC directory...</p>
+                </div>
+              ) : pcBrowseData?.entries && pcBrowseData.entries.length > 0 ? (
+                <div className="pc-entries-table-wrap">
+                  <table className="pc-entries-table">
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Size</th>
+                        <th>Modified</th>
+                        <th style={{ textAlign: "right" }}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pcBrowseData.entries.map((item) => (
+                        <tr
+                          key={item.path}
+                          className={`pc-entry-row ${item.is_dir ? "is-folder" : "is-file"}`}
+                        >
+                          <td className="entry-name-cell">
+                            {item.is_dir ? (
+                              <button
+                                type="button"
+                                className="folder-nav-btn"
+                                onClick={() => void loadPcFolder(item.path)}
+                              >
+                                <Folder size={16} className="folder-icon" />
+                                <strong>{item.name}</strong>
+                              </button>
+                            ) : (
+                              <span className="file-name-span">
+                                <FileText size={15} className="file-icon" />
+                                <span>{item.name}</span>
+                              </span>
+                            )}
+                          </td>
+                          <td className="entry-type-cell">
+                            <span className="type-badge">{item.is_dir ? "Folder" : (item.ext.replace(".", "").toUpperCase() || "File")}</span>
+                          </td>
+                          <td className="entry-size-cell">
+                            {item.size !== null
+                              ? item.size < 1024
+                                ? `${item.size} B`
+                                : item.size < 1024 * 1024
+                                  ? `${(item.size / 1024).toFixed(1)} KB`
+                                  : `${(item.size / (1024 * 1024)).toFixed(1)} MB`
+                              : "—"}
+                          </td>
+                          <td className="entry-mod-cell">
+                            {item.modified ? item.modified.slice(0, 10) : "—"}
+                          </td>
+                          <td className="entry-actions-cell" style={{ textAlign: "right" }}>
+                            <button
+                              type="button"
+                              className="button-small quiet"
+                              onClick={() => void handleOpenInExplorer(item.path)}
+                              title={item.is_dir ? "Open folder in Windows Explorer" : "Reveal file in Windows Explorer"}
+                            >
+                              <ExternalLink size={12} />
+                              <span>Reveal</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <footer className="pc-table-footer">
+                    <span>{pcBrowseData.entries.length} items listed {pcBrowseData.total > pcBrowseData.entries.length ? `(of ${pcBrowseData.total})` : ""}</span>
+                  </footer>
+                </div>
+              ) : (
+                <EmptyState
+                  title="Empty Directory"
+                  icon={<FolderOpen size={34} strokeWidth={1} />}
+                >
+                  This folder is empty or access is restricted.
+                </EmptyState>
+              )}
+            </div>
           ) : tab === "Email drafts" ? (
             emailDraft ? (
               <div className="specialist-result-card email-card">
@@ -347,12 +777,44 @@ export function Documents() {
                   </button>
                   <button
                     className="button-small"
+                    onClick={handleOpenGmail}
+                    title="Open Gmail in your browser with the draft prefilled"
+                  >
+                    <ExternalLink size={14} />
+                    Open Gmail
+                  </button>
+                  <button
+                    className="button-small"
+                    disabled={smtpSending}
                     onClick={() => {
+                      emailGeneration.current++;
                       setEmailDraft(null);
                       setDispatchStatus("");
+                      setSmtpConfirmed(false);
+                      setClipboardError("");
                     }}
                   >
                     Draft Another
+                  </button>
+                </div>
+                <div className="smtp-direct-section" style={{ marginTop: "1rem", padding: "0.75rem", borderTop: "1px solid var(--border)", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                  <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.85rem", cursor: "pointer" }}>
+                    <input
+                      type="checkbox"
+                      checked={smtpConfirmed}
+                      disabled={smtpSending}
+                      onChange={(e) => setSmtpConfirmed(e.target.checked)}
+                    />
+                    <span>I explicitly authorize transmitting this email to <strong>{emailDraft.to}</strong></span>
+                  </label>
+                  <button
+                    className="button-small"
+                    onClick={handleSendSmtpEmail}
+                    disabled={!smtpConfirmed || smtpSending}
+                    style={{ alignSelf: "flex-start", display: "flex", alignItems: "center", gap: "0.4rem" }}
+                  >
+                    <Send size={13} />
+                    {smtpSending ? "Sending via SMTP..." : "Send via SMTP Direct"}
                   </button>
                 </div>
                 {dispatchStatus && (
@@ -363,6 +825,7 @@ export function Documents() {
               </div>
             ) : (
               <form className="specialist-form" onSubmit={handleDraftEmail}>
+                {draftError && <p role="alert" className="inline-error">{draftError}</p>}
                 <div className="form-group">
                   <label htmlFor="email-recipient">Recipient</label>
                   <input
@@ -421,73 +884,188 @@ export function Documents() {
                 </button>
               </form>
             )
-          ) : researchBrief ? (
-            <div className="specialist-result-card research-card">
-              <h3>{researchBrief.title}</h3>
-              <p className="research-overview">{researchBrief.executive_overview}</p>
-              <h4>Key Findings</h4>
-              <ul className="styled-list">
-                {researchBrief.key_findings.map((f, i) => (
-                  <li key={i}>{f}</li>
-                ))}
-              </ul>
-              <h4>Sources & References</h4>
-              <ul className="styled-list muted-list">
-                {researchBrief.sources.map((s, i) => (
-                  <li key={i}>{s}</li>
-                ))}
-              </ul>
-              <h4>Next Steps</h4>
-              <ul className="styled-list">
-                {researchBrief.next_steps.map((step, i) => (
-                  <li key={i}>{step}</li>
-                ))}
-              </ul>
-              <button
-                className="button-small"
-                onClick={() => setResearchBrief(null)}
-              >
-                New Research
-              </button>
-            </div>
+          ) : tab === "Research" ? (
+            researchBrief ? (
+              <div className="specialist-result-card research-card">
+                <h3>{researchBrief.title}</h3>
+                <p className="research-overview">{researchBrief.executive_overview}</p>
+                <h4>Key Findings</h4>
+                <ul className="styled-list">
+                  {researchBrief.key_findings.map((f, i) => (
+                    <li key={i}>{f}</li>
+                  ))}
+                </ul>
+                <h4>Sources & References</h4>
+                <ul className="styled-list muted-list">
+                  {researchBrief.sources.map((s, i) => (
+                    <li key={i}>{s}</li>
+                  ))}
+                </ul>
+                <h4>Next Steps</h4>
+                <ul className="styled-list">
+                  {researchBrief.next_steps.map((step, i) => (
+                    <li key={i}>{step}</li>
+                  ))}
+                </ul>
+                <button
+                  className="button-small"
+                  onClick={() => setResearchBrief(null)}
+                >
+                  New Research
+                </button>
+              </div>
+            ) : (
+              <form className="specialist-form" onSubmit={handleGenerateResearch}>
+                {researchError && <p role="alert" className="inline-error">{researchError}</p>}
+                <div className="form-group">
+                  <label htmlFor="research-topic">Research Topic</label>
+                  <input
+                    id="research-topic"
+                    type="text"
+                    placeholder="e.g. Zero-latency Whisper on RTX 4060 GPU"
+                    value={researchTopic}
+                    onChange={(e) => setResearchTopic(e.target.value)}
+                    required
+                  />
+                </div>
+                <div className="form-group">
+                  <label htmlFor="research-notes">Notes & References (Optional)</label>
+                  <textarea
+                    id="research-notes"
+                    rows={4}
+                    placeholder="Paste raw findings, links, or architectural constraints..."
+                    value={researchNotes}
+                    onChange={(e) => setResearchNotes(e.target.value)}
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="button"
+                  disabled={researching || !researchTopic.trim()}
+                >
+                  <Search size={15} />
+                  {researching ? "Synthesizing Brief..." : "Create Research Brief"}
+                </button>
+              </form>
+            )
           ) : (
-            <form className="specialist-form" onSubmit={handleGenerateResearch}>
-              <div className="form-group">
-                <label htmlFor="research-topic">Research Topic</label>
-                <input
-                  id="research-topic"
-                  type="text"
-                  placeholder="e.g. Zero-latency Whisper on RTX 4060 GPU"
-                  value={researchTopic}
-                  onChange={(e) => setResearchTopic(e.target.value)}
-                  required
-                />
+            <div className="ocr-extraction-panel" style={{ display: "flex", flexDirection: "column", gap: "1rem", padding: "0.5rem" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>
+                <div>
+                  <h3 style={{ margin: "0 0 0.25rem 0" }}>Local Tesseract OCR Engine</h3>
+                  <p className="muted small" style={{ margin: 0 }}>Extract Bengali & English text from documents, PDFs, or scanned images.</p>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
+                  <label htmlFor="ocr-lang-select" style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>Language:</label>
+                  <select
+                    id="ocr-lang-select"
+                    value={ocrLang}
+                    onChange={(e) => setOcrLang(e.target.value)}
+                    style={{ padding: "0.3rem 0.6rem", borderRadius: "4px", background: "var(--bg-card)", color: "var(--text)", border: "1px solid var(--border)" }}
+                  >
+                    <option value="eng+ben">English + Bengali (eng+ben)</option>
+                    <option value="eng">English Only (eng)</option>
+                    <option value="ben">Bengali Only (ben)</option>
+                  </select>
+                </div>
               </div>
-              <div className="form-group">
-                <label htmlFor="research-notes">Notes & References (Optional)</label>
-                <textarea
-                  id="research-notes"
-                  rows={4}
-                  placeholder="Paste raw findings, links, or architectural constraints..."
-                  value={researchNotes}
-                  onChange={(e) => setResearchNotes(e.target.value)}
+
+              <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
+                <ImportButton
+                  label="Select Document or Image for OCR"
+                  accept=".pdf,.png,.jpg,.jpeg,.bmp,.tiff"
+                  choose={(f) => {
+                    if (f) void handleRunOcr(f);
+                  }}
                 />
+                {local.selected && (
+                  <button
+                    className="button-small"
+                    onClick={() => handleRunOcr()}
+                    disabled={ocrRunning}
+                    style={{ display: "flex", alignItems: "center", gap: "0.4rem" }}
+                  >
+                    <Sparkles size={13} />
+                    {ocrRunning ? "Running OCR..." : `OCR Current File (${local.selected.file.name})`}
+                  </button>
+                )}
               </div>
-              <button
-                type="submit"
-                className="button"
-                disabled={researching || !researchTopic.trim()}
-              >
-                <Search size={15} />
-                {researching ? "Synthesizing Brief..." : "Create Research Brief"}
-              </button>
-            </form>
+
+              {ocrError && (
+                <p role="alert" className="inline-error" style={{ margin: "0.5rem 0" }}>
+                  {ocrError}
+                </p>
+              )}
+
+              {ocrRunning && (
+                <div style={{ padding: "2rem", textAlign: "center", color: "var(--accent-glow)" }}>
+                  <p>Processing document through Tesseract OCR v5.5.0 ({ocrLang})...</p>
+                </div>
+              )}
+
+              {ocrResult && (
+                <div className="specialist-result-card" style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--border)", paddingBottom: "0.5rem" }}>
+                    <div>
+                      <strong>{ocrResult.filename}</strong>
+                      <span className="subtle-tag" style={{ marginLeft: "0.5rem" }}>{ocrResult.engine}</span>
+                    </div>
+                    <div className="mono small muted">
+                      {ocrResult.total_pages} page(s) · {ocrResult.total_words} words
+                    </div>
+                  </div>
+                  <textarea
+                    readOnly
+                    rows={12}
+                    value={ocrResult.combined_text}
+                    style={{
+                      width: "100%",
+                      fontFamily: "monospace",
+                      fontSize: "0.85rem",
+                      padding: "0.75rem",
+                      background: "rgba(0,0,0,0.3)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "4px",
+                      color: "var(--text)",
+                      resize: "vertical",
+                    }}
+                  />
+                  <div className="card-actions">
+                    <button className="button-small" onClick={handleCopyOcr}>
+                      {ocrCopied ? <Check size={14} /> : <Copy size={14} />}
+                      {ocrCopied ? "Copied" : "Copy Extracted Text"}
+                    </button>
+                    <button
+                      className="button-small"
+                      disabled={summarizing}
+                      onClick={handleSummarizeOcr}
+                    >
+                      <Sparkles size={14} />
+                      Summarize Extracted Text
+                    </button>
+                    <button
+                      className="button-small"
+                      onClick={() => {
+                        ocrGeneration.current++;
+                        summaryGeneration.current++;
+                        setSummarizing(false);
+                        setOcrResult(null);
+                        setOcrCopied(false);
+                        setClipboardError("");
+                      }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </section>
 
         <aside className="evidence-panel">
           <h2 className="mono">DOCUMENT INSIGHTS</h2>
-          {summaryError && <p className="inline-error">{summaryError}</p>}
+          {summaryError && <p role="alert" className="inline-error">{summaryError}</p>}
           {summary ? (
             <div className="summary-insights">
               <div className="insight-block">
@@ -551,6 +1129,15 @@ export function Media() {
   const [trimStart, setTrimStart] = useState("0");
   const [trimEnd, setTrimEnd] = useState("");
   const [audioFormat, setAudioFormat] = useState("wav");
+  const transformGeneration = useRef(0);
+
+  useEffect(() => {
+    transformGeneration.current++;
+    setIsTransforming(false);
+    setTransformNotice("");
+    setTransformedOutput(null);
+    return () => { transformGeneration.current++; };
+  }, [local.selected]);
 
   useEffect(() => {
     api.getMediaStatus().then(setMediaStatus).catch(() => {});
@@ -579,7 +1166,25 @@ export function Media() {
       setTransformNotice("Please open a valid local media file first.");
       return;
     }
+    const params: Record<string, string | number> = {};
+    if (transformOp === "trim") {
+      const start = Number(trimStart);
+      const end = trimEnd.trim() ? Number(trimEnd) : null;
+      if (!Number.isFinite(start) || start < 0) {
+        setTransformNotice("Start time must be a finite number at or above zero.");
+        return;
+      }
+      if (end !== null && (!Number.isFinite(end) || end <= start)) {
+        setTransformNotice("End time must be greater than start time.");
+        return;
+      }
+      params.start_sec = start;
+      if (end !== null) params.end_sec = end;
+    } else if (transformOp === "extract_audio") {
+      params.format = audioFormat;
+    }
 
+    const turn = ++transformGeneration.current;
     setIsTransforming(true);
     setTransformNotice(`Processing ${transformOp.toUpperCase()} with local FFmpeg...`);
     setTransformedOutput(null);
@@ -587,6 +1192,7 @@ export function Media() {
     try {
       // 1. Upload file to local media scratch space
       const uploadRes = await api.uploadMedia(media.file);
+      if (turn !== transformGeneration.current) return;
 
       // 2. Prepare output path
       const baseName = media.file.name.replace(/\.[^/.]+$/, "");
@@ -596,27 +1202,18 @@ export function Media() {
       const outDir = slashIdx !== -1 ? uploadRes.file_path.substring(0, slashIdx) : ".";
       const outputPath = `${outDir}/${outFileName}`;
 
-      // 3. Parameters
-      const params: Record<string, any> = {};
-      if (transformOp === "trim") {
-        params.start_sec = parseFloat(trimStart) || 0;
-        if (trimEnd && parseFloat(trimEnd) > 0) {
-          params.end_sec = parseFloat(trimEnd);
-        }
-      } else if (transformOp === "extract_audio") {
-        params.format = audioFormat;
-      }
-
-      // 4. Execute real FFmpeg transform
+      // Execute the transform only while this source selection is current.
       const res = await api.transformMedia(uploadRes.file_path, outputPath, transformOp, params);
-      setIsTransforming(false);
+      if (turn !== transformGeneration.current) return;
       setTransformedOutput({ path: res.output_path, size: res.size_bytes });
       setTransformNotice(
         `✓ Transform completed: ${transformOp.toUpperCase()} generated ${outFileName} (${Math.round(res.size_bytes / 1024)} KB).`
       );
-    } catch (err: any) {
-      setIsTransforming(false);
-      setTransformNotice(`FFmpeg transformation failed: ${err?.message || "Execution error"}`);
+    } catch (err: unknown) {
+      if (turn === transformGeneration.current)
+        setTransformNotice(`FFmpeg transformation failed: ${err instanceof Error ? err.message : "Execution error"}`);
+    } finally {
+      if (turn === transformGeneration.current) setIsTransforming(false);
     }
   };
 
@@ -870,29 +1467,179 @@ export function Media() {
   );
 }
 
-export function Career({ onSetup }: { onSetup: () => void }) {
+export function Career({ onSetup, navigate }: { onSetup: () => void; navigate?: (view: View) => void }) {
   const local = useLocalFile("cv");
+  const [careerMode, setCareerMode] = useState<"roles" | "rfp_studio">("roles");
   const [matches, setMatches] = useState<CareerRoleMatch[]>([]);
   const [candidateSkills, setCandidateSkills] = useState<string[]>([]);
   const [matching, setMatching] = useState(false);
   const [searchFilter, setSearchFilter] = useState("");
   const [matchError, setMatchError] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+  const matchingGeneration = useRef(0);
+
+  // B2B Lead Hunter & Proposal Studio state
+  const [clientName, setClientName] = useState("");
+  const [jobTitle, setJobTitle] = useState("");
+  const [jobDesc, setJobDesc] = useState("");
+  const [clientBudget, setClientBudget] = useState("$3,500");
+  const [targetTimeline, setTargetTimeline] = useState("2 Weeks");
+  const [proposalLang, setProposalLang] = useState<"en" | "bn">("en");
+  const [proposalTone, setProposalTone] = useState<"executive" | "technical" | "consultative">("executive");
+
+  const [leadAnalysis, setLeadAnalysis] = useState<JobLeadAnalysis | null>(null);
+  const [analyzingLead, setAnalyzingLead] = useState(false);
+  const [leadError, setLeadError] = useState("");
+
+  const [activeProposal, setActiveProposal] = useState<CareerProposal | null>(() => {
+    try {
+      const saved = localStorage.getItem("adex_active_proposal");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && parsed.job_title && parsed.proposal_markdown) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return null;
+  });
+  const [proposalBuildError, setProposalBuildError] = useState<string | null>(null);
+  const [generatingProposal, setGeneratingProposal] = useState(false);
+  const [copiedProposal, setCopiedProposal] = useState(false);
+  const [dispatchedToSwarm, setDispatchedToSwarm] = useState(false);
+
+  const handleDispatchToSwarm = async () => {
+    if (!activeProposal) return;
+    const leadPayload = {
+      job_title: activeProposal.job_title,
+      company_name: activeProposal.company_name,
+      quote: activeProposal.estimated_quote,
+      timeline: activeProposal.estimated_timeline,
+      status: "Proposal Active · Swarm Engaging",
+      proposal_markdown: activeProposal.proposal_markdown,
+      match_score: activeProposal.match_score,
+      raw_proposal: activeProposal,
+      timestamp: Date.now(),
+    };
+    try {
+      localStorage.setItem("adex_active_b2b_lead", JSON.stringify(leadPayload));
+      window.dispatchEvent(new Event("storage"));
+      await api.dispatchCareerLead(leadPayload);
+    } catch {
+      // ignore
+    }
+    setDispatchedToSwarm(true);
+    setTimeout(() => setDispatchedToSwarm(false), 3500);
+  };
+
+  const loadPreset = (preset: "ai_dash" | "mobile" | "scraper") => {
+    if (preset === "ai_dash") {
+      setClientName("Apex Global Solutions");
+      setJobTitle("Enterprise AI Operations Dashboard");
+      setJobDesc("We are seeking a senior full-stack engineer to build an enterprise AI analytics dashboard. Must have deep experience in React, TypeScript, FastAPI, and Docker with cloud model routing.");
+      setClientBudget("$4,500");
+      setTargetTimeline("3 Weeks");
+    } else if (preset === "mobile") {
+      setClientName("SoundWave Media");
+      setJobTitle("Cross-Platform Mobile Audio Player");
+      setJobDesc("Looking for a mobile engineer to build a high-fidelity audio player app with Flutter, Dart, and REST APIs. Experience with offline caching and background audio playback is required.");
+      setClientBudget("$3,800");
+      setTargetTimeline("2 Weeks");
+    } else {
+      setClientName("FinTech Intelligence Inc.");
+      setJobTitle("High-Throughput Web Scraper & API Engine");
+      setJobDesc("Need an automated data extraction pipeline built with Python, FastAPI, and Docker. Must handle rate limiting, PostgreSQL storage, and robust error recovery.");
+      setClientBudget("$2,500");
+      setTargetTimeline("10 Days");
+    }
+  };
+
+  const handleAnalyzeLead = async () => {
+    if (!jobDesc.trim()) {
+      setLeadError("Please paste a client RFP or project description first.");
+      return;
+    }
+    setAnalyzingLead(true);
+    setLeadError("");
+    try {
+      const cvText = local.selected?.text ?? "";
+      const res = await api.analyzeJobLead(jobDesc, undefined, cvText || undefined);
+      setLeadAnalysis(res.analysis);
+    } catch (e) {
+      setLeadError(e instanceof Error ? e.message : "Failed to analyze project lead.");
+    } finally {
+      setAnalyzingLead(false);
+    }
+  };
+
+  const handleGenerateProposal = async () => {
+    if (!jobTitle.trim() || !jobDesc.trim()) {
+      setLeadError("Please provide both a Job Title and Scope description.");
+      return;
+    }
+    setGeneratingProposal(true);
+    setLeadError("");
+    try {
+      const cvText = local.selected?.text ?? "";
+      const res = await api.generateCareerProposal({
+        job_title: jobTitle,
+        job_description: jobDesc,
+        company_name: clientName || undefined,
+        client_budget: clientBudget || undefined,
+        target_timeline: targetTimeline || undefined,
+        cv_text: cvText || undefined,
+        language: proposalLang,
+        tone: proposalTone,
+      });
+      setActiveProposal(res.proposal);
+      try {
+        localStorage.setItem("adex_active_proposal", JSON.stringify(res.proposal));
+      } catch {
+        // ignore
+      }
+    } catch (e) {
+      setLeadError(e instanceof Error ? e.message : "Failed to generate proposal.");
+    } finally {
+      setGeneratingProposal(false);
+    }
+  };
+
+  const handleCopyProposal = () => {
+    if (!activeProposal) return;
+    void navigator.clipboard.writeText(activeProposal.proposal_markdown);
+    setCopiedProposal(true);
+    setTimeout(() => setCopiedProposal(false), 2500);
+  };
+
+  useEffect(() => {
+    matchingGeneration.current++;
+    setMatches([]);
+    setCandidateSkills([]);
+    setHasSearched(false);
+    setMatchError("");
+    setMatching(false);
+    return () => { matchingGeneration.current++; };
+  }, [local.selected]);
 
   const handleMatch = async (filterTerm: string = searchFilter) => {
     if (!local.selected) return;
+    const turn = ++matchingGeneration.current;
     setMatching(true);
     setMatchError("");
     try {
-      const cvText = local.selected.text || local.selected.file.name;
+      const cvText = local.selected.text ?? await extractPdfText(local.selected.file);
+      if (turn !== matchingGeneration.current) return;
+      if (!cvText.trim()) throw new Error("This CV contains no readable text.");
       const res = await api.matchCareer(cvText, filterTerm);
+      if (turn !== matchingGeneration.current) return;
       setMatches(res.matches || []);
       setCandidateSkills(res.candidate_skills || []);
       setHasSearched(true);
-    } catch {
-      setMatchError("Could not analyze CV with local career engine.");
+    } catch (e) {
+      if (turn === matchingGeneration.current)
+        setMatchError(e instanceof Error ? e.message : "Could not analyze CV with local career engine.");
     } finally {
-      setMatching(false);
+      if (turn === matchingGeneration.current) setMatching(false);
     }
   };
 
@@ -931,7 +1678,52 @@ export function Career({ onSetup }: { onSetup: () => void }) {
         <span className="status-label">ON-DEMAND SEARCH</span>
       </div>
 
-      <div className="career-workspace">
+      {/* MODE SELECTOR TABS */}
+      <div style={{ display: "flex", gap: "8px", margin: "14px 0" }}>
+        <button
+          type="button"
+          onClick={() => setCareerMode("roles")}
+          style={{
+            background: careerMode === "roles" ? "rgba(68, 220, 226, 0.2)" : "rgba(255, 255, 255, 0.05)",
+            color: careerMode === "roles" ? "#44dce2" : "#94a3b8",
+            border: careerMode === "roles" ? "1px solid #44dce2" : "1px solid rgba(255, 255, 255, 0.1)",
+            padding: "7px 15px",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontWeight: 700,
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "12px",
+          }}
+        >
+          <Briefcase size={14} />
+          <span>💼 CV Role Matching & Search</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setCareerMode("rfp_studio")}
+          style={{
+            background: careerMode === "rfp_studio" ? "rgba(68, 220, 226, 0.2)" : "rgba(255, 255, 255, 0.05)",
+            color: careerMode === "rfp_studio" ? "#44dce2" : "#94a3b8",
+            border: careerMode === "rfp_studio" ? "1px solid #44dce2" : "1px solid rgba(255, 255, 255, 0.1)",
+            padding: "7px 15px",
+            borderRadius: "6px",
+            cursor: "pointer",
+            fontWeight: 700,
+            display: "flex",
+            alignItems: "center",
+            gap: "6px",
+            fontSize: "12px",
+          }}
+        >
+          <Target size={14} />
+          <span>🎯 B2B Lead Hunter & Winning Proposal Studio</span>
+        </button>
+      </div>
+
+      {careerMode === "roles" ? (
+        <div className="career-workspace">
         <section className="workspace-canvas">
           {local.selected ? (
             <>
@@ -1099,6 +1891,376 @@ export function Career({ onSetup }: { onSetup: () => void }) {
           )}
         </aside>
       </div>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1.25fr", gap: "16px", marginTop: "8px" }}>
+          {/* LEFT: RFP & LEAD INPUT WORKBENCH */}
+          <div style={{ background: "#09171f", border: "1px solid #1a3844", borderRadius: "8px", padding: "16px", display: "flex", flexDirection: "column", gap: "14px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                <Zap size={18} style={{ color: "#44dce2" }} />
+                <h3 style={{ margin: 0, fontSize: "14px", color: "#e5f4f8", fontWeight: 700 }}>Client RFP & Job Intake</h3>
+              </div>
+              <span style={{ fontSize: "10px", color: "#6fe7d2", background: "rgba(111,231,210,0.1)", padding: "2px 8px", borderRadius: "4px", border: "1px solid rgba(111,231,210,0.2)" }}>
+                CEO DOSSIER SYNCED
+              </span>
+            </div>
+
+            {/* QUICK PRESETS */}
+            <div>
+              <span style={{ fontSize: "11px", color: "#799ba6", fontWeight: 600, display: "block", marginBottom: "6px" }}>
+                💡 Quick Example Templates:
+              </span>
+              <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                <button
+                  type="button"
+                  onClick={() => loadPreset("ai_dash")}
+                  style={{ background: "#0c2532", color: "#a5e9ec", border: "1px solid #23586b", borderRadius: "4px", padding: "3px 8px", fontSize: "11px", cursor: "pointer" }}
+                >
+                  🚀 AI Dashboard ($4,500)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => loadPreset("mobile")}
+                  style={{ background: "#0c2532", color: "#a5e9ec", border: "1px solid #23586b", borderRadius: "4px", padding: "3px 8px", fontSize: "11px", cursor: "pointer" }}
+                >
+                  📱 Mobile Player ($3,800)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => loadPreset("scraper")}
+                  style={{ background: "#0c2532", color: "#a5e9ec", border: "1px solid #23586b", borderRadius: "4px", padding: "3px 8px", fontSize: "11px", cursor: "pointer" }}
+                >
+                  🌐 Scraper & API ($2,500)
+                </button>
+              </div>
+            </div>
+
+            {/* FORM FIELDS */}
+            <div style={{ display: "flex", gap: "10px" }}>
+              <div style={{ flex: 1 }}>
+                <label style={{ display: "block", fontSize: "11px", color: "#799ba6", marginBottom: "4px", fontWeight: 600 }}>Client / Company Name</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Apex Global Solutions"
+                  value={clientName}
+                  onChange={(e) => setClientName(e.target.value)}
+                  style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "6px 10px", color: "#dcf2f8", fontSize: "12px", boxSizing: "border-box" }}
+                />
+              </div>
+              <div style={{ flex: 1 }}>
+                <label style={{ display: "block", fontSize: "11px", color: "#799ba6", marginBottom: "4px", fontWeight: 600 }}>Job / RFP Title *</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Senior Full-Stack AI Engineer"
+                  value={jobTitle}
+                  onChange={(e) => setJobTitle(e.target.value)}
+                  style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "6px 10px", color: "#dcf2f8", fontSize: "12px", boxSizing: "border-box" }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: "11px", color: "#799ba6", marginBottom: "4px", fontWeight: 600 }}>
+                Job Description / Client Scope / Upwork RFP *
+              </label>
+              <textarea
+                rows={5}
+                placeholder="Paste client requirements, RFP text, or Upwork job post here..."
+                value={jobDesc}
+                onChange={(e) => setJobDesc(e.target.value)}
+                style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "8px 10px", color: "#dcf2f8", fontSize: "12px", lineHeight: "1.4", resize: "vertical", boxSizing: "border-box" }}
+              />
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: "8px" }}>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#799ba6", marginBottom: "3px", fontWeight: 600 }}>Budget</label>
+                <input
+                  type="text"
+                  value={clientBudget}
+                  onChange={(e) => setClientBudget(e.target.value)}
+                  style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "5px 8px", color: "#dcf2f8", fontSize: "11px", boxSizing: "border-box" }}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#799ba6", marginBottom: "3px", fontWeight: 600 }}>Timeline</label>
+                <input
+                  type="text"
+                  value={targetTimeline}
+                  onChange={(e) => setTargetTimeline(e.target.value)}
+                  style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "5px 8px", color: "#dcf2f8", fontSize: "11px", boxSizing: "border-box" }}
+                />
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#799ba6", marginBottom: "3px", fontWeight: 600 }}>Language</label>
+                <select
+                  value={proposalLang}
+                  onChange={(e) => setProposalLang(e.target.value as "en" | "bn")}
+                  style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "5px 8px", color: "#dcf2f8", fontSize: "11px", boxSizing: "border-box" }}
+                >
+                  <option value="en">English (Global)</option>
+                  <option value="bn">বাংলা (Bengali)</option>
+                </select>
+              </div>
+              <div>
+                <label style={{ display: "block", fontSize: "10px", color: "#799ba6", marginBottom: "3px", fontWeight: 600 }}>Tone</label>
+                <select
+                  value={proposalTone}
+                  onChange={(e) => setProposalTone(e.target.value as any)}
+                  style={{ width: "100%", background: "#050d13", border: "1px solid #1a3844", borderRadius: "4px", padding: "5px 8px", color: "#dcf2f8", fontSize: "11px", boxSizing: "border-box" }}
+                >
+                  <option value="executive">Executive</option>
+                  <option value="technical">Technical</option>
+                  <option value="consultative">Consultative</option>
+                </select>
+              </div>
+            </div>
+
+            {leadError && (
+              <p style={{ color: "#ef4444", fontSize: "11px", margin: 0 }}>{leadError}</p>
+            )}
+
+            {/* ACTION BUTTONS */}
+            <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
+              <button
+                type="button"
+                onClick={handleAnalyzeLead}
+                disabled={analyzingLead}
+                style={{
+                  flex: 1,
+                  background: "rgba(255, 255, 255, 0.08)",
+                  color: "#dcf2f8",
+                  border: "1px solid rgba(255, 255, 255, 0.15)",
+                  borderRadius: "5px",
+                  padding: "8px 12px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                }}
+              >
+                <Search size={14} />
+                <span>{analyzingLead ? "Analyzing Fit..." : "🔍 Analyze Fit & Skills"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleGenerateProposal}
+                disabled={generatingProposal}
+                style={{
+                  flex: 1.3,
+                  background: "#44dce2",
+                  color: "#031017",
+                  border: "1px solid #44dce2",
+                  borderRadius: "5px",
+                  padding: "8px 12px",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  gap: "6px",
+                }}
+              >
+                <Sparkles size={14} />
+                <span>{generatingProposal ? "Drafting Proposal..." : "⚡ Generate Winning Proposal"}</span>
+              </button>
+            </div>
+          </div>
+
+          {/* RIGHT: INTELLIGENCE & WINNING PROPOSAL OUTPUT */}
+          <div style={{ background: "#07131b", border: "1px solid #1a3844", borderRadius: "8px", padding: "16px", display: "flex", flexDirection: "column", gap: "12px", maxHeight: "680px", overflowY: "auto" }}>
+            {/* LIVE FIT SCORE IF ANALYZED */}
+            {leadAnalysis && (
+              <div style={{ background: "#0b202c", border: "1px solid #275668", borderRadius: "6px", padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <span className={`match-score-badge ${leadAnalysis.score >= 75 ? "high" : leadAnalysis.score >= 50 ? "medium" : "growth"}`}>
+                      {leadAnalysis.score}% MATCH
+                    </span>
+                    <span style={{ fontSize: "12px", color: "#6fe7d2", fontWeight: 700 }}>{leadAnalysis.readiness}</span>
+                  </div>
+                  <span style={{ fontSize: "10px", color: "#799ba6" }}>Matched vs CEO Dossier</span>
+                </div>
+                <p style={{ margin: 0, fontSize: "11px", color: "#cbd5e1", lineHeight: "1.4" }}>{leadAnalysis.fit_rationale}</p>
+                <div style={{ display: "flex", alignItems: "center", gap: "6px", flexWrap: "wrap", marginTop: "4px" }}>
+                  <span style={{ fontSize: "10px", color: "#6fe7d2", fontWeight: 700 }}>MATCHED:</span>
+                  {leadAnalysis.matched_skills.map((s) => (
+                    <span key={s} className="tag-matched">✓ {s}</span>
+                  ))}
+                  {leadAnalysis.gap_skills.length > 0 && (
+                    <>
+                      <span style={{ fontSize: "10px", color: "#e5b974", fontWeight: 700, marginLeft: "4px" }}>GAPS:</span>
+                      {leadAnalysis.gap_skills.map((s) => (
+                        <span key={s} className="tag-gap">! {s}</span>
+                      ))}
+                    </>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* GENERATED PROPOSAL */}
+            {activeProposal ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid rgba(255,255,255,0.08)", paddingBottom: "8px" }}>
+                  <div>
+                    <span style={{ fontSize: "10px", color: "#44dce2", fontWeight: 700, letterSpacing: "0.5px" }}>
+                      WINNING PROPOSAL DRAFT · {activeProposal.generated_by === "gemini_cloud_router" ? "GOOGLE GEMINI CLOUD" : "EXECUTIVE ENGINE"}
+                    </span>
+                    <h4 style={{ margin: "2px 0 0 0", color: "#f8fafc", fontSize: "13px" }}>{activeProposal.job_title}</h4>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                    <button
+                      type="button"
+                      onClick={handleDispatchToSwarm}
+                      style={{
+                        background: dispatchedToSwarm ? "#10b981" : "rgba(111,231,210,0.15)",
+                        color: dispatchedToSwarm ? "#ffffff" : "#6fe7d2",
+                        border: dispatchedToSwarm ? "1px solid #10b981" : "1px solid #6fe7d2",
+                        borderRadius: "5px",
+                        padding: "5px 11px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
+                    >
+                      <Zap size={13} />
+                      <span>{dispatchedToSwarm ? "Dispatched to Swarm!" : "🚀 Dispatch to Sales Swarm"}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!activeProposal) return;
+                        setProposalBuildError(null);
+                        try {
+                          const buildPrompt = [
+                            `Client: ${activeProposal.company_name}`,
+                            `Target Deliverable: ${activeProposal.job_title}`,
+                            `Estimated Quote: ${activeProposal.estimated_quote}`,
+                            `Estimated Timeline: ${activeProposal.estimated_timeline}`,
+                            `Scope & Requirements:\n${activeProposal.proposal_markdown.slice(0, 4000)}`,
+                          ].join("\n");
+                          await api.buildProject("web", activeProposal.job_title, buildPrompt);
+                          if (navigate) navigate("Projects");
+                        } catch (err: any) {
+                          setProposalBuildError(err?.message || "Failed to auto-build prototype");
+                        }
+                      }}
+                      style={{
+                        background: "rgba(168, 85, 247, 0.15)",
+                        color: "#c084fc",
+                        border: "1px solid #c084fc",
+                        borderRadius: "5px",
+                        padding: "5px 11px",
+                        fontSize: "11px",
+                        fontWeight: 700,
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "5px",
+                      }}
+                    >
+                      <Code2 size={13} />
+                      <span>🛠️ Auto-Build Prototype</span>
+                    </button>
+                    {proposalBuildError && (
+                      <div style={{
+                        width: "100%",
+                        color: "#f87171",
+                        background: "rgba(239, 68, 68, 0.12)",
+                        border: "1px solid rgba(239, 68, 68, 0.3)",
+                        borderRadius: "5px",
+                        padding: "6px 10px",
+                        fontSize: "11px",
+                        marginTop: "8px"
+                      }}>
+                        ⚠️ {proposalBuildError}
+                      </div>
+                    )}
+                    {navigate && (
+                      <button
+                        type="button"
+                        onClick={() => navigate("Virtual Office")}
+                        style={{
+                          background: "rgba(56, 189, 248, 0.15)",
+                          color: "#38bdf8",
+                          border: "1px solid #38bdf8",
+                          borderRadius: "5px",
+                          padding: "5px 11px",
+                          fontSize: "11px",
+                          fontWeight: 700,
+                          cursor: "pointer",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "5px",
+                        }}
+                      >
+                        <Building2 size={13} />
+                        <span>🏢 Watch Swarm</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleCopyProposal}
+                    style={{
+                      background: copiedProposal ? "#10b981" : "rgba(68,220,226,0.15)",
+                      color: copiedProposal ? "#ffffff" : "#44dce2",
+                      border: copiedProposal ? "1px solid #10b981" : "1px solid #44dce2",
+                      borderRadius: "5px",
+                      padding: "5px 12px",
+                      fontSize: "11px",
+                      fontWeight: 700,
+                      cursor: "pointer",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "5px",
+                    }}
+                  >
+                    {copiedProposal ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copiedProposal ? "Copied to Clipboard!" : "Copy Proposal"}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", gap: "12px", background: "rgba(0,0,0,0.3)", padding: "8px 12px", borderRadius: "5px", fontSize: "11px" }}>
+                  <div>
+                    <span style={{ color: "#799ba6" }}>Client: </span>
+                    <strong style={{ color: "#f1f5f9" }}>{activeProposal.company_name}</strong>
+                  </div>
+                  <div>
+                    <span style={{ color: "#799ba6" }}>Budget: </span>
+                    <strong style={{ color: "#34d399" }}>{activeProposal.estimated_quote}</strong>
+                  </div>
+                  <div>
+                    <span style={{ color: "#799ba6" }}>Timeline: </span>
+                    <strong style={{ color: "#38bdf8" }}>{activeProposal.estimated_timeline}</strong>
+                  </div>
+                </div>
+
+                {/* PREVIEW MARKDOWN BOX */}
+                <div style={{ background: "#030a0f", border: "1px solid #142a36", borderRadius: "6px", padding: "14px", color: "#e2e8f0", fontSize: "11.5px", lineHeight: "1.6", whiteSpace: "pre-wrap", fontFamily: "inherit", maxHeight: "420px", overflowY: "auto" }}>
+                  {activeProposal.proposal_markdown}
+                </div>
+              </div>
+            ) : (
+              <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "40px 20px", textAlign: "center", color: "#64748b" }}>
+                <Sparkles size={40} strokeWidth={1.5} style={{ color: "#44dce2", opacity: 0.6, marginBottom: "12px" }} />
+                <h4 style={{ margin: "0 0 6px 0", color: "#cbd5e1", fontSize: "14px" }}>Ready to Generate Winning Proposals</h4>
+                <p style={{ margin: 0, fontSize: "12px", maxWidth: "340px", lineHeight: "1.4" }}>
+                  Paste a client RFP or select an example template on the left. ADEX will calculate exact skill fit and generate an executive-ready proposal in seconds.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <SetupNote onSetup={onSetup}>
         Job search runs when you ask by voice. No automatic applications or

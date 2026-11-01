@@ -4,14 +4,49 @@ import argparse
 import json
 import subprocess
 import sys
+import venv
+from pathlib import Path
 
+import _adix_source  # noqa: F401
 from adix.speech.bengali import validate_assets
 from adix.speech.profiles import runtime_ready, voice_root, worker_runtime
 
 
+def restore_runtime(root: Path) -> Path:
+    """Explicitly restore packages, using bundled sources without their remote Git deps.
+
+    The lock is a complete package snapshot. --no-deps prevents the upstream Parler
+    metadata from fetching an unpinned audiotools Git head over the bundled revision.
+    pip check then rejects missing/incompatible dependencies rather than hiding them.
+    No inference model is downloaded by this restore step.
+    """
+    requirements = root / "requirements-lock.txt"
+    if not requirements.is_file():
+        raise FileNotFoundError(f"Voice requirements-lock.txt is missing: {requirements}")
+    for source in ("descriptinc-audiotools-348ebf2", "huggingface-parler-tts-d108732"):
+        if not (root / "vendor" / source / "setup.py").is_file():
+            raise FileNotFoundError(f"Pinned Voice source snapshot is missing: {source}")
+    python = root / ".venv" / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
+    if not python.is_file():
+        venv.EnvBuilder(with_pip=True).create(root / ".venv")
+    commands = (
+        # Python 3.12 venvs do not include setuptools; metadata preparation needs it
+        # before pip processes the complete lock's local source directories.
+        [str(python), "-m", "pip", "install", "--no-deps", "setuptools==78.1.0"],
+        [str(python), "-m", "pip", "install", "--no-deps", "--no-build-isolation", "-r", str(requirements)],
+        [str(python), "-m", "pip", "check"],
+    )
+    for command in commands:
+        subprocess.run(command, cwd=root.parent, check=True)
+    return python
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--install", action="store_true")
+    parser.add_argument(
+        "--install", action="store_true",
+        help="Explicitly restore the complete isolated Voice package lock (internet package downloads; no models).",
+    )
     args = parser.parse_args()
     root = voice_root()
     python = (
@@ -19,23 +54,12 @@ def main():
         / ".venv"
         / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     )
-    if not python.is_file():
-        raise SystemExit(
-            "Restore the isolated Voice runtime described in docs/BENGALI-VOICE-AUDITION.md first."
-        )
     if args.install:
-        subprocess.run(
-            [
-                str(python),
-                "-m",
-                "pip",
-                "install",
-                "--no-cache-dir",
-                "faster-whisper==1.2.1",
-                "kokoro-onnx==0.6.1",
-                "espeakng-loader==0.2.4",
-            ],
-            check=True,
+        python = restore_runtime(root)
+    elif not python.is_file():
+        raise SystemExit(
+            "Voice runtime is missing. Use --install to explicitly restore its package lock; "
+            "pinned model assets are a separate setup step in docs/BENGALI-VOICE-AUDITION.md."
         )
     if not runtime_ready() or not validate_assets():
         raise SystemExit(

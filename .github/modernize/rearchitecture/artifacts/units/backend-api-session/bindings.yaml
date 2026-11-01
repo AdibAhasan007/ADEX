@@ -1,0 +1,10 @@
+schema_version: "1.0"
+unit: backend-api-session
+source_bindings:
+  - path: "backend/adix/app.py"
+    symbols: ["create_app", "session routes", "snapshot routes", "settings routes", "control routes"]
+contracts: [frontend-to-session-api, frontend-to-task-api, frontend-to-speech-api, backend-to-store]
+state_bindings: [frontend-snapshot, task-lifecycle]
+shared_modules: [api-schemas, store]
+boundary_notes:
+  - "Route ownership is recorded against a centralized module; physical decomposition is not assumed."

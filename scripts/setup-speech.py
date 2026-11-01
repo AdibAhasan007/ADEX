@@ -1,8 +1,10 @@
 """Explicit download of pinned public model assets; never records or enrolls a speaker."""
 
+import argparse
 import hashlib
 import time
 
+import _adix_source  # noqa: F401
 import httpx
 from adix.speech.config import FILES, REPOSITORY, REVISION, model_path, validate_weights
 from adix.speech.neural import (
@@ -16,6 +18,7 @@ from adix.speech.neural import (
 
 
 def main():
+    argparse.ArgumentParser(description=__doc__).parse_args()
     assets = [
         (
             model_path(),

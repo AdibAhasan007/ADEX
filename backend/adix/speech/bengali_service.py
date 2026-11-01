@@ -2,11 +2,16 @@
 
 import json
 import logging
+import os
+import queue
 import subprocess
 import threading
 import time
+import uuid
 from pathlib import Path
 from typing import Optional
+
+import psutil
 
 from .profiles import worker_runtime
 
@@ -78,7 +83,9 @@ class BengaliSpeechService:
     def __init__(self):
         self._proc: Optional[subprocess.Popen] = None
         self._proc_lock = threading.Lock()
-        self._booting = False
+        self._request_lock = threading.RLock()
+        self._responses = None
+        self._generation = 0
 
     @classmethod
     def get_instance(cls) -> "BengaliSpeechService":
@@ -88,99 +95,154 @@ class BengaliSpeechService:
             return cls._instance
 
     def _ensure_worker(self, timeout: float = 60.0) -> bool:
-        with self._proc_lock:
-            if self._proc is not None and self._proc.poll() is None:
-                return True
-
+        with self._request_lock:
+            with self._proc_lock:
+                if self._proc is not None and self._proc.poll() is None:
+                    return True
+                generation = self._generation
+                old_process = self._proc
+            if old_process is not None:
+                self._discard(old_process)
+            proc = None
             try:
                 exe, env = worker_runtime()
-                logger.info("Spawning persistent Bengali speech worker using %s", exe)
-                self._proc = subprocess.Popen(
-                    [exe, "-u", "-c", WORKER_SCRIPT],
-                    stdin=subprocess.PIPE,
-                    stdout=subprocess.PIPE,
-                    stderr=subprocess.PIPE,
-                    env=env,
-                    text=True,
-                    bufsize=1,
+                proc = subprocess.Popen(
+                    [exe, "-S", "-u", "-c", WORKER_SCRIPT],
+                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    env=env, text=True, encoding="utf-8", errors="replace", bufsize=1,
                 )
-
-                # Wait for ready signal
-                start_time = time.time()
-                while time.time() - start_time < timeout:
-                    if self._proc.poll() is not None:
-                        err = self._proc.stderr.read() if self._proc.stderr else ""
-                        logger.error("Bengali worker exited prematurely: %s", err)
-                        self._proc = None
-                        return False
-
-                    line = self._proc.stdout.readline()
-                    if line:
-                        try:
-                            msg = json.loads(line.strip())
-                            if msg.get("status") == "ready":
-                                logger.info("Bengali speech worker ready in %.2fs", time.time() - start_time)
-                                return True
-                        except Exception:
-                            pass
-                    time.sleep(0.1)
-
-                logger.warning("Bengali worker failed to signal ready within timeout")
-                return False
+                responses = queue.Queue(maxsize=8)
+                threading.Thread(target=self._read_stdout, args=(proc, responses), daemon=True).start()
+                threading.Thread(target=self._drain_stderr, args=(proc,), daemon=True).start()
+                with self._proc_lock:
+                    stale = generation != self._generation
+                    if not stale:
+                        self._proc, self._responses = proc, responses
+                if stale:
+                    self._discard(proc)
+                    return False
+                message = self._read_message(proc, responses, time.monotonic() + timeout)
+                if message and message.get("status") == "ready":
+                    return True
             except Exception as exc:
-                logger.error("Failed to start Bengali speech worker: %s", exc)
-                self._proc = None
-                return False
-
-    def synthesize_to_file(self, text: str, speaker: str, output_path: Path, timeout: float = 40.0) -> bool:
-        if not self._ensure_worker(timeout=50.0):
+                logger.warning("Bengali worker startup failed (%s).", type(exc).__name__)
+            if proc is not None:
+                self._discard(proc)
             return False
 
-        with self._proc_lock:
-            if self._proc is None or self._proc.poll() is not None:
-                return False
-
+    @staticmethod
+    def _read_stdout(proc, responses):
+        try:
+            while True:
+                line = proc.stdout.readline(65537)
+                if not line:
+                    break
+                if len(line) > 65536 or not line.endswith("\n"):
+                    responses.put_nowait('{"status":"protocol_error"}')
+                    break
+                responses.put_nowait(line)
+        except (OSError, ValueError, queue.Full):
+            pass
+        finally:
             try:
-                output_path.parent.mkdir(parents=True, exist_ok=True)
-                payload = json.dumps({
-                    "text": text,
-                    "speaker": speaker,
-                    "out_path": str(output_path.resolve()),
-                })
-                self._proc.stdin.write(payload + "\n")
-                self._proc.stdin.flush()
+                responses.put_nowait(None)
+            except queue.Full:
+                pass
 
-                # Read response
-                line = self._proc.stdout.readline()
-                if line:
-                    res = json.loads(line.strip())
-                    if res.get("status") == "ok" and output_path.is_file() and output_path.stat().st_size > 1000:
-                        logger.info("Bengali speech synthesized in %.2fs: %s", res.get("duration_s", 0), output_path)
+    @staticmethod
+    def _drain_stderr(proc):
+        # Libraries can emit enough diagnostics to fill a pipe. Drain without
+        # retaining speech, output paths or unbounded logs in memory.
+        try:
+            while proc.stderr.read(4096):
+                pass
+        except (OSError, ValueError):
+            pass
+
+    def _read_message(self, proc, responses, deadline):
+        while time.monotonic() < deadline:
+            with self._proc_lock:
+                if self._proc is not proc:
+                    return None
+            try:
+                line = responses.get(timeout=min(0.05, max(0.001, deadline - time.monotonic())))
+            except queue.Empty:
+                continue
+            if line is None:
+                return None
+            try:
+                value = json.loads(line)
+                return value if isinstance(value, dict) else None
+            except ValueError:
+                return None
+        return None
+
+    def _discard(self, proc):
+        with self._proc_lock:
+            if self._proc is proc:
+                self._proc, self._responses = None, None
+        try:
+            helpers = psutil.Process(proc.pid).children(recursive=True)
+        except psutil.NoSuchProcess:
+            helpers = []
+        for helper in helpers:
+            try:
+                helper.kill()
+            except psutil.NoSuchProcess:
+                pass
+        if proc.poll() is None:
+            proc.terminate()
+            try:
+                proc.wait(timeout=0.5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=0.5)
+        if helpers:
+            psutil.wait_procs(helpers, timeout=0.5)
+        for stream in (proc.stdin, proc.stdout, proc.stderr):
+            if stream:
+                stream.close()
+
+    def synthesize_to_file(self, text: str, speaker: str, output_path: Path, timeout: float = 40.0) -> bool:
+        if timeout <= 0 or not self._request_lock.acquire(timeout=timeout):
+            return False
+        temporary = output_path.with_name(f".{output_path.name}.{uuid.uuid4().hex}.tmp")
+        proc = None
+        succeeded = False
+        try:
+            deadline = time.monotonic() + timeout
+            if not self._ensure_worker(timeout=timeout):
+                return False
+            with self._proc_lock:
+                proc, responses = self._proc, self._responses
+            if proc is None or proc.poll() is not None:
+                return False
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            payload = json.dumps({"text": text, "speaker": speaker, "out_path": str(temporary.resolve())})
+            proc.stdin.write(payload + "\n")
+            proc.stdin.flush()
+            result = self._read_message(proc, responses, deadline)
+            if result and result.get("status") == "ok" and temporary.is_file() and temporary.stat().st_size > 1000:
+                with self._proc_lock:
+                    if self._proc is proc:
+                        os.replace(temporary, output_path)
+                        succeeded = True
                         return True
-                    else:
-                        logger.warning("Worker error: %s", res.get("error"))
-            except Exception as exc:
-                logger.error("IPC communication error with Bengali worker: %s", exc)
-                try:
-                    if self._proc:
-                        self._proc.kill()
-                except Exception:
-                    pass
-                self._proc = None
-
+        except Exception as exc:
+            logger.warning("Bengali worker request failed (%s).", type(exc).__name__)
+        finally:
+            try:
+                if proc is not None and not succeeded:
+                    self._discard(proc)
+                temporary.unlink(missing_ok=True)
+            finally:
+                self._request_lock.release()
         return False
 
     def close(self):
         with self._proc_lock:
-            if self._proc is not None:
-                try:
-                    self._proc.stdin.write(json.dumps({"action": "quit"}) + "\n")
-                    self._proc.stdin.flush()
-                    self._proc.wait(timeout=2.0)
-                except Exception:
-                    try:
-                        self._proc.kill()
-                    except Exception:
-                        pass
-                finally:
-                    self._proc = None
+            self._generation += 1
+            proc = self._proc
+            self._proc, self._responses = None, None
+        if proc is not None:
+            self._discard(proc)

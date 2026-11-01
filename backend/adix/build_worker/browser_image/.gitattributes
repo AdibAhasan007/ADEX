@@ -1,0 +1,8 @@
+browser_worker.py text eol=lf
+browser_probes.py text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+templates.json text eol=lf
+requirements.txt text eol=lf
+runtime.lock.json text eol=lf
+seccomp.json text eol=lf

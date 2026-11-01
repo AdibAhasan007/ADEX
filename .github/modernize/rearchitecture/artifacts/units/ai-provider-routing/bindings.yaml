@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: ai-provider-routing
+source_bindings:
+  - path: "backend/adix/ai/provider_settings.py"
+    symbols: ["ProviderSettings", "operation routes", "mode policy"]
+  - path: "backend/adix/ai/model_router.py"
+    symbols: ["ModelRouter", "provider selection"]
+  - path: "backend/adix/ai/adapter.py"
+    symbols: ["AIAdapter", "provider calls"]
+contracts: [domain-to-external-provider, frontend-to-speech-api]
+state_bindings: [provider-route-policy, speech-mode-and-persona]
+shared_modules: [provider-settings, store, api-schemas]
+boundary_notes: ["Provider health and availability remain external runtime conditions."]

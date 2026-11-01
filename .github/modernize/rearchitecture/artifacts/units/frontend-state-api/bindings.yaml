@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: frontend-state-api
+source_bindings:
+  - path: "frontend/src/api.ts"
+    symbols: ["apiClient", "endpoint paths", "timeouts", "response parsing"]
+  - path: "frontend/src/useAdix.ts"
+    symbols: ["useAdix", "polling", "mutation revisions", "cancellation", "persona"]
+  - path: "frontend/src/App.tsx"
+    symbols: ["App", "page composition"]
+contracts: [frontend-to-session-api, frontend-to-task-api, frontend-to-speech-api]
+state_bindings: [frontend-snapshot, task-lifecycle, speech-mode-and-persona]
+shared_modules: [api-client, runtime-state-hook, api-schemas]
+boundary_notes: ["Browser runtime is required to verify polling, stale guards, playback, and interaction timing."]

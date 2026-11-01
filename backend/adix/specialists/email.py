@@ -1,7 +1,7 @@
-"""ADIX Email Specialist & Dispatcher
+"""ADIX Email Specialist & Dispatcher.
 
-Provides offline mailto URL generation, native Windows Mail client integration,
-and structured SMTP dispatch validation.
+Provides browser and mail-client draft URLs plus structured SMTP dispatch
+validation.
 """
 
 from __future__ import annotations
@@ -17,9 +17,10 @@ from typing import Any
 
 
 class EmailDispatcher:
-    """Handles dispatching drafted emails via Windows default mail client or direct SMTP."""
+    """Handles drafted email delivery and explicit local draft handoffs."""
 
     EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+    GMAIL_COMPOSE_URL = "https://mail.google.com/mail/?view=cm&fs=1&tf=1"
 
     @classmethod
     def generate_mailto_url(cls, to: str, subject: str, body: str) -> str:
@@ -62,6 +63,18 @@ class EmailDispatcher:
                 "error": f"Failed to launch email client: {exc}",
                 "mailto_url": mailto_url,
             }
+
+    @classmethod
+    def generate_gmail_url(cls, to: str, subject: str, body: str) -> str:
+        """Build a Gmail compose URL without selecting or transmitting an account."""
+        clean_to = to.strip()
+        params = {
+            "to": clean_to,
+            "su": subject.strip(),
+            "body": body.strip(),
+        }
+        query = urllib.parse.urlencode(params, quote_via=urllib.parse.quote)
+        return f"{cls.GMAIL_COMPOSE_URL}&{query}"
 
     @classmethod
     def send_smtp(

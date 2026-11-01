@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
@@ -16,8 +18,13 @@ def test_setup(tmp_path: Path):
         db_path,
         manage_runtime=False,
         workspace_manager=workspace,
+        allow_test_bypass=True,
     )
     with TestClient(app) as client:
+        # This module verifies task persistence/listing, not background execution.
+        # Keep the real runner alive for lifecycle cleanup while avoiding a race
+        # that claims the fixture task before the endpoint assertions read it.
+        app.state.task_runner.poll_interval_s = 3600
         yield client, app.state.store, workspace
 
 

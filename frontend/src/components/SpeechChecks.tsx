@@ -45,7 +45,7 @@ export function SpeechChecks({
         neural synthesis on GPU
       </p>
       <p className="small muted">
-        English: Puck / Heart · বাংলা: Tapan / Rashmi.
+        Bilingual voices: Male (ADEX) · Female (MIMI).
       </p>
       {speech?.check?.id && (
         <p className="small muted">

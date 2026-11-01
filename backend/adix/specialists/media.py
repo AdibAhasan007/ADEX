@@ -194,6 +194,71 @@ class MediaSpecialist:
                 str(out_p),
             ])
 
+        elif operation == "burn_subtitles":
+            subtitles_path = params.get("subtitles_path")
+            if not subtitles_path:
+                raise ValueError("Operation 'burn_subtitles' requires 'subtitles_path' in params.")
+            sub_p = Path(subtitles_path).resolve()
+            if not sub_p.is_file():
+                raise FileNotFoundError(f"Subtitle file not found: {sub_p}")
+            escaped_sub = str(sub_p).replace("\\", "/").replace(":", "\\:")
+            cmd.extend(["-i", str(in_p), "-vf", f"subtitles='{escaped_sub}'", "-c:a", "copy", str(out_p)])
+
+        elif operation in ("join", "concat"):
+            join_files = params.get("files", [])
+            all_files = [in_p] + [Path(f).resolve() for f in join_files]
+            for f in all_files:
+                if not f.is_file():
+                    raise FileNotFoundError(f"File to join not found: {f}")
+            concat_list = out_p.parent / f"{out_p.stem}_concat_list.txt"
+            try:
+                with open(concat_list, "w", encoding="utf-8") as cl:
+                    for f in all_files:
+                        cl.write(f"file '{f.as_posix()}'\n")
+                cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(out_p)]
+                res = subprocess.run(cmd, capture_output=True, text=True, timeout=120, check=False)
+                if res.returncode != 0:
+                    raise RuntimeError(f"FFmpeg error: {res.stderr.strip()}")
+            finally:
+                if concat_list.exists():
+                    concat_list.unlink(missing_ok=True)
+            if not out_p.is_file():
+                raise RuntimeError(f"FFmpeg completed but output was not created at: {out_p}")
+            return {
+                "success": True,
+                "operation": operation,
+                "output_path": str(out_p),
+                "size_bytes": out_p.stat().st_size,
+            }
+
+        elif operation == "adjust_volume":
+            volume_db = params.get("volume_db")
+            volume_ratio = params.get("volume_ratio")
+            if volume_db is not None:
+                vol_filter = f"volume={volume_db}dB"
+            elif volume_ratio is not None:
+                vol_filter = f"volume={volume_ratio}"
+            else:
+                vol_filter = "volume=1.0"
+            cmd.extend(["-i", str(in_p), "-af", vol_filter, "-c:v", "copy", str(out_p)])
+
+        elif operation == "change_speed":
+            speed = float(params.get("speed", 1.0))
+            if speed <= 0:
+                raise ValueError("Speed factor must be positive.")
+            pts = 1.0 / speed
+            cmd.extend([
+                "-i",
+                str(in_p),
+                "-filter_complex",
+                f"[0:v]setpts={pts}*PTS[v];[0:a]atempo={speed}[a]",
+                "-map",
+                "[v]",
+                "-map",
+                "[a]",
+                str(out_p),
+            ])
+
         else:
             raise ValueError(f"Unsupported media operation: '{operation}'")
 

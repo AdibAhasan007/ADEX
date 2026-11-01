@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: builders-workers
+observed_behavior:
+  inputs: ["builder target", "task authority", "workspace", "worker qualification", "build request"]
+  outputs: ["progress", "build artifacts", "qualification result", "verification", "explicit failure"]
+  invariants:
+    - "Workers are bounded by task authority, workspace, lock, attempt, and budgets."
+    - "Build progress and completion are based on observed worker results."
+    - "Unsupported or unavailable builders fail visibly."
+evidence: ["backend/adix/builders/registry.py::BuilderRegistry", "backend/adix/build_worker/routes.py::worker_routes", "backend/adix/build_worker/qualification.py::WorkerQualification"]
+verification_status: "static_inventory_only"

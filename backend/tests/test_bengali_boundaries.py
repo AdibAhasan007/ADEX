@@ -21,6 +21,7 @@ def runtime(monkeypatch, tmp_path):
         tokenizers=[],
         generation=None,
         checkpoint_loads=[],
+        checkpoint_opens=[],
         fail_load=False,
         samples=(np.sin(np.arange(16000) * 0.1) * 0.2).astype(np.float32),
     )
@@ -56,7 +57,14 @@ def runtime(monkeypatch, tmp_path):
         @staticmethod
         def from_pretrained(path, **kwargs):
             state.loads.append((path, kwargs))
-            loaders.safe_load_file(path / "model.safetensors")
+            checkpoint = path / "model.safetensors"
+            loaders.safe_load_file(checkpoint)
+            # Pinned Transformers can use either imported safe_open alias.
+            # Deliberately request mmap once to prove Windows forces pread.
+            with loaders.safe_open(checkpoint, framework="pt", device="cuda:0", backend="mmap"):
+                pass
+            with safetensors.safe_open(checkpoint, framework="pt", device="cpu"):
+                pass
             if state.fail_load:
                 raise ValueError("model load failed")
             return Model()
@@ -87,9 +95,22 @@ def runtime(monkeypatch, tmp_path):
     def safe_load_file(path, *, backend="mmap"):
         state.checkpoint_loads.append((path, backend))
 
-    loaders = SimpleNamespace(safe_load_file=safe_load_file)
+    def safe_open(path, *, framework, device="cpu", backend="mmap"):
+        state.checkpoint_opens.append(("safetensors", path, framework, device, backend))
+        return nullcontext()
+
+    def modeling_safe_open(path, *, framework, device="cpu", backend="mmap"):
+        state.checkpoint_opens.append(("transformers", path, framework, device, backend))
+        return nullcontext()
+
+    safetensors = SimpleNamespace(safe_open=safe_open)
+    monkeypatch.setitem(sys.modules, "safetensors", safetensors)
+    loaders = SimpleNamespace(safe_load_file=safe_load_file, safe_open=modeling_safe_open)
     state.loaders = loaders
     state.original_loader = safe_load_file
+    state.safetensors = safetensors
+    state.original_safe_open = safe_open
+    state.original_modeling_open = modeling_safe_open
     monkeypatch.setitem(
         sys.modules, "transformers", SimpleNamespace(AutoTokenizer=Tokenizer, modeling_utils=loaders)
     )
@@ -113,14 +134,26 @@ def test_windows_uses_non_mmap_checkpoint_reader_and_restores_on_exit(
     else:
         bengali.synthesize_bengali("বাংলা", speaker="Rashmi")
     assert runtime.checkpoint_loads == [(tmp_path / "model.safetensors", "pread")]
+    assert runtime.checkpoint_opens == [
+        ("safetensors", tmp_path / "model.safetensors", "pt", "cuda:0", "pread"),
+        ("safetensors", tmp_path / "model.safetensors", "pt", "cpu", "pread"),
+    ]
     assert runtime.loaders.safe_load_file is runtime.original_loader
+    assert runtime.loaders.safe_open is runtime.original_modeling_open
+    assert runtime.safetensors.safe_open is runtime.original_safe_open
 
 
 def test_non_windows_keeps_original_checkpoint_reader(runtime, monkeypatch, tmp_path):
     monkeypatch.setattr(bengali, "os", SimpleNamespace(name="posix"), raising=False)
     bengali.synthesize_bengali("বাংলা", speaker="Tapan")
     assert runtime.checkpoint_loads == [(tmp_path / "model.safetensors", "mmap")]
+    assert runtime.checkpoint_opens == [
+        ("transformers", tmp_path / "model.safetensors", "pt", "cuda:0", "mmap"),
+        ("safetensors", tmp_path / "model.safetensors", "pt", "cpu", "mmap"),
+    ]
     assert runtime.loaders.safe_load_file is runtime.original_loader
+    assert runtime.loaders.safe_open is runtime.original_modeling_open
+    assert runtime.safetensors.safe_open is runtime.original_safe_open
 
 
 def test_bengali_refuses_cpu_before_loading_model(runtime):

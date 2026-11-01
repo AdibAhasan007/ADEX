@@ -1,3 +1,6 @@
+from authority_fixtures import create_authorized_task
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 import asyncio
 from pathlib import Path
 import pytest
@@ -26,6 +29,7 @@ def test_concurrent_coding_task_and_career_fetch(tmp_path: Path):
         manage_runtime=False,
         workspace_manager=workspace,
         task_runner=runner,
+        allow_test_bypass=True,
     )
 
     with TestClient(app) as client:
@@ -33,7 +37,7 @@ def test_concurrent_coding_task_and_career_fetch(tmp_path: Path):
         headers = {"x-adix-token": token}
 
         # 1. Enqueue a coding task
-        task = store.create_task("Build interactive portfolio website")
+        task = create_authorized_task(runner, "Build interactive portfolio website")
         assert task["status"] == "queued"
 
         # 2. Concurrently perform career matching and document summarization
@@ -80,8 +84,8 @@ async def test_gpu_heavy_and_coding_task_queue_ordering(tmp_path: Path):
     runner = TaskRunner(store=store, workspace=workspace, poll_interval_s=0.02)
 
     # Enqueue two tasks
-    task_1 = store.create_task("Build web portfolio showcase")
-    task_2 = store.create_task("Scaffold automated Python utility")
+    task_1 = create_authorized_task(runner, "Build web portfolio showcase")
+    task_2 = create_authorized_task(runner, "Scaffold second web utility")
 
     assert task_1["status"] == "queued"
     assert task_2["status"] == "queued"
@@ -117,22 +121,33 @@ def test_physical_stop_cancels_active_and_queued_tasks(tmp_path: Path):
     store = Store(db_path)
     workspace = WorkspaceManager(base_dir=workspace_dir)
     runner = TaskRunner(store=store, workspace=workspace, poll_interval_s=0.05)
+    from threading import Event
+    entered = Event()
+    async def wait_for_stop(_project_id, _title):
+        entered.set()
+        await asyncio.Event().wait()
+    runner._generate_project_files = wait_for_stop
 
     app = create_app(
         database=db_path,
         manage_runtime=False,
         workspace_manager=workspace,
         task_runner=runner,
+        allow_test_bypass=True,
     )
 
     with TestClient(app) as client:
         token = client.get("/api/session").json()["token"]
         headers = {"x-adix-token": token}
 
-        # Create 3 tasks
-        store.create_task("Task Alpha")
-        store.create_task("Task Beta")
-        store.create_task("Task Gamma")
+        # Hold one supported draft in a real cancellable stage. Generic/Python
+        # goals now block before generation until the constrained worker exists.
+        create_authorized_task(runner, "Build web draft Alpha")
+        create_authorized_task(runner, "Build web draft Beta")
+        create_authorized_task(runner, "Build web draft Gamma")
+        assert entered.wait(timeout=3)
+        before = client.get("/api/tasks", headers=headers).json()
+        assert {task["status"] for task in before} == {"running", "queued"}
 
         # Call Stop All
         res_stop = client.post("/api/control", headers=headers, json={"action": "stop_all"})

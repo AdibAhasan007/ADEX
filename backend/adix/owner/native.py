@@ -20,6 +20,7 @@ Run this blocking API in the bounded, owned helper process, never an API-server 
 import base64
 import ctypes
 import os
+import re
 import subprocess
 from ctypes import wintypes
 from functools import lru_cache
@@ -85,6 +86,7 @@ class _Win32:
         bind(kernel, "ProcessIdToSessionId", [dword, pointer(dword)], boolean)
         bind(kernel, "WTSGetActiveConsoleSessionId", [], dword)
         bind(kernel, "CloseHandle", [handle], boolean)
+        bind(kernel, "LocalFree", [void], void)
         bind(user, "GetProcessWindowStation", [], handle)
         bind(user, "GetForegroundWindow", [], handle)
         bind(user, "OpenInputDesktop", [dword, boolean, dword], handle)
@@ -95,6 +97,7 @@ class _Win32:
         bind(security, "GetTokenInformation",
              [handle, ctypes.c_int, void, dword, pointer(dword)], boolean)
         bind(security, "EqualSid", [void, void], boolean)
+        bind(security, "ConvertSidToStringSidW", [void, pointer(mutable_text)], boolean)
         bind(security, "LogonUserW",
              [text, text, text, dword, dword, pointer(handle)], boolean)
         bind(security, "CredIsMarshaledCredentialW", [text], boolean)
@@ -186,6 +189,49 @@ def _token_user(api, token):
         raise _NativeFailure
     # Retain buffer for as long as the embedded SID pointer is used.
     return buffer, user.User.Sid
+
+
+def _current_user_sid(api) -> str | None:
+    token = wintypes.HANDLE()
+    allocated_sid = wintypes.LPWSTR()
+    try:
+        if not api.OpenProcessToken(api.GetCurrentProcess(), 0x0008, ctypes.byref(token)):
+            return None
+        token_buffer, binary_sid = _token_user(api, token)
+        if not api.ConvertSidToStringSidW(binary_sid, ctypes.byref(allocated_sid)):
+            return None
+        # Windows owns this bounded, NUL-terminated allocation until LocalFree below.
+        # Keep token_buffer alive while its embedded binary SID pointer is in use.
+        del token_buffer
+        value = allocated_sid.value
+        if not value or len(value) > 184 or not re.fullmatch(
+            r"S-1-(?:0|[1-9][0-9]*)(?:-(?:0|[1-9][0-9]*)){1,15}", value
+        ):
+            return None
+        authority, *subauthorities = (int(part) for part in value.split("-")[2:])
+        if authority >= 2**48 or any(part >= 2**32 for part in subauthorities):
+            return None
+        return value
+    finally:
+        try:
+            if allocated_sid:
+                api.LocalFree(ctypes.cast(allocated_sid, wintypes.LPVOID))
+        finally:
+            if token.value:
+                api.CloseHandle(token)
+
+
+def current_user_sid() -> str | None:
+    """Read this process's Windows account SID without prompting or authenticating.
+
+    The result identifies an account; it is never proof of owner consent or speech.
+    Native failures are deliberately returned without account/provider details.
+    """
+    try:
+        api = _load_api()
+        return _current_user_sid(api) if api is not None else None
+    except Exception:
+        return None
 
 
 def _clear(buffer):
@@ -301,7 +347,16 @@ Write-Output $task.Result
         powershell_exe = Path(os.environ.get("SystemRoot", r"C:\Windows")) / r"System32\WindowsPowerShell\v1.0\powershell.exe"
         exe_path = str(powershell_exe) if powershell_exe.is_file() else "powershell.exe"
         proc = subprocess.run(
-            [exe_path, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", encoded],
+            [
+                exe_path,
+                "-NoProfile",
+                "-NonInteractive",
+                "-STA",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-EncodedCommand",
+                encoded,
+            ],
             capture_output=True,
             text=True,
             timeout=115,
@@ -333,4 +388,3 @@ def authenticate_current_user() -> dict:
         # Provider errors and all sensitive/native details remain inside this process.
         state = "failed"
     return {"state": state}
-

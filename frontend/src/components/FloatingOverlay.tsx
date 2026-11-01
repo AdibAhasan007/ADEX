@@ -12,7 +12,6 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import { VoiceRing } from "./VoiceRing";
-import { generateSyntheticWavB64 } from "../audioUtils";
 import type { AdixState } from "../useAdix";
 import type { ActiveWindowInfo } from "../types";
 
@@ -29,7 +28,7 @@ export function FloatingOverlay({ state, visible, onClose }: Props) {
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const [activeWindow, setActiveWindow] = useState<ActiveWindowInfo | null>(null);
   const [pinned, setPinned] = useState(true);
-  const [dictationActive, setDictationActive] = useState(false);
+  const dictationActive = false;
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -91,44 +90,12 @@ export function FloatingOverlay({ state, visible, onClose }: Props) {
     };
   }, [isDragging, dragOffset]);
 
-  const [isListening, setIsListening] = useState(false);
-  const [isVerifying, setIsVerifying] = useState(false);
-
-  const startPtt = () => {
-    if (!isEnrolled || isVerifying) return;
-    setIsListening(true);
-    state.setRingState("listening");
-    state.setRingLevel(0.5);
-  };
-
-  const stopPtt = async () => {
-    if (!isListening) return;
-    setIsListening(false);
-    setIsVerifying(true);
-    state.setRingState("verifying");
-    state.setRingLevel(0.2);
-
-    try {
-      const synthetic = generateSyntheticWavB64(130, 1.5);
-      const res = await state.sendVoiceInteraction({
-        audio_base64: synthetic,
-        text: "Hello ADIX, status report",
-      });
-      if (res && dictationActive && activeWindow && activeWindow.hwnd) {
-        await api.dictateText(res.owner_message.text, activeWindow.hwnd);
-      }
-    } catch {
-      // Fail closed
-    } finally {
-      setIsVerifying(false);
-      state.setRingState(state.snapshot?.voice?.capturing ? "armed" : "mic_off");
-      state.setRingLevel(0);
-    }
-  };
+  // This overlay has no trusted microphone-to-utterance implementation yet.
+  const isListening = false;
+  const isVerifying = false;
 
   if (!visible) return null;
 
-  const isEnrolled = state.snapshot?.voice?.owner_enrolled ?? false;
 
   return (
     <div
@@ -240,8 +207,8 @@ export function FloatingOverlay({ state, visible, onClose }: Props) {
             <div className="hud-dictation-bar">
               <button
                 className={`hud-dictate-btn ${dictationActive ? "active" : ""}`}
-                onClick={() => setDictationActive(!dictationActive)}
-                title="Direct voice-typing into target window"
+                disabled
+                title="Dictation requires trusted backend utterance authorization."
               >
                 <Keyboard size={13} />
                 <span>Dictation: {dictationActive ? "ACTIVE" : "STANDBY"}</span>
@@ -252,11 +219,8 @@ export function FloatingOverlay({ state, visible, onClose }: Props) {
             <div className="hud-action-row">
               <button
                 className={`button ${isListening ? "danger" : "primary"} hud-ptt-btn`}
-                disabled={!isEnrolled || isVerifying}
-                onMouseDown={startPtt}
-                onMouseUp={() => void stopPtt()}
-                onTouchStart={startPtt}
-                onTouchEnd={() => void stopPtt()}
+                disabled
+                title="Floating voice intake is unavailable. Use Dashboard after owner verification is ready."
                 aria-label="Push to Talk Voice Intake"
               >
                 {isListening ? <MicOff size={16} /> : <Mic size={16} />}

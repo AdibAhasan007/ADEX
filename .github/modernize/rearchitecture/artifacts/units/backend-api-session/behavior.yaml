@@ -1,0 +1,14 @@
+schema_version: "1.0"
+unit: backend-api-session
+observed_behavior:
+  inputs: ["HTTP requests", "session token", "runtime settings", "store records"]
+  outputs: ["JSON snapshots", "settings/diagnostic responses", "task/control responses", "explicit HTTP errors"]
+  invariants:
+    - "Mutating requests require the session-token boundary."
+    - "Safe Stop and cancellation paths are explicit and remain user-visible."
+    - "Lifecycle startup/shutdown owns shared service resources."
+evidence:
+  - "backend/adix/app.py::create_app"
+  - "backend/adix/app.py::session_snapshot_routes"
+  - "backend/adix/app.py::session_token_middleware"
+verification_status: "static_inventory_only"

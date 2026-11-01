@@ -5,12 +5,12 @@ import asyncio
 import json
 import time
 
+import _adix_source  # noqa: F401
 import httpx
-
+from adix.ai.adapter import LocalModel
 from adix.ai.config import ARCHIVE_URL, MODEL, OLLAMA_URL, OLLAMA_VERSION, data_root
 from adix.ai.install import install_runtime
 from adix.ai.runtime import ManagedRuntime
-from adix.ai.adapter import LocalModel
 
 
 def download_archive():
@@ -45,35 +45,34 @@ def download_archive():
 async def pull_model():
     async with httpx.AsyncClient(
         timeout=httpx.Timeout(180, connect=3), trust_env=False
-    ) as client:
-        async with client.stream(
-            "POST", OLLAMA_URL + "/api/pull", json={"model": MODEL, "stream": True}
-        ) as response:
-            response.raise_for_status()
-            last = 0
-            last_status = ""
-            success = False
-            async for line in response.aiter_lines():
-                if not line:
-                    continue
-                event = json.loads(line)
-                if event.get("error"):
-                    raise RuntimeError(event["error"])
-                status = event.get("status", "")
-                if status == "success":
-                    success = True
-                if time.monotonic() - last > 15 or status != last_status:
-                    completed, total = event.get("completed"), event.get("total")
-                    detail = (
-                        f" {completed / 1024**3:.2f}/{total / 1024**3:.2f} GB"
-                        if isinstance(completed, int) and total
-                        else ""
-                    )
-                    print(f"{status}{detail}", flush=True)
-                    last = time.monotonic()
-                    last_status = status
-            if not success:
-                raise RuntimeError("Model download ended without success.")
+    ) as client, client.stream(
+        "POST", OLLAMA_URL + "/api/pull", json={"model": MODEL, "stream": True}
+    ) as response:
+        response.raise_for_status()
+        last = 0
+        last_status = ""
+        success = False
+        async for line in response.aiter_lines():
+            if not line:
+                continue
+            event = json.loads(line)
+            if event.get("error"):
+                raise RuntimeError(event["error"])
+            status = event.get("status", "")
+            if status == "success":
+                success = True
+            if time.monotonic() - last > 15 or status != last_status:
+                completed, total = event.get("completed"), event.get("total")
+                detail = (
+                    f" {completed / 1024**3:.2f}/{total / 1024**3:.2f} GB"
+                    if isinstance(completed, int) and total
+                    else ""
+                )
+                print(f"{status}{detail}", flush=True)
+                last = time.monotonic()
+                last_status = status
+        if not success:
+            raise RuntimeError("Model download ended without success.")
 
 
 async def main():

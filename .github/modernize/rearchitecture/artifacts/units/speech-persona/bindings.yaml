@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: speech-persona
+source_bindings:
+  - path: "backend/adix/speech/router.py"
+    symbols: ["SpeechRouter", "recognition route", "synthesis route", "cancellation"]
+  - path: "backend/adix/speech/persona.py"
+    symbols: ["PersonaManager", "persona activation", "voice selection"]
+  - path: "backend/adix/owner/verifier.py"
+    symbols: ["OwnerVerifier", "audio quality", "receipt validation"]
+contracts: [frontend-to-speech-api, task-to-authority]
+state_bindings: [speech-mode-and-persona, owner-verification-receipt]
+shared_modules: [provider-settings, authority, api-schemas]
+boundary_notes: ["Cloud provider voice availability and real microphone accuracy require runtime confirmation."]

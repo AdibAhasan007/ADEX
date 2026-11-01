@@ -1,0 +1,6 @@
+**
+!Dockerfile
+!audit_worker.py
+!source_contracts.py
+!public_probes.py
+!.dockerignore

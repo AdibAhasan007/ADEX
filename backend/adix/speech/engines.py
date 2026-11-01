@@ -2,6 +2,8 @@
 
 import ctypes
 import io
+import os
+import re
 import threading
 import time
 import wave
@@ -104,36 +106,56 @@ class LocalTranscriber:
             raise ValueError("Local Whisper assets missing or changed; run speech setup.")
         from faster_whisper import WhisperModel
 
+        threads = min(4, max(1, (os.cpu_count() or 4) // 2))
         self.model = WhisperModel(
             str(model_path.resolve()),
             device="cpu",
             compute_type="int8",
-            cpu_threads=4,
+            cpu_threads=threads,
             num_workers=1,
             local_files_only=True,
         )
 
-    def transcribe(self, data: bytes, language: str):
-        if language not in ("bn", "en"):
+    def transcribe(self, data: bytes, language: str, initial_prompt: str | None = None):
+        if language not in ("auto", "bn", "en"):
             raise ValueError("Unsupported transcription language.")
         samples = decode_pcm(data)
         started = time.perf_counter()
-        segments, info = self.model.transcribe(
-            samples,
-            language=language,
+        options = dict(
+            language=None if language == "auto" else language,
             beam_size=3,
             condition_on_previous_text=False,
             vad_filter=True,
+            vad_parameters=dict(min_silence_duration_ms=500, speech_pad_ms=300),
             temperature=0,
             max_new_tokens=256,
         )
+        if initial_prompt is not None:
+            options["initial_prompt"] = initial_prompt
+
+        segments, info = self.model.transcribe(samples, **options)
         text = " ".join(s.text.strip() for s in segments).strip()
+        # Fallback pass without aggressive VAD filter if VAD filtered out short or soft speech
         if not text:
-            raise ValueError("No usable speech recognized.")
+            fallback_options = dict(options)
+            fallback_options["vad_filter"] = False
+            segments, info = self.model.transcribe(samples, **fallback_options)
+            text = " ".join(s.text.strip() for s in segments).strip()
+
         if "\ufffd" in text:
             raise ValueError("Recognition returned incomplete text. Try a shorter phrase.")
+        if not text:
+            raise ValueError("No usable speech recognized.")
+
+        detected_lang = info.language
+        if detected_lang not in ("bn", "en"):
+            if re.search(r"[\u0980-\u09FF]", text):
+                detected_lang = "bn"
+            else:
+                raise ValueError("Recognition detected an unsupported language; choose Bengali or English.")
+
         return {
             "text": text,
-            "language": info.language,
+            "language": detected_lang,
             "elapsed_seconds": round(time.perf_counter() - started, 3),
         }

@@ -1,0 +1,9 @@
+schema_version: "1.0"
+unit: persistence-store
+source_bindings:
+  - path: "backend/adix/store.py"
+    symbols: ["Store", "schema creation", "migration statements", "task update methods", "conversation methods"]
+contracts: [backend-to-store]
+state_bindings: [task-lifecycle, owner-verification-receipt, agency-deal, worker-progress-artifacts]
+shared_modules: [store, api-schemas]
+boundary_notes: ["SQLite is the durable source for task, conversation, settings, memory, skills, and agency-deal rows."]

@@ -1,10 +1,32 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 from pathlib import Path
+from unittest.mock import patch
 import pytest
 from fastapi.testclient import TestClient
 
 from adix.app import create_app
 from adix.builders import AndroidBuilder, WebBuilder
 from adix.workspace.manager import WorkspaceManager
+
+
+class APIBuilderFixture:
+    """Exercise response/manifest wiring without launching installed native tools."""
+    def __init__(self, workspace):
+        self.workspace = workspace
+
+    async def build(self, target, project_id):
+        from adix.builders import IOSBuilder
+        builder = {"android": AndroidBuilder, "ios": IOSBuilder}[target]
+        preflight = {**builder.preflight(), "ready": False, "tools": {}}
+        with patch.object(builder, "preflight", return_value=preflight):
+            return builder.build_apk(self.workspace, project_id) if target == "android" else builder.build_package(self.workspace, project_id)
+
+    async def cancel(self):
+        return False
+
+    async def close(self):
+        pass
 
 
 @pytest.fixture
@@ -17,6 +39,8 @@ def builder_setup(tmp_path: Path):
         db_path,
         manage_runtime=False,
         workspace_manager=workspace,
+        builder_operations=APIBuilderFixture(workspace),
+        allow_test_bypass=True,
     )
     with TestClient(app) as client:
         yield client, app.state.store, workspace
@@ -130,3 +154,16 @@ def test_builders_build_endpoints(builder_setup):
     assert ios_id in projects
     assert projects[ios_id]["runtime_verification"] == ios_rec["runtime_verification"]
 
+def test_builders_download_endpoint(builder_setup):
+    client, _, workspace = builder_setup
+    project_id = 'test_download_proj'
+    workspace.write_file(project_id, 'build/app.apk', 'fake_apk_binary_payload')
+
+    res = client.get(f'/api/builders/download/{project_id}/build/app.apk')
+    assert res.status_code == 200
+    assert res.headers['content-type'] == 'application/vnd.android.package-archive'
+    assert res.content == b'fake_apk_binary_payload'
+
+    # Missing file returns 404
+    res_404 = client.get(f'/api/builders/download/{project_id}/missing.apk')
+    assert res_404.status_code == 404
