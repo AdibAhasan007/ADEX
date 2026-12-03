@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: backend-api-session
+commit: false
+decomposition:
+  - id: lifecycle-and-middleware
+    source: "backend/adix/app.py"
+    outcome: "Preserve app startup, shutdown, middleware, session token, and health behavior."
+  - id: session-and-snapshot
+    source: "backend/adix/app.py"
+    outcome: "Preserve snapshot, settings, diagnostics, and control response contracts."
+  - id: route-registration
+    source: "backend/adix/app.py"
+    outcome: "Keep route registration explicit and errors observable."

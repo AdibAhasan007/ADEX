@@ -15,17 +15,18 @@ AppPublisher={#MyAppPublisher}
 AppPublisherURL={#MyAppURL}
 AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
-DefaultDirName={autopf}\{#MyAppName}
+DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
 ; Lowest privileges required installs cleanly without requiring administrative rights
 PrivilegesRequired=lowest
 OutputDir=..\dist
 OutputBaseFilename=ADIX-Setup-{#MyAppVersion}
-Compression=lzma2/ultra64
+Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
 ArchitecturesInstallIn64BitMode=x64compatible
+ArchitecturesAllowed=x64compatible
 DisableProgramGroupPage=yes
 
 [Languages]
@@ -33,29 +34,37 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
-Name: "autostart"; Description: "Start ADIX automatically on Windows login"; GroupDescription: "Windows Integration:"
+Name: "localai"; Description: "Configure recommended local AI (Ollama + compatible model)"; GroupDescription: "ADIX components:"; Flags: unchecked
 
 [Files]
-; Production frontend distribution bundle
-Source: "..\frontend\dist\*"; DestDir: "{app}\frontend\dist"; Flags: ignoreversion recursesubdirs createallsubdirs
-; Backend application source
-Source: "..\backend\*"; DestDir: "{app}\backend"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "__pycache__\*,*.pyc"
-; Python virtual environment dependencies (if packaged)
-Source: "..\.venv\*"; DestDir: "{app}\.venv"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "__pycache__\*,*.pyc"
-; Launchers & scripts
-Source: "..\Start-ADIX.cmd"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\scripts\*"; DestDir: "{app}\scripts"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Both installer and ZIP use the same reviewed source payload. Never transplant a developer venv.
+Source: "..\dist\ADIX-v{#MyAppVersion}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}\{#MyAppName} Assistant"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; IconFilename: "{app}\frontend\dist\favicon.ico"
+Name: "{autoprograms}\{#MyAppName}\{#MyAppName} Assistant"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"
+Name: "{autoprograms}\{#MyAppName}\{#MyAppName} Native Host"; Filename: "{app}\adix-desktop.exe"; WorkingDir: "{app}"; Check: NativeHostExists
 Name: "{autoprograms}\{#MyAppName}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName} Assistant"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon; IconFilename: "{app}\frontend\dist\favicon.ico"
-
-[Registry]
-; Windows login autostart under HKCU Run key
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "ADIX"; ValueData: """{app}\{#MyAppExeName}"" --background"; Flags: uninsdeletevalue; Tasks: autostart
+Name: "{autodesktop}\{#MyAppName} Assistant"; Filename: "{app}\{#MyAppExeName}"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppName} Native Host"; Filename: "{app}\adix-desktop.exe"; WorkingDir: "{app}"; Tasks: desktopicon; Check: NativeHostExists
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: shellexec postinstall nowait skipifsilent
+; The core runtime is required for the installed desktop host and does not install
+; Ollama or a model unless the optional local-AI task is selected.
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\adix-bootstrapper.ps1"" -Install"; Description: "Install the private ADIX runtime and pinned backend dependencies"; Flags: postinstall
+; Hardware-aware local AI setup. This action downloads only the pinned runtime/model
+; selected by the user's task choice and refuses unsafe hardware recommendations.
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\adix-bootstrapper.ps1"" -Install -LocalAI -InstallModel"; Description: "Detect hardware and configure recommended local AI"; Flags: postinstall skipifsilent; Check: LocalAiTaskSelected
+; Explicit opt-in only: setup downloads packages and requires preinstalled Python/Node.
+Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\scripts\setup.ps1"""; Description: "Restore dependencies (requires Python 3.12+, Node.js 22.12+ and internet downloads)"; Flags: postinstall skipifsilent unchecked
+Filename: "{app}\INSTALL.md"; Description: "View setup and launch instructions"; Flags: shellexec postinstall skipifsilent
+
+[Code]
+function NativeHostExists(): Boolean;
+begin
+  Result := FileExists(ExpandConstant('{app}\adix-desktop.exe'));
+end;
+
+function LocalAiTaskSelected(): Boolean;
+begin
+  Result := WizardIsTaskSelected('localai');
+end;

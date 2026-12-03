@@ -1,9 +1,294 @@
 # ADIX · Personal AI
 
-**Visualization · 23 October 2026:** Dashboard-এ **CORE / FEMALE / MALE** mode selector
-যোগ হয়েছে। CORE-এ আগের ring, অন্য দুটিতে local 3D particle avatars ও morphing transition।
-দেওয়া video ও ছবির ভিত্তিতে facial depth, wavy female hair ও male quiff refine করা হচ্ছে।
-Mode reload-এর পরেও থাকে; TTS voice বদলায় না। [Feature details ও যাচাই](docs/AVATAR-MODES.md)।
+**Current voice access · latest checkpoint:** Owner Voice Verification has been removed from
+routine voice interaction. Any authenticated local dashboard speaker can use the microphone
+and voice conversation without enrollment or pinned-profile acceptance. Backend recognition
+and transcription validation, local session/origin protections, and physical Stop/mute
+controls remain active. Typed commands, dictation, and other high-impact routes retain
+their separate authorization rules. The historical notes below may describe the former
+owner-only workflow and are retained as evidence, not current behavior.
+
+**Source audit adapter · 29 October 2026:** scoped immutable web/game snapshots now
+reach a separately pinned isolated worker, with exact task/source bindings, parent
+rechecks and guarded reports. All nine new-image boundary trials, running cancel
+and six public source cases passed; zero owned containers remain. Full backend
+**1832passed**, backend+four scripts Ruffpass. Frontend/build/packaging unchanged;
+prior293frontend/20packaging remain baseline. This is static structure verification;
+JavaScript/browser behavior, arbitrary builds and production owner intake remain
+pending. [Implementation, evidence and repeatable checks](docs/ADEX-SOURCE-AUDIT-2026-10-29.md).
+
+**Public worker qualification · 29 October 2026:** fixed probe image built/pinned;
+all six live boundary checks and running-probe cancellation passed, with zero owned
+test containers left. A real cleanup race was reproduced and fixed. This qualifies
+the fixed public configuration; client-code execution and owner intake stay locked.
+[Report and repeatable public checks](docs/ADEX-PUBLIC-WORKER-QUALIFICATION-2026-10-29.md).
+Prior public-probe backend1615pass/backend+script Ruffpass. Frontend/build/packaging unchanged;
+prior293frontend/20packaging retained baseline.
+
+**Docker setup · current state:** Docker CLI 29.9.2 and per-user Docker Desktop are
+installed, but `docker info` cannot reach the selected `desktop-linux` daemon. Startup
+logs show a backend-binary/registry-key path mismatch, so fixed public worker execution
+is currently unavailable and remains fail-closed. Do not treat the historical setup note
+below as current daemon evidence. [Historical setup and verification](docs/ADEX-DOCKER-SETUP-2026-10-29.md).
+
+**Frontend optimization · current checkpoint:** the full frontend suite is **293 passed
+across 41 files** and the production build passes. Lazy loading reduced the initial
+JavaScript bundle from approximately 584 KB to approximately 412 KB and cleared the
+initial-chunk warning. Full release acceptance still requires clean-Windows installed-EXE,
+Tauri lifecycle, real microphone/Bengali listening, Gmail delivery, and bounded worker
+acceptance.
+
+**Worker prerequisites · 29 October 2026:** Settings → System & Diagnostics now
+shows isolated-build prerequisites with an explicit metadata check after Windows
+setup identity verification. A dormant direct-host Python test path is removed.
+Production source/build admission and owner acceptance remain pending; metadata
+cannot enable build execution. [Use and next setup](docs/ADEX-CONSTRAINED-WORKER-2026-10-29.md).
+Prior admission checkpoint:1439backend,293frontend,20packaging; strictTS/Vite/Ruffpass.
+
+**Client briefs · 29 October 2026:** Projects → Client briefs now saves supplied
+scope and acceptance criteria with revision history, exact-version document review
+and a local Markdown proposal download. Verify Windows setup identity first.
+Document review starts no task, model request, build or delivery. Existing four
+project targets remain. [Use, checks and limits](docs/ADEX-AGENCY-BRIEFS-2026-10-29.md).
+Prior briefs checkpoint:1383backend,278frontend,20packaging; strictTS/Vite/Ruffpass.
+Preview scripts no longer share the private app origin; live preview behavior and
+storage compatibility still require separate browser acceptance.
+
+**Voice audition setup · 29 October 2026:** Settings → Voice & Personas now previews
+four fixed public ADEX/MIMI phrases in English/Bengali using the actual configured
+speech engine. Generation requires explicit consent and temporary native Windows
+setup identity; separate user reviews do not unlock commands. No microphone or
+cloud synthesis starts on opening Settings. [Steps and verified limits](docs/ADEX-VOICE-AUDITIONS-2026-10-29.md).
+Prior audition checkpoint:1354backend,263frontend,20packaging; strictTS/Vite/Ruffpass.
+
+**Current source · 29 October 2026:** the foundation now persists task policy and
+scoped execution attempts, enforces selected cloud/local speech and reasoning,
+and requires observed acceptance evidence before reporting completion. Stop/restart
+and stale-worker guards preserve saved work. See the [current handoff](docs/PROJECT-HANDOFF.md)
+and [capability inventory](docs/ADEX-CAPABILITIES.md) for actual checks and limits.
+
+Routine microphone/voice interaction is available to any authenticated local dashboard
+speaker; Owner Voice Verification and pinned-profile acceptance are not required for this
+route. Backend recognition/transcription validation, local session/origin protections, and
+physical Stop/mute remain active. Typed commands, dictation, and other high-impact routes
+retain separate authorization. Structural draft checks do not establish application
+behavior, voice accuracy or installed Windows release readiness. Existing user data and
+saved provider/voice settings are preserved. No new standalone installer is claimed.
+
+Start the existing source application with `Start-ADIX.cmd`, or
+`.venv/Scripts/python.exe scripts/run.py --no-browser`. For backend checks use
+`.venv/Scripts/python.exe scripts/test-backend-isolated.py`; this blocks real network/
+native effects and redirects test data. Frontend: `npm.cmd --prefix frontend test`
+and `npm.cmd --prefix frontend run build`.
+
+## Phone companion (live sync and private HTTPS)
+
+For a phone on the same trusted Wi-Fi network, start the source service explicitly in
+LAN mode:
+
+```powershell
+.venv/Scripts/python.exe scripts/run.py --lan --no-browser
+```
+
+In ADEX, open **Settings → System & Diagnostics → Phone companion**, create a pairing
+code, and open `http://<PC-LAN-IP>:8765/remote` on the phone. The code is one-time and
+expires after five minutes. The phone session can view PC/AI/voice status, ask safe
+assistant questions, speak through the phone microphone, hear ADEX's returned voice
+response, mute the microphone, and stop active work. Phone-origin messages are marked
+`PHONE` on the PC dashboard and the phone timeline, with an authenticated live sync
+poll. It cannot run arbitrary shell commands, access the local session token, unmute the
+microphone remotely, or send external effects.
+
+The companion now supports PWA notifications when it is served from a trusted HTTPS
+origin. Generate the private VAPID configuration once on the PC (never commit the
+resulting file):
+
+```powershell
+.venv/Scripts/python.exe scripts/configure-web-push.py --subject mailto:you@example.com
+```
+
+This writes `.adix_data/web-push.env`; restart ADEX, pair the phone, then choose
+**Enable phone notifications** in the companion. Plain HTTP over a LAN IP is suitable
+for pairing, live sync, and voice testing, but browsers will not allow Web Push there. Use HTTPS through
+a private VPN/overlay or a separately managed secure relay for real push delivery.
+
+### Private HTTPS with Tailscale Serve
+
+The supported away-from-home path is Tailscale Serve. It keeps ADEX bound to
+`127.0.0.1:8765`, publishes only a private HTTPS endpoint inside your Tailscale
+tailnet, and never invokes Tailscale Funnel or public port forwarding.
+
+1. Install Tailscale on the Windows PC and sign in to your tailnet.
+2. Install Tailscale on the Android phone and/or iPhone, and sign in to the same
+   tailnet. Use Tailscale ACLs to restrict which devices or users may reach the PC.
+3. Generate VAPID settings once, if not already configured:
+
+   ```powershell
+   .venv\Scripts\python.exe scripts\configure-web-push.py --subject mailto:you@example.com
+   ```
+
+4. Start the private ADEX endpoint:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass `
+     -File .\scripts\start-tailscale.ps1
+   ```
+
+   The script checks Tailscale status, reads the PC's MagicDNS name, starts
+   loopback-only ADEX, and configures:
+   `https://<pc-name>.<tailnet>.ts.net/remote`.
+   Tailscale may ask for HTTPS/Serve consent the first time.
+5. On the PC, open `http://127.0.0.1:8765`, create a pairing code under
+   **Settings → System & Diagnostics → Phone companion**, and exchange it on the
+   phone at the private HTTPS URL.
+6. On Android Chrome, use the browser's install/Add to Home Screen action. On
+   iPhone, open the URL in Safari, choose **Share → Add to Home Screen**, launch
+   ADEX from the Home Screen, and then choose **Enable phone notifications**.
+   iPhone Web Push requires iOS/iPadOS 16.4 or newer and the Home Screen web app.
+
+Security checks:
+
+```powershell
+tailscale status
+tailscale serve status
+```
+
+`tailscale serve status` should show only the intended loopback backend. Do not
+run `tailscale funnel`, do not create an inbound Windows Firewall rule for port
+`8765`, and do not port-forward the router. To stop the private endpoint:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass `
+  -File .\scripts\stop-tailscale.ps1
+```
+
+Closing the normal `start-tailscale.ps1` session disables Serve automatically.
+`-KeepServe` is an explicit exception for operators who intentionally want
+Serve to remain configured; the separate stop script must then be used.
+
+LAN mode is intentionally not an internet relay. Do not port-forward `8765` to the
+public internet. Away-from-home access should use the Tailscale Serve path above;
+a hosted relay is not implemented.
+
+**Historical enterprise planning · 28 October 2026:** the [execution guide](docs/superpowers/plans/2026-10-28-adex-enterprise-execution-guide.md)
+and [first release plan](docs/superpowers/plans/2026-10-28-adex-foundation-first-release.md)
+describe the state before the bounded worker implementation. The Virtual Office and
+25-department runtime are now implemented and live-verified; CEO onboarding and
+unrestricted enterprise operation remain incomplete. Read the [current handoff](docs/PROJECT-HANDOFF.md)
+before relying on historical completion and test claims below.
+
+**Latest implementation · 27 October 2026: Windows agentic Step1 baseline repair.**
+Full isolated checks now pass:907backend,238frontend and19packaging tests; Ruff and
+strict TypeScript/Vite pass. Fixed profile-editor save/draft loss, speech failure
+classification and late-result Stop. Enrollment alone no longer marks production
+commands ready; the legacy diagnostic facade cannot invoke the pinned model or
+issue pinned receipts. Existing enrollment/preferences are preserved.
+
+Voice-check preparation now explains stale comparison results and can archive them
+without deleting prior measurements or replacing enrollment. Prepare waits for the
+status read and offers retry on failure. The source app and frontend are updated;
+real microphone acceptance remains a separate user-operated check.
+
+Actual local public-phrase TTS/ASR/speaker workers succeeded in English and Bengali;
+Bengali transcript errors remain. Real user-operated owner/non-owner/replay acceptance
+and integration of an accepted owned authorization issuer remain outstanding.
+Historical owner-verification diagnostics no longer gate routine voice interaction. Profile
+editing is under Settings → Appearance & Animations, while Windows identity checks for
+protected workstation operations are under Settings → System & Diagnostics. These checks do
+not establish microphone accuracy or speaker identity for routine voice.
+
+The Windows EXE plan is saved in [the agentic roadmap](docs/superpowers/plans/2026-10-27-windows-agentic-roadmap.md).
+Current Inno installer launches source/CMD; Tauri still needs owned backend lifecycle
+and reviewed portable runtime packaging before a standalone installed EXE claim.
+Execution evidence and exact next step: [Step1 ledger](docs/ADIX-AGENTIC-STEP1.md)
+and [handoff](docs/PROJECT-HANDOFF.md). Earlier implementation notes below are retained
+as history where they conflict with this checkpoint.
+
+**Current source · 27 October 2026: ADEX/MIMI cinematic dashboard.** The existing
+application now has a live energy Core, six connected modules, floating controls,
+contextual workspace panels and eight organized Settings sections. ADEX starts
+each backend session in cyan; MIMI transforms the full dashboard to purple/pink/gold.
+Choose a persona from the dock or Settings → Voice & Personas. The installed local
+voice must synthesize successfully before the switch commits. Approved voices:
+Puck/Tapan and Heart/Rashmi. Existing audio, data and saved preferences are preserved.
+
+Start `Start-ADIX.cmd`, or run
+`.venv/Scripts/python.exe scripts/run.py --no-browser` and open
+[the local dashboard](http://127.0.0.1:8765). This uses rebuilt frontend/dist;
+older installer/ZIP files do not contain this redesign. Microphone never starts
+automatically. Voice persona commands remain behind existing owner verification.
+
+**Verified:** backend840 passed/3 pre-existing failures; frontend231 passed;
+packaging19 passed; Ruff and strict TypeScript/Vite pass. All four local voices
+activated with public phrases; desktop/tablet/mobile UI checked. Full spoken-owner
+readiness is not established: existing receipt/readiness defects and continuous
+wake still need repair. Camera/screen/cloud/tool execution and real device acceptance
+were not claimed by this UI work. See the [audit and validation record](docs/ADIX_DASHBOARD_REDESIGN_AUDIT.md)
+and [current handoff](docs/PROJECT-HANDOFF.md) for exact limits and changed files.
+
+## Historical enrollment checkpoint (superseded by the current source notes)
+
+**Verified enrollment continuation · 25 October 2026:** production setup now uses
+the pinned backend speaker model, native Windows account identity, cancellable owned
+extraction and separate encrypted templates. Recording bounds, sample-rate labels,
+Stop races, private validation errors and narrow header overflow are fixed.
+
+**708 backend + 190 frontend + 19 packaging = 917 passing tests.** All708 backend
+tests also pass in a clean locked environment. Ruff, strict TypeScript/Vite build,
+212 Python syntax checks, clean pip check and prerequisite-only setup pass.
+[Detailed evidence and remaining work](docs/PROJECT-REPAIR-2026-10-25-ENROLLMENT.md).
+
+Actual temporary-runtime probes verified the pinned speaker model, approved Heart/
+Rashmi synthesis and offline ASR components. Fixed synthetic ASR clips still had word
+errors. This is not real owner/microphone/liveness acceptance. Model/runtime setup is
+explicit and described in the [model contract](docs/OWNER-MODEL-CONTRACT.md).
+
+The pinned owner model and its two optional packages are now explicitly set up in
+the main runtime. In Settings → Owner profile, perform native Windows verification
+and record at least three Bengali/English samples. Personal profiles and Voice
+preferences/packages were preserved. Enrollment does not unlock commands.
+
+**The full owner-voice assistant is not release-ready.** Owner-specific speaker identity
+and clean-install acceptance remain unaccepted, but routine voice interaction is available
+to authenticated local dashboard speakers under the current open-speaker policy. Hardware/
+mobile, tray and clean installation remain unaccepted. Release build results and next work:
+[handoff](docs/PROJECT-HANDOFF.md).
+
+Start source mode with `Start-ADIX.cmd`. It launches the dashboard/service without enabling
+login startup; routine microphone access follows the current authenticated-session policy.
+
+## Earlier implementation notes
+
+Older checkpoint descriptions below are historical; the verified continuation above
+takes precedence.
+
+**Current checkpoint · 24 October 2026:** command bypass বন্ধ করার containment এবং
+Stop/cancellation repair হয়েছে। Production routine commands ও microphone এখন locked;
+voice profile enrolled থাকাই command-এর অনুমতি নয়। Trusted speaker model, backend
+transcription ও action-bound authorization এখনও বাকি। Physical Stop, setup এবং fixed
+diagnostics চালু আছে। বিস্তারিত [current handoff](docs/PROJECT-HANDOFF.md)। Source-mode
+UI rebuild হয়েছে; পুরোনো installer/ZIP-এ এই fixes নেই।
+
+Personal runtime ও native input থেকে automated checks আলাদা রাখতে চালান:
+
+```powershell
+.venv/Scripts/python.exe scripts/test-backend-isolated.py
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+```
+
+এই runner-এর native/network fixtures বাস্তব microphone, typing বা owner accuracy-এর পরীক্ষা নয়।
+
+**Current-source review · 23 October 2026:** Antigravity-র পরের UI, multi-provider AI,
+OCR/email/startup এবং builder changes যাচাই করা হয়েছে। আগে কী ছিল, কী যোগ হয়েছে ও কোন
+integration এখনো অসম্পূর্ণ দেখুন [নতুন assessment](docs/PROJECT-SCAN-2026-10-23.md) ও
+[current handoff](docs/PROJECT-HANDOFF.md)। “সব complete/production-ready” দাবি ধরে নেবেন না।
+
+Dashboard বর্তমানে CORE দিয়ে শুরু করে এবং avatar selector hidden। Settings-এর avatar choice
+Dashboard-এ যুক্ত হয়নি; female/male presentation-এ এখন PNG portrait layer আছে। আগের
+[particle visualization guide](docs/AVATAR-MODES.md) তার implementation checkpoint-এর ইতিহাস।
+
+নিচের foundation-era capability তালিকা ঐতিহাসিক; বর্তমান অবস্থার জন্য উপরের assessment অগ্রাধিকার পাবে।
 
 **Current-source review · 21 October 2026:** Antigravity-তে পরের কাজের পরে অনেক module যোগ
 হয়েছে। নিচের foundation বিবরণের কিছু অংশ এখন ঐতিহাসিক। বর্তমান feature status, owner/Stop

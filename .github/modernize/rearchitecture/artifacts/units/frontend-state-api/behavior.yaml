@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: frontend-state-api
+observed_behavior:
+  inputs: ["user actions", "API responses", "poll ticks", "mutation revisions", "Stop/cancel actions"]
+  outputs: ["typed requests", "shared snapshot state", "notices", "errors", "view callbacks"]
+  invariants:
+    - "Mutation revisions prevent stale responses from overwriting newer state."
+    - "Stop/cancel actions are routed through shared state."
+    - "Request timeouts and non-success responses remain visible."
+evidence: ["frontend/src/api.ts::apiClient", "frontend/src/useAdix.ts::useAdix", "frontend/src/App.tsx::App"]
+verification_status: "static_inventory_only"

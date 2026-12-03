@@ -7,11 +7,27 @@ name = "adix-backend"
 version = "0.3.0"
 description = "Local ADIX desktop foundation"
 requires-python = ">=3.12"
-dependencies = ["fastapi>=0.115,<1", "starlette>=0.49.1,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1", "psutil>=7,<8"]
+dependencies = [
+    "fastapi>=0.115,<1",
+    "starlette>=0.49.1,<1",
+    "uvicorn>=0.34,<1",
+    "httpx>=0.28,<1",
+    "h11>=0.16,<1",
+    "psutil>=7,<8",
+    "numpy>=2,<3",
+    "python-multipart>=0.0.32,<1",
+    "openai>=2.26,<3",
+    "anthropic>=1.15,<2",
+    "Pillow>=12.3,<13",
+    "pypdf>=6.16,<7",
+    "pywebpush>=2.5,<3",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10", "ruff>=0.17,<1"]
 speech = ["espeakng-loader==0.2.4", "faster-whisper==1.2.1", "kokoro-onnx==0.6.1", "numpy>=2,<3"]
+browser = ["playwright==1.64.0"]
+owner = ["sherpa-onnx==2.0.0", "sherpa-onnx-core==2.0.0"]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -19,6 +35,7 @@ include = ["adix*"]
 
 [tool.setuptools.package-data]
 "adix.speech" = ["bengali-assets.json", "recognition-assets.json"]
+"adix.owner" = ["speaker-assets.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

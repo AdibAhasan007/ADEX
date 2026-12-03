@@ -7,8 +7,11 @@ __pycache__/
 *.sqlite3*
 target/
 .adix-runtime/
+/.adix_data/
+/.superpowers/
 *.log
 *.egg-info/
 *.tsbuildinfo
 /frontend/public/pdfjs/
 /Voice/
+/.tools/

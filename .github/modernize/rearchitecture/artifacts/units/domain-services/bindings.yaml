@@ -1,0 +1,15 @@
+schema_version: "1.0"
+unit: domain-services
+source_bindings:
+  - path: "backend/adix/career/service.py"
+    symbols: ["CareerService", "job search and agency flows"]
+  - path: "backend/adix/documents/service.py"
+    symbols: ["DocumentService", "document operations"]
+  - path: "backend/adix/email/service.py"
+    symbols: ["EmailService", "draft and dispatch"]
+  - path: "backend/adix/media/service.py"
+    symbols: ["MediaService", "media and vision"]
+contracts: [domain-to-external-provider, backend-to-store]
+state_bindings: [agency-deal, provider-route-policy]
+shared_modules: [store, api-schemas, provider-settings]
+boundary_notes: ["Job data, mail delivery, OCR, and live providers are external runtime boundaries."]

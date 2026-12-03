@@ -1,12 +1,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from contextlib import contextmanager, nullcontext
+from contextvars import ContextVar
 from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import uuid
 
 
 @dataclass(frozen=True)
@@ -36,13 +39,24 @@ class WorkspaceManager:
 
     def __init__(self, base_dir: Path | None = None) -> None:
         if base_dir is None:
-            local_app_data = os.environ.get("LOCALAPPDATA")
-            if local_app_data:
-                base_dir = Path(local_app_data) / "ADIX" / "workspace"
-            else:
-                base_dir = Path.home() / "AppData" / "Local" / "ADIX" / "workspace"
+            from ..ai.config import data_root
+            base_dir = data_root() / "workspace"
         self.base_dir = base_dir.resolve()
         self.base_dir.mkdir(parents=True, exist_ok=True)
+        self._publication_guard = ContextVar(f"workspace-publication-{id(self)}", default=None)
+
+    @contextmanager
+    def publication_scope(self, guard_factory):
+        """Bind all nested workspace effects to one live execution capability."""
+        token = self._publication_guard.set(guard_factory)
+        try:
+            yield
+        finally:
+            self._publication_guard.reset(token)
+
+    def _publication(self):
+        guard = self._publication_guard.get()
+        return guard() if guard is not None else nullcontext()
 
     def _validate_project_id(self, project_id: str) -> None:
         if not project_id or not _VALID_PROJECT_ID_RE.match(project_id):
@@ -53,7 +67,10 @@ class WorkspaceManager:
     def get_project_dir(self, project_id: str) -> Path:
         self._validate_project_id(project_id)
         project_dir = (self.base_dir / project_id).resolve()
-        project_dir.mkdir(parents=True, exist_ok=True)
+        if project_dir != self.base_dir / project_id or project_dir.parent != self.base_dir:
+            raise PermissionError("Project aliases cannot redirect the workspace identity.")
+        with self._publication():
+            project_dir.mkdir(parents=True, exist_ok=True)
         return project_dir
 
     def resolve_safe_path(self, project_id: str, rel_path: str) -> Path:
@@ -66,26 +83,41 @@ class WorkspaceManager:
             raise PermissionError(
                 f"Path traversal detected: '{rel_path}' is outside workspace '{project_id}'."
             ) from exc
+        if target_path != project_dir / rel_path:
+            raise PermissionError("Path traversal or aliases cannot redirect a workspace artifact.")
         return target_path
 
     def write_file(self, project_id: str, rel_path: str, content: str | bytes) -> Path:
         safe_path = self.resolve_safe_path(project_id, rel_path)
-        safe_path.parent.mkdir(parents=True, exist_ok=True)
-        if isinstance(content, str):
-            safe_path.write_text(content, encoding="utf-8", newline="\n")
-        else:
-            safe_path.write_bytes(content)
+        with self._publication():
+            safe_path.parent.mkdir(parents=True, exist_ok=True)
+        temporary = safe_path.with_name(f".{safe_path.name}.adix-write-{uuid.uuid4().hex}.pending")
+        try:
+            options = {"encoding": "utf-8", "newline": "\n"} if isinstance(content, str) else {}
+            with temporary.open("x" if isinstance(content, str) else "xb", **options) as writer:
+                writer.write(content)
+                writer.flush()
+                os.fsync(writer.fileno())
+            # Staging may take time. Revocation must win before replacement, and
+            # a concurrent Stop cannot return while this publication is in flight.
+            with self._publication():
+                if self.resolve_safe_path(project_id, rel_path) != safe_path:
+                    raise PermissionError("Workspace destination changed during publication.")
+                temporary.replace(safe_path)
+        finally:
+            temporary.unlink(missing_ok=True)
         return safe_path
 
     def read_file(self, project_id: str, rel_path: str, max_bytes: int = 1_000_000) -> str:
+        if type(max_bytes) is not int or not 0 <= max_bytes <= 1_000_000:
+            raise ValueError("Artifact read allowance must be a bounded nonnegative integer.")
         safe_path = self.resolve_safe_path(project_id, rel_path)
         if not safe_path.exists():
             raise FileNotFoundError(f"File not found: '{rel_path}' in workspace '{project_id}'.")
         if not safe_path.is_file():
             raise IsADirectoryError(f"Target is a directory, not a file: '{rel_path}'.")
-        raw = safe_path.read_bytes()
-        if len(raw) > max_bytes:
-            raw = raw[:max_bytes]
+        with safe_path.open("rb") as reader:
+            raw = reader.read(max_bytes)
         return raw.decode("utf-8", errors="replace")
 
     def list_files(self, project_id: str) -> list[FileInfo]:
@@ -93,6 +125,8 @@ class WorkspaceManager:
         results: list[FileInfo] = []
         for root, _, files in os.walk(project_dir):
             for file in sorted(files):
+                if file.startswith(".") and ".adix-write-" in file and file.endswith(".pending"):
+                    continue
                 file_path = Path(root) / file
                 rel_posix = file_path.relative_to(project_dir).as_posix()
                 try:
@@ -110,10 +144,11 @@ class WorkspaceManager:
         return results
 
     def delete_file(self, project_id: str, rel_path: str) -> bool:
-        safe_path = self.resolve_safe_path(project_id, rel_path)
-        if safe_path.exists() and safe_path.is_file():
-            safe_path.unlink()
-            return True
+        with self._publication():
+            safe_path = self.resolve_safe_path(project_id, rel_path)
+            if safe_path.exists() and safe_path.is_file():
+                safe_path.unlink()
+                return True
         return False
 
     def execute_command(

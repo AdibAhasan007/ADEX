@@ -16,9 +16,10 @@ def decode_pcm(data: bytes) -> np.ndarray:
                 or reader.getsampwidth() != 2
                 or reader.getcomptype() != "NONE"
                 or not 8000 <= rate <= 48000
-                or not rate <= frames <= rate * 20
+                or frames > rate * 20
+                or frames < int(rate * 0.1)
             ):
-                raise ValueError("Use 1–20 seconds of mono PCM16 at 8–48 kHz.")
+                raise ValueError("Use 0.1–20 seconds of mono PCM16 at 8–48 kHz.")
             raw = reader.readframes(frames)
             if len(raw) != frames * 2:
                 raise ValueError("Incomplete WAV data.")
@@ -33,4 +34,8 @@ def decode_pcm(data: bytes) -> np.ndarray:
             np.arange(len(samples)),
             samples,
         ).astype(np.float32)
+    # Ensure minimum 1.0s (16000 samples) by padding with silence for downstream inference engines
+    if len(samples) < 16000:
+        samples = np.pad(samples, (0, 16000 - len(samples)), mode="constant")
     return samples
+

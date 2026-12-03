@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: agent-task-execution
+source_bindings:
+  - path: "backend/adix/agent/authority.py"
+    symbols: ["AuthorityIssuer", "issue", "validate", "claim", "revoke"]
+  - path: "backend/adix/tasks/runner.py"
+    symbols: ["TaskRunner", "poll", "execute", "cancel", "lease"]
+  - path: "backend/adix/agent/tool_gateway.py"
+    symbols: ["ToolGateway", "tool authorization"]
+contracts: [frontend-to-task-api, task-to-authority, task-to-build-worker, backend-to-store]
+state_bindings: [task-lifecycle, owner-verification-receipt, worker-progress-artifacts]
+shared_modules: [authority, store, api-schemas]
+boundary_notes: ["Execution truth is persisted and must not be inferred from client progress alone."]

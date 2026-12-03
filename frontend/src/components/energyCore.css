@@ -1,0 +1,172 @@
+.energy-core {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 600px;
+  aspect-ratio: 1;
+  min-width: 0;
+  margin: 0 auto;
+  --core-level: 0;
+}
+.energy-core .voice-universe {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  aspect-ratio: 1;
+  z-index: 2;
+}
+.energy-core .ring-geometry { overflow: visible; opacity: calc(.75 + var(--glow, .7) * .25); }
+.energy-core .star-field {
+  background-image: radial-gradient(var(--persona-accent-soft, #44dce255) 0.7px, transparent 0.7px);
+  opacity: .48;
+}
+.energy-core .ring-center {
+  z-index: 3;
+  pointer-events: none;
+  inset: auto;
+  left: 50%;
+  top: 50%;
+  width: 44%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.energy-core .ring-adix-brand {
+  font-size: clamp(26px, 3.5vw, 45px);
+  color: var(--persona-text, #effaff);
+  text-shadow: 0 0 28px var(--persona-accent, #00e5ff), 0 0 10px var(--persona-accent-soft, #44dce255);
+  letter-spacing: .23em;
+}
+.energy-core .ring-voice-ready-label {
+  max-width: 100%;
+  color: var(--persona-accent, #00e5ff);
+  font-size: clamp(8px, .8vw, 11px);
+  line-height: 1.5;
+  letter-spacing: .17em;
+  padding: 5px 10px;
+  border: 1px solid var(--persona-accent-soft, #44dce255);
+  border-radius: 999px;
+  background: var(--persona-bg, #020910);
+}
+.energy-core .ring-soundwave-bars .bar {
+  animation: none;
+  background: var(--persona-accent, #00e5ff);
+  box-shadow: 0 0 7px var(--persona-accent, #00e5ff);
+  transition: height 75ms linear, opacity 100ms linear;
+}
+.energy-aura {
+  position: absolute;
+  inset: 11%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, transparent 30%, color-mix(in srgb, var(--persona-accent, #00e5ff) 9%, transparent) 58%, transparent 74%);
+  opacity: calc((.7 + var(--core-level) * .3) * (.3 + var(--glow, .7)));
+  animation: energy-breathe 7s ease-in-out infinite alternate;
+}
+.energy-orbit {
+  position: absolute;
+  inset: 14%;
+  z-index: 3;
+  border: 1px solid color-mix(in srgb, var(--persona-secondary, #38bdf8) 55%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  transform: rotate(-22deg) rotateX(67deg);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--persona-accent, #00e5ff) 25%, transparent);
+  animation: energy-orbit-tilt 16s ease-in-out infinite alternate;
+}
+.energy-orbit::before,
+.energy-orbit::after {
+  position: absolute;
+  top: 50%;
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--persona-accent, #00e5ff);
+  box-shadow: 0 0 12px var(--persona-accent, #00e5ff);
+}
+.energy-orbit::before { left: -3px; }
+.energy-orbit::after { right: -3px; }
+.energy-orbit-gold {
+  inset: 8%;
+  transform: rotate(30deg) rotateX(70deg);
+  opacity: .42;
+  border-color: var(--persona-gold, #67cfe5);
+  animation-direction: alternate-reverse;
+  animation-duration: 22s;
+}
+.energy-orbit-gold::before,
+.energy-orbit-gold::after {
+  background: var(--persona-gold, #67cfe5);
+  box-shadow: 0 0 14px var(--persona-gold, #67cfe5);
+}
+.energy-particle-field { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.energy-particle-field i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: var(--persona-accent, #00e5ff);
+  box-shadow: 0 0 6px var(--persona-accent, #00e5ff);
+  transform: rotate(var(--particle-angle)) translateX(clamp(90px, 15vw, 210px));
+  animation: energy-particle-orbit 33s linear infinite;
+  animation-delay: var(--particle-delay);
+  opacity: .65;
+}
+.energy-particle-field i:nth-child(3n) {
+  width: 3px;
+  height: 3px;
+  background: var(--persona-secondary, #38bdf8);
+}
+.energy-core[data-persona="mimi"] .energy-orbit-gold { opacity: .85; border-width: 1.5px; box-shadow: 0 0 12px color-mix(in srgb, var(--persona-gold) 55%, transparent); }
+.energy-core[data-persona="mimi"] .energy-aura { inset: 3%; background: radial-gradient(ellipse, transparent 35%, color-mix(in srgb, var(--persona-accent) 16%, transparent) 55%, color-mix(in srgb, var(--persona-gold) 8%, transparent) 64%, transparent 74%); }
+.energy-core[data-persona="mimi"] .energy-particle-field i:nth-child(3n) {
+  background: var(--persona-gold, #ffd79b);
+  box-shadow: 0 0 9px var(--persona-gold, #ffd79b);
+}
+.energy-core[data-persona="mimi"] .hud-layer-outer-arcs { filter: drop-shadow(0 0 5px var(--persona-secondary, #ce8dff)); }
+.energy-horizon {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 8%;
+  height: 2px;
+  z-index: 1;
+  background: linear-gradient(90deg, transparent, var(--persona-accent, #00e5ff), transparent);
+  box-shadow: 0 0 calc(8px + 26px * var(--glow, .7)) var(--persona-accent, #00e5ff);
+  opacity: .55;
+  pointer-events: none;
+}
+.energy-core[data-state="thinking"] .energy-particle-field i { animation-duration: 14s; }
+.energy-core[data-state="verifying"] .energy-aura { animation-duration: 2s; }
+.energy-core[data-state="listening"] .hud-center-reticle,
+.energy-core[data-state="speaking"] .hud-center-reticle,
+.energy-core .ring-spectrum-rays { animation: none; }
+.energy-core[data-state="error"] .ring-voice-ready-label,
+.energy-core[data-state="failed"] .ring-voice-ready-label { color: var(--persona-error, #ff8585); border-color: currentColor; }
+.energy-core[data-state="error"] .energy-orbit,
+.energy-core[data-state="failed"] .energy-orbit { opacity: .18; }
+.energy-core[data-motion="reduced"] *,
+.energy-core[data-motion="reduced"] *::before,
+.energy-core[data-motion="reduced"] *::after { animation: none !important; transition: none !important; }
+.energy-core[data-paused="true"] *,
+.energy-core[data-paused="true"] *::before,
+.energy-core[data-paused="true"] *::after { animation-play-state: paused !important; }
+@keyframes energy-breathe { from { transform: scale(.98); } to { transform: scale(1.04); } }
+@keyframes energy-orbit-tilt {
+  from { transform: rotate(-22deg) rotateX(67deg); }
+  to { transform: rotate(22deg) rotateX(72deg); }
+}
+@keyframes energy-particle-orbit {
+  from { transform: rotate(var(--particle-angle)) translateX(clamp(90px, 15vw, 210px)); }
+  to { transform: rotate(calc(var(--particle-angle) + 360deg)) translateX(clamp(90px, 15vw, 210px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .energy-core *, .energy-core *::before, .energy-core *::after { animation: none !important; transition: none !important; }
+}
+@media (max-width: 600px) {
+  .energy-core .hud-chassis { opacity: .45; }
+  .energy-particle-field i:nth-child(even) { display: none; }
+}

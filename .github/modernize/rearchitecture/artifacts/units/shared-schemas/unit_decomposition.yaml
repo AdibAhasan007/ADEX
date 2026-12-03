@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: shared-schemas
+commit: false
+decomposition:
+  - id: backend-request-contracts
+    source: "backend/adix/schemas.py"
+    outcome: "Preserve validation, bounds, enums, and error detail."
+  - id: agent-domain-contracts
+    source: "backend/adix/agent/contracts.py"
+    outcome: "Preserve authority, artifact, execution, and verification shapes."
+  - id: frontend-type-mirror
+    source: "frontend/src/types.ts"
+    outcome: "Keep UI compile-time types aligned with API payloads."

@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-29",
+  "scope": "Constrained worker admission source/test files only; live isolation and runtime acceptance pending",
+  "fingerprint": "e52e9006756924c1981c8fcb7bf7ecc405a2af3f16ce54fc254417e6d0f6790c",
+  "files": [
+    {
+      "path": "backend/adix/app.py",
+      "sha256": "aabe429e23eb5c9dd3b39a9f86edcb0e7e6d4d69233c24ec380d8bb0d53e06c0"
+    },
+    {
+      "path": "backend/adix/build_worker/__init__.py",
+      "sha256": "88e4c6a829fb8f0f1659dd78a9601c7b41c8532b350a0065555b5e8d621b3fa6"
+    },
+    {
+      "path": "backend/adix/build_worker/policy.py",
+      "sha256": "22a095d6256a75763c3fa0bd68de8a1d140c4c68054897685bcb5808a28d1af6"
+    },
+    {
+      "path": "backend/adix/build_worker/readiness.py",
+      "sha256": "0d40bb1229bbbeed5cfd3b54eb0bc73d1c7510bc28b143ad7b48d7707266bf9f"
+    },
+    {
+      "path": "backend/adix/build_worker/routes.py",
+      "sha256": "95efed884ce1ab22a3ced88958d7dcdfcb8db1813e02437af670f5b154c0723c"
+    },
+    {
+      "path": "backend/adix/owner/access.py",
+      "sha256": "71e869a1db9105f5299d3f2bba8560122ca16f11dc5fc62fea7af41fa370ae6f"
+    },
+    {
+      "path": "backend/adix/tasks/runner.py",
+      "sha256": "3a138c6a19accefc2858280765827a114ec9e93f0ec2015d1bbba0a167eb49a0"
+    },
+    {
+      "path": "backend/tests/test_build_worker_api.py",
+      "sha256": "e7266f8ec6819766ccef0c4431de9930d7c114a016ac12fd91e6a77de557bdb2"
+    },
+    {
+      "path": "backend/tests/test_build_worker_policy.py",
+      "sha256": "bc9a7b9219dbed33673b9b70d7284645f221b021ae6340388c1b1b46512eca6b"
+    },
+    {
+      "path": "backend/tests/test_build_worker_readiness.py",
+      "sha256": "bbb84bf3dfbc0fb5f5830c0fcd3c763764b001dbad2fba052c3317eb1e04af8c"
+    },
+    {
+      "path": "backend/tests/test_task_runner.py",
+      "sha256": "4b20e19d48d3a654934acef7a938ddf506656017c5aebc480a40e7ce7bdf86ba"
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "sha256": "b6a79340981763a2554e8e39b1281f57c20574cce158638ecd30ff0257a751d4"
+    },
+    {
+      "path": "frontend/src/components/BuildWorkerReadinessPanel.tsx",
+      "sha256": "555f17f3040fcbce775cd274f93bc7e53f21dba40aba252002e30ce34d7b5d9e"
+    },
+    {
+      "path": "frontend/src/types.ts",
+      "sha256": "ce5d1dd958f6fcff2cd74e261a36841ba43a353d04011f7aa68c54b4590d7a7d"
+    },
+    {
+      "path": "frontend/src/views/Settings.tsx",
+      "sha256": "8a489a2272bbef54a15d8d891a538d8cbcb0b974972dafeb1021bb5df982858b"
+    },
+    {
+      "path": "frontend/tests/BuildWorkerReadiness.test.tsx",
+      "sha256": "f1801d36a81bd3547c70e0858fbd13bbce22968fca3ae499664849a86f083749"
+    }
+  ]
+}

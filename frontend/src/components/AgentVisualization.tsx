@@ -2,20 +2,10 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { VoiceRing } from "./VoiceRing";
 import type { ParticleScene } from "../visualization/ParticleScene";
 import type { VisualMode } from "../visualization/avatarGeometry";
+import { readVisualMode, writeVisualMode } from "../visualization/visualMode";
 import "../visualization/visualization.css";
 
 const MODES: VisualMode[] = ["core", "female", "male"];
-const STORAGE_KEY = "adix.visual-mode.v1";
-
-function savedMode(): VisualMode {
-  try {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return MODES.includes(saved as VisualMode) ? (saved as VisualMode) : "core";
-  } catch {
-    return "core";
-  }
-}
-
 function useReducedMotion(preferred: boolean) {
   const [systemReduced, setSystemReduced] = useState(
     () =>
@@ -42,6 +32,7 @@ export function AgentVisualization({
   spectrumData,
   transitionDurationMs = 1200,
   forceMode,
+  onActionClick,
 }: {
   label: string;
   reduced: boolean;
@@ -50,8 +41,9 @@ export function AgentVisualization({
   spectrumData?: number[];
   transitionDurationMs?: number;
   forceMode?: VisualMode;
+  onActionClick?: (action: string) => void;
 }) {
-  const [mode, setMode] = useState<VisualMode>(forceMode ? () => forceMode : savedMode);
+  const [mode, setMode] = useState<VisualMode>(forceMode ? () => forceMode : readVisualMode);
   const [requested3D, setRequested3D] = useState(mode !== "core");
   const [renderError, setRenderError] = useState("");
   const [storageError, setStorageError] = useState(false);
@@ -73,7 +65,7 @@ export function AgentVisualization({
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, mode);
+      writeVisualMode(mode);
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -208,6 +200,7 @@ export function AgentVisualization({
             level={level}
             state={state}
             spectrumData={spectrumData}
+            onActionClick={onActionClick}
           />
         </div>
         {/* Photorealistic Cyber Hologram Presentation Layer (Picture 2 Likeness) */}

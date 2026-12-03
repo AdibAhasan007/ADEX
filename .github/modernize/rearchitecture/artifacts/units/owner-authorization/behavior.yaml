@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: owner-authorization
+observed_behavior:
+  inputs: ["owner profile", "enrollment audio", "challenge", "action request"]
+  outputs: ["profile revision", "verification receipt", "validation decision", "explicit rejection"]
+  invariants:
+    - "Receipts are backend-issued, expiring, and consumable."
+    - "Profile revision binds evidence to current owner state."
+    - "Browser tokens and client-provided match scores are not speaker identity."
+evidence: ["backend/adix/owner/profile.py::OwnerProfile", "backend/adix/owner/receipts.py::VerificationReceipt", "backend/adix/owner/action_binding.py::ActionBinding"]
+verification_status: "static_inventory_only"

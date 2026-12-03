@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: shared-schemas
+observed_behavior:
+  inputs: ["HTTP JSON", "provider/task/speech/owner values"]
+  outputs: ["validated Pydantic objects", "frontend runtime type contracts"]
+  invariants:
+    - "Strict models reject unsupported extra fields where configured."
+    - "Language and persona values remain Bengali/English and approved bilingual personas."
+    - "Bounds constrain budgets, timeouts, audio, and task steps."
+evidence: ["backend/adix/schemas.py::request_models", "backend/adix/agent/contracts.py::execution_contracts", "frontend/src/types.ts::snapshot_types"]
+verification_status: "static_inventory_only"

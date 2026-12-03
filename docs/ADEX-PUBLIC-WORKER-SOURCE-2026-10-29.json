@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-29",
+  "scope": "Fixed public worker source/context/tests only; no runtime data or arbitrary source authority",
+  "fingerprint": "d85cbb6cf98b08acf534c3dbe0ddb54ae8ed5e9edbe6faf53f5a4289f3ccf23b",
+  "files": [
+    {
+      "path": "backend/adix/app.py",
+      "sha256": "a0632fc1c8dbcdac97bb3a5c6150db4c55b659e39fa02fc4fa5e7d2ce9143b78"
+    },
+    {
+      "path": "backend/adix/build_worker/image.lock.json",
+      "sha256": "772cd855eaae7b31cffb9013a541c25c4b678e67256234188611943b047ce294"
+    },
+    {
+      "path": "backend/adix/build_worker/image/.dockerignore",
+      "sha256": "2b638156b51de92f2d41258079a3f7115c177c1e042613275876320f65269608"
+    },
+    {
+      "path": "backend/adix/build_worker/image/.gitattributes",
+      "sha256": "94b834706d3a33d7bfb32cba733aa4154e63f5ac99127828da0a2e83364541b7"
+    },
+    {
+      "path": "backend/adix/build_worker/image/Dockerfile",
+      "sha256": "8de00aa8a867b72647a1d7e3fd60f337e2962d752b4d586bfdb56f2b2fe4ead8"
+    },
+    {
+      "path": "backend/adix/build_worker/image/probe_worker.py",
+      "sha256": "43a003e60bebda340dd3c9910bbfb124c9e29a5137263c1dd98e6dafef8f39d6"
+    },
+    {
+      "path": "backend/adix/build_worker/qualification.py",
+      "sha256": "e7fa28a0201e046003b58ab807f39dba860cb38aa5d7b1fd8f5ed2a441516434"
+    },
+    {
+      "path": "backend/adix/build_worker/source_pin.py",
+      "sha256": "ab95bf25472c6d7119fc81ce47d5a80d23ecaa7f5ddaa8bf15477311622c2d80"
+    },
+    {
+      "path": "backend/adix/build_worker/transport.py",
+      "sha256": "9150bdee75590b30c5ae136eaec53399ffbe5f654bdf1ccb40e794e1f61a1bd2"
+    },
+    {
+      "path": "backend/tests/test_public_probe_protocol.py",
+      "sha256": "63335e94ee2179ae54c82d4f54542983ad925310906e7be4845a84a898c16106"
+    },
+    {
+      "path": "backend/tests/test_worker_qualification.py",
+      "sha256": "29a85a262cf5edf02e447dac9773e1c3fd96035537c2a32ac3e6e6009d96e1ac"
+    },
+    {
+      "path": "backend/tests/test_worker_source_pin.py",
+      "sha256": "e7852e42b13500eb461b78360c31ef65f071cc60e74adb0e84925c744e936b89"
+    },
+    {
+      "path": "backend/tests/test_worker_transport.py",
+      "sha256": "d2ca2e38c965145b839488df4b4229bbeee771bc9ada8263728ce9a394b1061f"
+    },
+    {
+      "path": "scripts/qualify-build-worker.py",
+      "sha256": "85ef145e27a7149e571ed19c6841f6208ed5d6512f8b9b8ff65d0d810f0eeb42"
+    }
+  ]
+}

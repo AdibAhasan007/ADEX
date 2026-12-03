@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 """Tests for integrated repository capabilities:
 1. BrowserAgent & live career crawler (browser-use / playwright)
 2. HybridAIProvider (freellmapi / cloud free-tier routing)
@@ -145,7 +147,7 @@ def get_user(user_id: int):
 
 def test_api_endpoints_for_installed_capabilities(tmp_path):
     """Test FastAPI routes for the newly integrated capabilities."""
-    app = create_app(tmp_path / "test.db", manage_runtime=False)
+    app = create_app(tmp_path / "test.db", manage_runtime=False, allow_test_bypass=True)
     with TestClient(app) as client:
         token = client.get("/api/session").json()["token"]
         headers = {"x-adix-token": token}

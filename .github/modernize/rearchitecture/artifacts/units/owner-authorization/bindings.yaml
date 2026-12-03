@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: owner-authorization
+source_bindings:
+  - path: "backend/adix/owner/profile.py"
+    symbols: ["OwnerProfile", "profile revision"]
+  - path: "backend/adix/owner/receipts.py"
+    symbols: ["VerificationReceipt", "expiry", "consumption"]
+  - path: "backend/adix/owner/action_binding.py"
+    symbols: ["ActionBinding", "protected action checks"]
+contracts: [task-to-authority, frontend-to-speech-api, backend-to-store]
+state_bindings: [owner-verification-receipt]
+shared_modules: [authority, store, api-schemas]
+boundary_notes: ["Static inspection cannot establish real owner identity or microphone accuracy."]

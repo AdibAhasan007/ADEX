@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 from pathlib import Path
 from unittest.mock import patch
 
@@ -32,6 +34,7 @@ def test_desktop_api_endpoints(tmp_path: Path):
         capture_controller=CaptureController(OwnerProfileStore(profile_file), SpeakerVerifier(OwnerProfileStore(profile_file))),
         workspace_manager=WorkspaceManager(workspace_dir),
         task_runner=TaskRunner(None, WorkspaceManager(workspace_dir)),
+        allow_test_bypass=True,
     )
 
     with TestClient(app) as client:

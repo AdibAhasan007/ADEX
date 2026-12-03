@@ -50,6 +50,34 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+test.each(["website", "game"] as const)("%s source files do not establish a runtime test", async target => {
+  vi.spyOn(api, "getBuilderStatus").mockResolvedValue({ ...mockStatus, game: { ready: true, tools: { html5_canvas: true, web_audio: true, touch_controls: true } } });
+  vi.spyOn(api, "getBuilderProjects").mockResolvedValue([{ ...mockProjects[0], target }]);
+  vi.spyOn(api, "getArtifactContent").mockResolvedValue({ path: "index.html", content: "<html>Public fixture</html>" });
+  render(<Projects diagnostics={null} />);
+  if (target === "game") await userEvent.setup().click(screen.getByRole("tab", { name: "Games" }));
+  await screen.findByText("index.html");
+  expect(screen.getByText("Runtime test").closest(".evidence-row")).toHaveTextContent("Not exercised");
+  expect(screen.getByTitle("Live preview of Portfolio Site")).toHaveAttribute("sandbox", "allow-scripts");
+});
+
+test("Client briefs keeps unsaved session text across existing target tabs", async () => {
+  vi.spyOn(api, "getBuilderStatus").mockResolvedValue(mockStatus);
+  vi.spyOn(api, "getBuilderProjects").mockResolvedValue([]);
+  vi.spyOn(api, "agencyBriefs").mockResolvedValue({ items: [], next_cursor: null });
+  const user = userEvent.setup();
+  render(<Projects diagnostics={null} connected identityVerified />);
+  await user.click(screen.getByRole("tab", { name: "Client briefs" }));
+  const field = await screen.findByLabelText("Brief title");
+  await user.type(field, "Unsaved public scope");
+  await user.click(screen.getByRole("tab", { name: "Website" }));
+  expect(await screen.findByText("No projects yet")).toBeInTheDocument();
+  await user.click(screen.getByRole("tab", { name: "Client briefs" }));
+  expect(await screen.findByLabelText("Brief title")).toHaveValue("Unsaved public scope");
+  expect(screen.getByRole("tab", { name: "Android" })).toBeInTheDocument();
+  expect(screen.getByRole("tab", { name: "iOS" })).toBeInTheDocument();
+});
+
 test("renders projects workspace and displays empty state when target has no projects", async () => {
   vi.spyOn(api, "getBuilderStatus").mockResolvedValue(mockStatus);
   vi.spyOn(api, "getBuilderProjects").mockResolvedValue([]);

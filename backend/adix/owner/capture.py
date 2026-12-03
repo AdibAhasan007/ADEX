@@ -148,7 +148,11 @@ class CaptureController:
 
     def unmute(self) -> dict:
         """Arm microphone capture. Strictly requires an enrolled owner profile with voice embeddings."""
-        if not self.profile_store.is_enrolled() or not self.profile_store.get_embeddings():
+        has_enrolled = (
+            (hasattr(self.verifier, "pinned_profile") and self.verifier.pinned_profile is not None and self.verifier.pinned_profile.snapshot() is not None and bool(self.verifier.pinned_profile.snapshot().embeddings))
+            or (self.profile_store.is_enrolled() and bool(self.profile_store.get_embeddings()))
+        )
+        if not has_enrolled:
             raise ValueError(
                 "Set up trusted owner verification before enabling the microphone."
             )

@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
+from .artifacts import inspect_artifact
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 if TYPE_CHECKING:
@@ -25,9 +27,8 @@ class AndroidBuilder:
     @classmethod
     def preflight(cls) -> Dict[str, Any]:
         """Inspects local environment for Android & Flutter prerequisites."""
-        has_flutter = shutil.which("flutter") is not None
-        has_adb = shutil.which("adb") is not None
-        has_java = bool(os.environ.get("JAVA_HOME")) or shutil.which("java") is not None
+        flutter_candidates = ["flutter", "flutter.bat", r"C:\src\flutter\bin\flutter.bat"]
+        has_flutter = any(shutil.which(c) or Path(c).is_file() for c in flutter_candidates)
 
         # Check common Android SDK locations
         android_home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
@@ -38,6 +39,15 @@ class AndroidBuilder:
             default_sdk = Path.home() / "AppData" / "Local" / "Android" / "Sdk"
             if default_sdk.exists():
                 has_sdk = True
+                android_home = str(default_sdk)
+
+        has_adb = shutil.which("adb") is not None
+        if not has_adb and android_home:
+            adb_cand = Path(android_home) / "platform-tools" / ("adb.exe" if os.name == "nt" else "adb")
+            if adb_cand.is_file():
+                has_adb = True
+
+        has_java = bool(os.environ.get("JAVA_HOME")) or shutil.which("java") is not None
 
         tools = {
             "flutter": has_flutter,
@@ -69,15 +79,17 @@ class AndroidBuilder:
     ) -> List[str]:
         """Scaffolds Flutter/Android project files into the scoped workspace."""
         display_title = title.strip() or "ADIX Mobile App"
-        app_name = "".join(c.lower() if c.isalnum() else "_" for c in display_title).strip("_")
+        app_name = re.sub(r"[^a-z0-9_]", "_", display_title.lower()).strip("_")
         if not app_name or not app_name[0].isalpha():
             app_name = f"adix_{app_name}" if app_name else "adix_app"
         app_name = app_name[:30]
+        dart_title = display_title.replace("\\", "\\\\").replace("'", "\\'").replace("$", "\\$").replace("\n", "\\n").replace("\r", "\\r")
+        description = json.dumps(display_title + " - Scaffolded autonomously by ADIX.", ensure_ascii=False)
 
         preflight_info = cls.preflight()
 
         pubspec_content = f"""name: {app_name}
-description: "{display_title} - Scaffolded autonomously by ADIX."
+description: {description}
 version: 1.0.0+1
 publish_to: "none"
 
@@ -108,7 +120,7 @@ class AdixMobileApp extends StatelessWidget {{
   @override
   Widget build(BuildContext context) {{
     return MaterialApp(
-      title: '{display_title}',
+      title: '{dart_title}',
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF060D11),
@@ -119,7 +131,7 @@ class AdixMobileApp extends StatelessWidget {{
         ),
         useMaterial3: true,
       ),
-      home: const HomeScreen(title: '{display_title}'),
+      home: const HomeScreen(title: '{dart_title}'),
     );
   }}
 }}
@@ -349,7 +361,7 @@ class MainActivity: FlutterActivity() {
                 "device_connected": has_device,
                 "device_details": device_details,
                 "runtime_verification": (
-                    "verified_on_device" if has_device else "pending (no physical device or emulator connected)"
+                    "pending (device connected; installation/runtime not tested)" if has_device else "pending (no physical device or emulator connected)"
                 ),
                 "summary": (
                     f"APK build halted: {preflight_info['summary']} "
@@ -362,24 +374,27 @@ class MainActivity: FlutterActivity() {
                 ["flutter", "build", "apk", "--debug"],
                 timeout_s=120.0,
             )
-            apk_success = build_res.exit_code == 0
-            apk_path = "build/app/outputs/flutter-apk/app-debug.apk" if apk_success else None
+            expected_apk = "build/app/outputs/flutter-apk/app-debug.apk"
+            artifact = inspect_artifact(manager, project_id, expected_apk, "apk") if build_res.exit_code == 0 else None
+            apk_success = build_res.exit_code == 0 and artifact is not None
+            apk_path = expected_apk if apk_success else None
             build_record = {
                 "status": "completed" if apk_success else "build_failed",
                 "target": "android",
                 "project_id": project_id,
                 "apk_path": apk_path,
+                "artifact": artifact,
                 "analysis": analysis,
                 "preflight": preflight_info,
                 "device_connected": has_device,
                 "device_details": device_details,
                 "runtime_verification": (
-                    "verified_on_device" if has_device else "pending (no physical device or emulator connected)"
+                    "pending (device connected; installation/runtime not tested)" if has_device else "pending (no physical device or emulator connected)"
                 ),
                 "summary": (
                     "APK built successfully."
                     if apk_success
-                    else f"APK build failed with exit code {build_res.exit_code}: {build_res.stderr[:200]}"
+                    else f"APK build failed or produced no valid APK (exit code {build_res.exit_code}): {build_res.stderr[:200]}"
                 ),
             }
 

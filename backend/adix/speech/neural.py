@@ -116,6 +116,10 @@ def synthesize_english(text: str, *, voice: str = DEFAULT_VOICE, speed: float = 
             text, voice=voice, speed=speed, lang=VOICE_LANGUAGES[voice]
         )
     samples = np.asarray(samples, dtype=np.float32)
+    if len(samples) < rate:
+        samples = np.pad(samples, (0, rate - len(samples)), mode="constant")
+    elif len(samples) > rate * 20:
+        samples = samples[: rate * 20]
     if (
         rate != 24000
         or samples.ndim != 1

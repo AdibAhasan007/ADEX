@@ -3,6 +3,7 @@
 import json
 import time
 
+import _adix_source  # noqa: F401
 from adix.ai.config import data_root
 from adix.speech.audio import decode_pcm
 from adix.speech.neural import synthesize_english

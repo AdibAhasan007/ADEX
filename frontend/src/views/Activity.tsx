@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Activity as ActivityIcon, Code, FileText, Square, XCircle } from "lucide-react";
+import { Activity as ActivityIcon, Code, FileText, Play, Square, XCircle } from "lucide-react";
 import { EmptyState, SectionHeading, Tabs } from "../components/Primitives";
 import { api } from "../api";
 import type { AdixState } from "../useAdix";
@@ -19,7 +19,7 @@ export function Activity({ state }: { state: AdixState }) {
     (t) =>
       filter === "All" ||
       (filter === "Needs attention"
-        ? ["interrupted", "failed"].includes(t.status)
+        ? ["interrupted", "failed", "blocked"].includes(t.status)
         : t.status === filter.toLowerCase()),
   );
   const task = tasks.find((t) => t.id === selected);
@@ -68,7 +68,10 @@ export function Activity({ state }: { state: AdixState }) {
   };
 
   const isCancellable =
-    task && ["queued", "running", "paused"].includes(task.status);
+    task && ["queued", "running", "verifying", "paused"].includes(task.status);
+  const isResumable =
+    task && ["interrupted", "failed", "paused"].includes(task.status);
+  const ownerReady = state.snapshot?.voice?.command_authorization_ready === true;
 
   return (
     <>
@@ -125,17 +128,31 @@ export function Activity({ state }: { state: AdixState }) {
         <aside className="evidence-panel">
           <div className="evidence-panel-header">
             <h2 className="mono">TASK DETAILS</h2>
-            {isCancellable && (
-              <button
-                className="button danger compact cancel-task-btn"
-                onClick={() => void state.cancelTask(task.id)}
-                title="Cancel this task"
-                aria-label="Cancel task"
-              >
-                <XCircle size={13} />
-                Cancel
-              </button>
-            )}
+            <div className="header-actions-group">
+              {isResumable && (
+                <button
+                  className="button primary compact resume-task-btn"
+                  onClick={() => void state.resumeTask?.(task.id)}
+                  disabled={!ownerReady || !state.connected || state.busy}
+                  title="Review saved outcomes and obtain fresh owner authorization before resuming"
+                  aria-label="Resume task"
+                >
+                  <Play size={13} />
+                  Resume
+                </button>
+              )}
+              {isCancellable && (
+                <button
+                  className="button danger compact cancel-task-btn"
+                  onClick={() => void state.cancelTask(task.id)}
+                  title="Cancel this task"
+                  aria-label="Cancel task"
+                >
+                  <XCircle size={13} />
+                  Cancel
+                </button>
+              )}
+            </div>
           </div>
           {task ? (
             <div className="task-detail-content">
@@ -151,6 +168,44 @@ export function Activity({ state }: { state: AdixState }) {
               </p>
               {task.project_id && (
                 <p className="muted small mono">Workspace: {task.project_id}</p>
+              )}
+              {task.error_code && <p className="small" role="status"><strong>{task.error_stage ?? "execution"}:</strong> <code>{task.error_code}</code></p>}
+              {task.recovery_action && <p className="small muted">{task.recovery_action}</p>}
+              {isResumable && !ownerReady && <p className="small muted">Fresh owner authorization is required before this task can resume. Review saved outcomes first.</p>}
+              {task.verification_records?.length ? <section aria-label="Acceptance checks">
+                <h4>ACCEPTANCE CHECKS</h4>
+                {task.verification_records.map(record => <p key={record.criterion_id} className="small">
+                  <strong>{record.criterion_id}: {record.passed ? "Passed" : "Unavailable or failed"}</strong> · {record.summary}
+                </p>)}
+              </section> : null}
+
+              {task.steps && task.steps.length > 0 && (
+                <div className="task-steps-section">
+                  <h4 className="mono">EXECUTION TIMELINE ({task.steps.length} STEPS)</h4>
+                  <div className="task-steps-timeline" role="list" aria-label="Task execution steps">
+                    {task.steps.map((s) => (
+                      <div key={s.step_index} className="task-step-card">
+                        <div className="task-step-header">
+                          <span className="task-step-badge">Step {s.step_index}</span>
+                          {s.tool_call && (
+                            <span className="task-step-tool mono">{s.tool_call.tool_name}</span>
+                          )}
+                          {s.tool_result && (
+                            <span className={`task-step-status ${s.tool_result.success ? "success" : "failed"}`}>
+                              {s.tool_result.success ? "✓ OK" : "✗ FAILED"}
+                            </span>
+                          )}
+                        </div>
+                        {s.thought && <p className="task-step-thought">{s.thought}</p>}
+                        {s.verdict && (
+                          <p className="task-step-verdict">
+                            <strong>Verdict:</strong> {s.verdict}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               )}
 
               <div className="artifacts-section">

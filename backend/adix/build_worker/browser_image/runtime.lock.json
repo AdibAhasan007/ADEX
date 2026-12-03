@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "playwright_version": "1.64.0",
+  "python_abi": "cp312",
+  "base_image": "mcr.microsoft.com/playwright/python@sha256:07c5362a4512ffca347cc5d1a888ff5e6375ff6b9314e97813effcc0fc7d5593",
+  "base_platform": "linux/amd64",
+  "base_manifest_sha256": "07c5362a4512ffca347cc5d1a888ff5e6375ff6b9314e97813effcc0fc7d5593",
+  "seccomp_source": "https://raw.githubusercontent.com/microsoft/playwright/v1.64.0/utils/docker/seccomp_profile.json",
+  "seccomp_source_sha256": "cc3e61cabda6bbc1e53e54d27ba4d55a9d3be829b6dd1a596f4a7b31b1cc7849",
+  "seccomp_sha256": "2874c3f4c2a1fdfbd0e83ecf7939acec7d21ed64b618b895bc0c84397bc9411e",
+  "wheels": [
+    {
+      "package": "playwright",
+      "version": "1.64.0",
+      "filename": "playwright-1.64.0-py3-none-manylinux1_x86_64.whl",
+      "sha256": "5a59af1b230b234008524a5d42b613b233d4256f73bc1dd25bf3f11db0c81b75",
+      "url": "https://files.pythonhosted.org/packages/65/8b/78c19b805d52323122385b9c3f000144608deac38635455978af6d14807b/playwright-1.64.0-py3-none-manylinux1_x86_64.whl",
+      "size_bytes": 48286664
+    },
+    {
+      "package": "pyee",
+      "version": "14.0.0",
+      "filename": "pyee-14.0.0-py3-none-any.whl",
+      "sha256": "3ac2d3229a9677f7de2c33d7f52fe25b638a46b19c413fea2edc8c6d0a644e4d",
+      "url": "https://files.pythonhosted.org/packages/81/12/5347938b1f9a6453f0dbdfcc3e2388a1320ef9b9ec17fbefbc4ab647ea98/pyee-14.0.0-py3-none-any.whl",
+      "size_bytes": 15553
+    },
+    {
+      "package": "greenlet",
+      "version": "3.5.6",
+      "filename": "greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "sha256": "975736b002ed080d124cf81a79cb7e05cb26d6b3f5c7a7b651c0fcce70353aa1",
+      "url": "https://files.pythonhosted.org/packages/66/6a/1594f3869c57c149abdb380492529e04d4c0229b5e4d79572c5bd0aaa673/greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+      "size_bytes": 621404
+    },
+    {
+      "package": "typing_extensions",
+      "version": "4.16.0",
+      "filename": "typing_extensions-4.16.0-py3-none-any.whl",
+      "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8",
+      "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+      "size_bytes": 45571
+    }
+  ]
+}

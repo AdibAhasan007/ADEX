@@ -1,0 +1,66 @@
+schema_version: "1.0"
+contracts:
+  - id: frontend-to-session-api
+    producer: frontend-state-api
+    consumer: backend-api-session
+    transport: "HTTP JSON over localhost"
+    paths: ["/api/snapshot", "/api/settings", "/api/diagnostics", "/api/session"]
+    request_shape: "Typed fetch requests with session token for mutations"
+    response_shape: "Snapshot, settings, diagnostics, and explicit error envelopes"
+    error_behavior: "api.ts converts non-success responses to typed user-visible errors"
+  - id: frontend-to-task-api
+    producer: frontend-state-api
+    consumer: agent-task-execution
+    transport: "HTTP JSON over localhost"
+    paths: ["/api/tasks", "/api/tasks/{task_id}", "/api/tasks/{task_id}/cancel"]
+    request_shape: "Validated task specification, mutation revision, and cancellation request"
+    response_shape: "Persisted task status, stage, artifacts, and verification evidence"
+    error_behavior: "Terminal and stale mutation responses are rejected or surfaced"
+  - id: frontend-to-speech-api
+    producer: frontend-state-api
+    consumer: speech-persona
+    transport: "HTTP JSON and audio stream over localhost"
+    paths: ["/api/speech/*", "/api/persona/*", "/api/voice/*"]
+    request_shape: "Language, persona, mode, voice, and bounded audio request"
+    response_shape: "Transcript/audio metadata, receipt evidence, or explicit error"
+    error_behavior: "Mode policy, cancellation, quality, and provider errors remain visible"
+  - id: backend-to-store
+    producer: backend-api-session
+    consumer: persistence-store
+    transport: "In-process Store methods and SQLite transactions"
+    paths: ["settings", "tasks", "conversation", "core_memory", "custom_skills", "agency_deals"]
+    request_shape: "Typed domain values and serialized JSON for extensible fields"
+    response_shape: "Rows or typed domain records"
+    error_behavior: "Transaction rollback and propagated database errors"
+  - id: task-to-authority
+    producer: agent-task-execution
+    consumer: owner-authorization
+    transport: "In-process authority/verification calls"
+    paths: ["authority issuance", "authority validation", "action binding"]
+    request_shape: "Task ID, project ID, goal digest, profile revision, cancellation generation, scopes"
+    response_shape: "Ephemeral authority or rejection reason"
+    error_behavior: "Missing, expired, claimed, revoked, or mismatched scope rejects execution"
+  - id: task-to-build-worker
+    producer: builders-workers
+    consumer: agent-task-execution
+    transport: "Bounded worker subprocess/HTTP transport"
+    paths: ["/api/build-worker/*", "worker qualification and lock files"]
+    request_shape: "Task-scoped plan, allowed tools, workspace, attempt, and time/step budget"
+    response_shape: "Progress events, artifacts, verification result, and terminal state"
+    error_behavior: "Lock, qualification, cancellation, timeout, and transport failures are explicit"
+  - id: desktop-to-backend
+    producer: desktop-host-launch
+    consumer: backend-api-session
+    transport: "Supervised local process plus localhost health probe"
+    paths: ["/api/health", "/api/snapshot"]
+    request_shape: "Process arguments and environment with test bypass removed"
+    response_shape: "Healthy process or startup failure"
+    error_behavior: "Port ownership, single instance, and child exit are surfaced to the host"
+  - id: domain-to-external-provider
+    producer: domain-services
+    consumer: ai-provider-routing
+    transport: "Explicit provider adapter boundary"
+    paths: ["AI, speech, OCR, email, live-data provider operations"]
+    request_shape: "Operation-specific request with selected route and consent"
+    response_shape: "Provider result plus usage/evidence metadata"
+    error_behavior: "No implicit fallback based on key presence; provider failures are explicit"

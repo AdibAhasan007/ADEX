@@ -1,0 +1,161 @@
+schema_version: "1.0"
+scan_kind: "as_is_architecture_inventory"
+units:
+  - id: backend-api-session
+    name: "Backend API and session"
+    layer: backend
+    source_anchors:
+      - "backend/adix/app.py::create_app"
+      - "backend/adix/app.py::session_snapshot_routes"
+      - "backend/adix/app.py::session_token_middleware"
+    responsibilities:
+      - "Construct FastAPI application and lifecycle."
+      - "Expose session, snapshot, settings, diagnostics, controls, and safe-stop routes."
+      - "Apply request/session token and middleware boundaries."
+    depends_on: [persistence-store, shared-schemas]
+    entrypoints: ["backend/adix/app.py"]
+  - id: persistence-store
+    name: "SQLite persistence"
+    layer: backend
+    source_anchors:
+      - "backend/adix/store.py::Store"
+      - "backend/adix/store.py::tasks_schema"
+      - "backend/adix/store.py::conversation_schema"
+    responsibilities:
+      - "Create and migrate SQLite tables."
+      - "Persist tasks, conversations, settings, memory, skills, and agency deals."
+      - "Provide transaction and guarded task lifecycle updates."
+    depends_on: [shared-schemas]
+    entrypoints: ["backend/adix/store.py"]
+  - id: shared-schemas
+    name: "Shared API and domain schemas"
+    layer: backend
+    source_anchors:
+      - "backend/adix/schemas.py::request_models"
+      - "backend/adix/agent/contracts.py::execution_contracts"
+      - "frontend/src/types.ts::snapshot_types"
+    responsibilities:
+      - "Define validated request, response, task, owner, speech, and provider shapes."
+      - "Keep frontend runtime types aligned with API payloads."
+    depends_on: []
+    entrypoints: ["backend/adix/schemas.py", "frontend/src/types.ts"]
+  - id: ai-provider-routing
+    name: "AI providers and routing"
+    layer: backend
+    source_anchors:
+      - "backend/adix/ai/provider_settings.py::ProviderSettings"
+      - "backend/adix/ai/model_router.py::ModelRouter"
+      - "backend/adix/ai/adapter.py::AIAdapter"
+    responsibilities:
+      - "Resolve explicit operation routes and provider capabilities."
+      - "Enforce local/cloud/hybrid policy, consent, budgets, and credentials."
+      - "Record provider usage and failures."
+    depends_on: [shared-schemas, persistence-store]
+    entrypoints: ["backend/adix/ai"]
+  - id: speech-persona
+    name: "Speech and persona"
+    layer: backend
+    source_anchors:
+      - "backend/adix/speech/router.py::SpeechRouter"
+      - "backend/adix/speech/persona.py::PersonaManager"
+      - "backend/adix/owner/verifier.py::OwnerVerifier"
+    responsibilities:
+      - "Route recognition and synthesis under explicit mode policy."
+      - "Select bilingual persona voices and persist audio evidence."
+      - "Gate routine spoken actions on backend-owned verification receipts."
+    depends_on: [ai-provider-routing, owner-authorization, shared-schemas]
+    entrypoints: ["backend/adix/speech", "backend/adix/owner/verifier.py"]
+  - id: owner-authorization
+    name: "Owner authorization"
+    layer: backend
+    source_anchors:
+      - "backend/adix/owner/profile.py::OwnerProfile"
+      - "backend/adix/owner/receipts.py::VerificationReceipt"
+      - "backend/adix/owner/action_binding.py::ActionBinding"
+    responsibilities:
+      - "Manage owner profile revisions and enrollment state."
+      - "Issue, validate, expire, consume, and bind verification evidence."
+      - "Prevent browser tokens and client scores from acting as speaker identity."
+    depends_on: [persistence-store, shared-schemas]
+    entrypoints: ["backend/adix/owner"]
+  - id: agent-task-execution
+    name: "Agent task execution"
+    layer: backend
+    source_anchors:
+      - "backend/adix/agent/authority.py::AuthorityIssuer"
+      - "backend/adix/tasks/runner.py::TaskRunner"
+      - "backend/adix/agent/tool_gateway.py::ToolGateway"
+    responsibilities:
+      - "Issue and validate bounded task authority."
+      - "Poll, lease, execute, cancel, and recover persisted tasks."
+      - "Route tool calls and persist artifacts and verification records."
+    depends_on: [persistence-store, owner-authorization, shared-schemas]
+    entrypoints: ["backend/adix/agent", "backend/adix/tasks"]
+  - id: builders-workers
+    name: "Builders and constrained workers"
+    layer: backend
+    source_anchors:
+      - "backend/adix/builders/registry.py::BuilderRegistry"
+      - "backend/adix/build_worker/routes.py::worker_routes"
+      - "backend/adix/build_worker/qualification.py::WorkerQualification"
+    responsibilities:
+      - "Select web, game, full-stack, Android, and iOS builder workflows."
+      - "Admit workers only when lock, qualification, and budget boundaries pass."
+      - "Return build progress and artifacts without fabricated completion claims."
+    depends_on: [agent-task-execution, persistence-store, shared-schemas]
+    entrypoints: ["backend/adix/builders", "backend/adix/build_worker"]
+  - id: domain-services
+    name: "Domain services and integrations"
+    layer: backend
+    source_anchors:
+      - "backend/adix/career/service.py::CareerService"
+      - "backend/adix/documents/service.py::DocumentService"
+      - "backend/adix/email/service.py::EmailService"
+      - "backend/adix/media/service.py::MediaService"
+    responsibilities:
+      - "Provide documents, media, OCR, career, email, live data, and desktop service operations."
+      - "Separate drafts, previews, approvals, and external effects."
+      - "Return explicit errors when external integrations are unavailable."
+    depends_on: [shared-schemas, persistence-store, owner-authorization]
+    entrypoints: ["backend/adix/career", "backend/adix/documents", "backend/adix/email", "backend/adix/media"]
+  - id: frontend-state-api
+    name: "Frontend state and API client"
+    layer: frontend
+    source_anchors:
+      - "frontend/src/api.ts::apiClient"
+      - "frontend/src/useAdix.ts::useAdix"
+      - "frontend/src/App.tsx::App"
+    responsibilities:
+      - "Define typed endpoint paths, request timeouts, response parsing, and mutation tokens."
+      - "Poll snapshots and guard against stale mutation results."
+      - "Expose shared runtime state and physical Stop behavior to views."
+    depends_on: [backend-api-session, shared-schemas]
+    entrypoints: ["frontend/src/api.ts", "frontend/src/useAdix.ts", "frontend/src/App.tsx"]
+  - id: frontend-views-shell
+    name: "Frontend shell and views"
+    layer: frontend
+    source_anchors:
+      - "frontend/src/components/Shell.tsx::Shell"
+      - "frontend/src/views/Dashboard.tsx::Dashboard"
+      - "frontend/src/views/VirtualOffice.tsx::VirtualOffice"
+      - "frontend/src/views/Projects.tsx::Projects"
+      - "frontend/src/views/Settings.tsx::Settings"
+    responsibilities:
+      - "Render navigation, persona status, task/voice controls, settings, and workspace views."
+      - "Keep Stop/mute controls physically prominent and authoritative."
+      - "Present backend status, errors, progress, and evidence without success-shaped fallbacks."
+    depends_on: [frontend-state-api]
+    entrypoints: ["frontend/src/components", "frontend/src/views"]
+  - id: desktop-host-launch
+    name: "Tauri desktop host and launch"
+    layer: desktop
+    source_anchors:
+      - "desktop/src/main.rs::main"
+      - "scripts/run.py::main"
+      - "packaging/adix_setup.iss::installer"
+    responsibilities:
+      - "Launch and supervise the backend process."
+      - "Enforce port health, single-instance behavior, and removal of inherited test bypass."
+      - "Package source/runtime assets for Windows installation."
+    depends_on: [backend-api-session]
+    entrypoints: ["desktop/src/main.rs", "scripts/run.py"]

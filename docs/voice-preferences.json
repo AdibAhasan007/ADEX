@@ -1,22 +1,26 @@
 {
   "schema_version": 1,
-  "purpose": "User-approved Bengali and English voice pairs. Runtime profile selection is persisted in ADIX settings.voice_gender; microphone and arbitrary requests remain disabled.",
+  "persona_runtime_updated_at": "2026-10-27",
+  "persona_runtime_notes": "ADEX session default uses the approved male pair; MIMI uses the approved female pair. Runtime persona activation validates the requested language through actual local synthesis before commit. settings.voice_gender remains the saved diagnostic preview preference. All four voices activated with fixed public phrases; real owner/microphone acceptance is separate.",
+  "purpose": "User-approved Bengali and English voice pairs for runtime ADEX/MIMI personas and offline diagnostics. Saved diagnostic profile remains settings.voice_gender. Capture and command authorization are governed separately by the existing security pipeline; persona activation grants neither.",
   "selected_at": "2026-10-17",
   "language_scope_updated_at": "2026-10-18",
   "language_scope_decision": "Per user request, Bengali and English only; Hindi is out of scope. Historical measurements and installed model files are retained.",
   "languages": {
     "bn": {
-      "engine": "ai4bharat/indic-parler-tts",
+      "engine": "Neural ONNX VITS (csukuangfj/vits-mimic3-bn-multi_low)",
       "female": {
         "speaker": "Rashmi",
+        "speaker_id": 1,
         "audition_option": 2
       },
       "male": {
         "speaker": "Tapan",
+        "speaker_id": 0,
         "audition_option": 4
       },
-      "runtime_integration": "fixed_offline_speech_checks",
-      "selection_control": "Settings / Voice & language / Voice profile"
+      "runtime_integration": "conversation_personas_and_fixed_offline_speech_checks",
+      "selection_control": "Dashboard persona dock or Settings / Voice & Personas"
     },
     "en": {
       "engine": "Kokoro v1.0 int8",
@@ -28,8 +32,8 @@
         "speaker": "Puck",
         "voice_id": "am_puck"
       },
-      "runtime_integration": "fixed_offline_speech_checks",
-      "selection_control": "Settings / Voice & language / Voice profile"
+      "runtime_integration": "conversation_personas_and_fixed_offline_speech_checks",
+      "selection_control": "Dashboard persona dock or Settings / Voice & Personas"
     }
   }
 }

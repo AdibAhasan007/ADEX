@@ -1,0 +1,58 @@
+schema_version: "1.0"
+state_flows:
+  - id: task-lifecycle
+    owner: persistence-store
+    producers: [frontend-state-api, agent-task-execution, builders-workers]
+    consumers: [frontend-views-shell, backend-api-session, persistence-store]
+    fields: [status, stage, attempt_id, lease_expires_at, cancellation_generation, error_code, verification_json]
+    persistence: "tasks row and serialized JSON columns"
+    must_confirm: runtime
+    confirmation_reason: "Polling, cancellation, restart, and worker timing are dynamic and require runtime evidence."
+  - id: owner-verification-receipt
+    owner: owner-authorization
+    producers: [speech-persona, owner-authorization]
+    consumers: [agent-task-execution, backend-api-session, frontend-views-shell]
+    fields: [profile_revision, challenge_id, receipt_id, expires_at, consumed_at, evidence_hash]
+    persistence: "owner profile/evidence files and request-bound receipt state"
+    must_confirm: runtime
+    confirmation_reason: "Receipt expiry, consumption, and actual microphone evidence cannot be established statically."
+  - id: speech-mode-and-persona
+    owner: speech-persona
+    producers: [frontend-state-api, frontend-views-shell, ai-provider-routing]
+    consumers: [speech-persona, frontend-views-shell, persistence-store]
+    fields: [language, mode, persona, voice, provider, synthesis_state, playback_state]
+    persistence: "settings plus audio evidence metadata"
+    must_confirm: runtime
+    confirmation_reason: "Cloud/local routing, voice availability, playback cancellation, and bilingual quality are runtime behaviors."
+  - id: provider-route-policy
+    owner: ai-provider-routing
+    producers: [frontend-state-api, backend-api-session]
+    consumers: [ai-provider-routing, speech-persona, domain-services, agent-task-execution]
+    fields: [operation, mode, provider, model, cloud_consent, budget, fallback_policy]
+    persistence: "provider settings and encrypted credential store"
+    must_confirm: runtime
+    confirmation_reason: "Provider health, quota, and explicit route selection are external and runtime dependent."
+  - id: frontend-snapshot
+    owner: frontend-state-api
+    producers: [backend-api-session, agent-task-execution, speech-persona, domain-services]
+    consumers: [frontend-views-shell]
+    fields: [tasks, persona, speech, settings, notices, errors, workspace, diagnostics]
+    persistence: "in-memory React state refreshed from API"
+    must_confirm: runtime
+    confirmation_reason: "Polling cadence, stale-result guards, and view rendering require browser execution."
+  - id: worker-progress-artifacts
+    owner: builders-workers
+    producers: [builders-workers, agent-task-execution]
+    consumers: [persistence-store, frontend-state-api, frontend-views-shell]
+    fields: [task_id, attempt_id, progress, artifact_digest, verification, terminal_state]
+    persistence: "tasks artifacts_json and worker transport payloads"
+    must_confirm: runtime
+    confirmation_reason: "Subprocess/HTTP worker timing and artifact verification are not statically provable."
+  - id: agency-deal
+    owner: domain-services
+    producers: [domain-services, agent-task-execution]
+    consumers: [frontend-views-shell, persistence-store]
+    fields: [job_title, company_name, quote, timeline, status, proposal_json, task_id]
+    persistence: "agency_deals row"
+    must_confirm: runtime
+    confirmation_reason: "External job data, proposal generation, and dispatch approval paths require runtime confirmation."

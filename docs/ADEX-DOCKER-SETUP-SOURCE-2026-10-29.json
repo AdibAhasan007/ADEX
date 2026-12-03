@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-29",
+  "scope": "Docker per-user discovery and isolated API fixture source/test changes; no runtime files",
+  "fingerprint": "4dce54fa666ec853b169e368d4c9ab3621a049c9f4a9b73ce0cbbab416cfc5c9",
+  "files": [
+    {
+      "path": "backend/adix/build_worker/readiness.py",
+      "sha256": "77576da239d47a2e7f6da4a05fd846faf867b87b24ae858f64226b875253c8a9"
+    },
+    {
+      "path": "backend/tests/test_build_worker_api.py",
+      "sha256": "8e0ea117f44f3524f3bcc9b28353caf9648c2cce61164c56e7509874b28909e0"
+    },
+    {
+      "path": "backend/tests/test_build_worker_discovery.py",
+      "sha256": "ccb51729c971d7137c5fc4b6260a93be06772ed4fa26c9833e05dd7450d6f456"
+    }
+  ]
+}

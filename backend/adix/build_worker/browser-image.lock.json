@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "protocol": "browser-template-v1",
+  "image_id": "sha256:cfdf747bcb42a7a0080998d5575f88905de0eef4b47498e7b3c576daa169d6b0",
+  "base_image": "mcr.microsoft.com/playwright/python@sha256:07c5362a4512ffca347cc5d1a888ff5e6375ff6b9314e97813effcc0fc7d5593",
+  "context_sha256": {
+    ".dockerignore": "9aa4c028081c861160d2a0d07ec8ec331270f8143835d67e25351379b47e643b",
+    "Dockerfile": "69a3c7eeb8fb92936350bf32aaf3b3ca2b28d5b324911cbbbd9478d0df2538a7",
+    "browser_contracts.py": "01f546be4e97cefae396e55919b7e66f5ebb953531dadb78f39fc9213b7a86bd",
+    "browser_probes.py": "2c1c175e9d5d82553fe90229fec27231266f7f90aab149e5acbdc474e4aaf6c5",
+    "browser_worker.py": "70fbfdfc33a875cfde854674aacfd5a968d753d42b0cdb929c1e92c069285c90",
+    "requirements.txt": "87afeda9b2e4f1981ed7738d2717875257e7bc570d87afa5e3d3e6a2fe2384e4",
+    "runtime.lock.json": "58bf3689f6eb593b0d0f0e033726936c9d46823da4721e750978b325c1999290",
+    "seccomp.json": "2874c3f4c2a1fdfbd0e83ecf7939acec7d21ed64b618b895bc0c84397bc9411e",
+    "source_contracts.py": "943ce9f811692486f818e2edf75b3484438e902789d133e8672a7b1569b82555",
+    "templates.json": "753e31d3a14288653b4965476f54ef80bb99d2df8b1b7adb8e823acda1247fee"
+  }
+}

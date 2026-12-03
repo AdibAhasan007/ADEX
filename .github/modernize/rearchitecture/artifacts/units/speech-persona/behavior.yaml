@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: speech-persona
+observed_behavior:
+  inputs: ["language", "mode", "persona", "voice", "audio", "cancellation"]
+  outputs: ["transcript", "synthesized audio", "voice metadata", "verification evidence", "explicit speech errors"]
+  invariants:
+    - "Speech routing honors explicit local/cloud/hybrid policy."
+    - "ADEX and MIMI persona voice identity remains explicit."
+    - "Cancellation and quality/deadline failures are observable."
+evidence: ["backend/adix/speech/router.py::SpeechRouter", "backend/adix/speech/persona.py::PersonaManager", "backend/adix/owner/verifier.py::OwnerVerifier"]
+verification_status: "static_inventory_only"

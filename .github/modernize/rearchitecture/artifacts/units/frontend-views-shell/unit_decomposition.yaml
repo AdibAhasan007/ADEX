@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: frontend-views-shell
+commit: false
+decomposition:
+  - id: shell-controls
+    source: "frontend/src/components/Shell.tsx"
+    outcome: "Preserve navigation, persona status, Stop, and mute affordances."
+  - id: assistant-and-telemetry
+    source: "frontend/src/views/Dashboard.tsx; frontend/src/views/VirtualOffice.tsx"
+    outcome: "Preserve voice/task interaction and worker telemetry."
+  - id: project-and-settings-views
+    source: "frontend/src/views/Projects.tsx; frontend/src/views/Settings.tsx"
+    outcome: "Preserve builder, provider, speech, owner, system, and appearance workflows."

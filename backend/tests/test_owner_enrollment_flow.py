@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 import base64
 import io
 import wave
@@ -8,6 +10,8 @@ from starlette.testclient import TestClient
 from adix.app import create_app
 from adix.owner.profile import OwnerProfileStore
 from adix.owner.verifier import SpeakerVerifier
+from adix.owner.action_binding import ActionBinding
+from adix.schemas import TaskRequest
 from adix.owner.capture import CaptureController
 
 
@@ -96,6 +100,7 @@ def test_setup(tmp_path):
             owner_profile=profile_store,
             speaker_verifier=verifier,
             capture_controller=capture,
+            allow_test_bypass=True,
         )
         return app, profile_store, verifier, capture
 
@@ -403,7 +408,19 @@ def test_command_intake_gate_with_verified_utterance_receipt(test_setup):
         assert utt_data["verified"] is True
         req_id = utt_data["request_id"]
 
-        # Now submit task using this request_id receipt
+        # Acoustic diagnostics without backend transcription cannot authorize text.
+        unbound = client.post(
+            "/api/requests", headers=headers,
+            json={"text": "Build autonomous website", "request_id": req_id},
+        )
+        assert unbound.status_code == 403
+        assert "Transcript mismatch" in unbound.json()["detail"]
+
+        # Service wiring fixture: simulate the trusted server transcription stage.
+        # This does not establish a working production ASR/identity pipeline.
+        action = ActionBinding.for_request("POST", "/api/requests", TaskRequest(text="Build autonomous website").model_dump(exclude={"request_id", "audio_base64"}))
+        bound = verifier.verify_utterance(owner_audio_bytes, transcript="Build autonomous website", bind_action=action)
+        req_id = bound.request_id
         task_res = client.post(
             "/api/requests",
             headers=headers,

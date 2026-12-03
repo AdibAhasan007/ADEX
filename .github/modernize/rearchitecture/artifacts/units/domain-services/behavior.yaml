@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: domain-services
+observed_behavior:
+  inputs: ["validated domain requests", "workspace files", "provider route", "approval state"]
+  outputs: ["documents", "media/OCR results", "career data", "email drafts/dispatch", "desktop/live-data responses"]
+  invariants:
+    - "Draft, preview, approval, and external effect stages remain distinct."
+    - "External integration failures are explicit."
+    - "Sensitive operations remain owner/approval gated."
+evidence: ["backend/adix/career/service.py::CareerService", "backend/adix/documents/service.py::DocumentService", "backend/adix/email/service.py::EmailService", "backend/adix/media/service.py::MediaService"]
+verification_status: "static_inventory_only"

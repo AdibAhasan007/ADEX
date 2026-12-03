@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: agent-task-execution
+commit: false
+decomposition:
+  - id: authority-lifecycle
+    source: "backend/adix/agent/authority.py"
+    outcome: "Preserve bounded capability issuance, claim, validation, and revocation."
+  - id: task-runner
+    source: "backend/adix/tasks/runner.py"
+    outcome: "Preserve polling, leases, cancellation, retries, and terminal guards."
+  - id: tool-boundary
+    source: "backend/adix/agent/tool_gateway.py"
+    outcome: "Preserve task-scoped tool admission and explicit failures."

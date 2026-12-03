@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "repository": "csukuangfj/speaker-embedding-models",
+  "revision": "0743f301363dec56491a490f6d6cbc9d67f9a3bf",
+  "filename": "wespeaker_en_voxceleb_resnet34.onnx",
+  "bytes": 26534365,
+  "sha256": "5ef208a9da1453335308a6b6f4e6dfbd7e183a38b604de0a57664f45d257fe94",
+  "embedding_dim": 256,
+  "sample_rate": 16000,
+  "runtime_version": "2.0.0",
+  "preprocessing_id": "sherpa-onnx-2.0.0-wespeaker-fbank80-global-mean-v1",
+  "license": "CC-BY-4.0",
+  "attribution": "WeSpeaker ResNet34 / VoxCeleb; ONNX export distributed by k2-fsa/sherpa-onnx and csukuangfj.",
+  "upstream": "https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-recongition-models",
+  "license_source": "https://github.com/wenet-e2e/wespeaker/blob/master/docs/pretrained.md#model-license",
+  "acceptance": "Unmeasured for this owner, Bengali, microphone and replay resistance. A model digest is not authorization acceptance."
+}

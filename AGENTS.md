@@ -13,15 +13,22 @@ These workspace instructions apply to Codex, Antigravity and other coding assist
 
 ## Fixed product decisions
 
-- ADIX is Adib's personal Windows assistant: free software/local inference, no required paid
-  APIs, subscriptions or trials. Setup downloads are explicit; no silent cloud/model fallback.
+- ADIX is Adib's existing Windows assistant and the foundation for the ADEX enterprise.
+  The user-approved 28 October execution guide is cloud-first; preserve explicit local-only
+  support and existing saved settings/assets. Cloud-only must not silently start local
+  LLM/STT/TTS engines, and local-only must not upload to cloud. No unbounded paid use or
+  provider/model fallback from API-key presence alone. See `docs/ADEX-DECISIONS.md`.
 - Current languages: Bengali and English only, with Auto preference. Hindi was removed by
   the user. Preserve historical evidence; do not restore Hindi from an old plan/report.
-- Approved pairs: male English Puck (`am_puck`), Bengali Tapan; female English Heart
-  (`af_heart`), Bengali Rashmi. Preserve user preferences and verified local assets.
-- Routine commands and dictation require backend-owned, per-utterance owner verification.
-  Until implemented, keep microphone capture off and command intake locked. A browser token,
-  typed text or client-provided match score is not speaker identity. Keep physical Stop/mute.
+- Personas are bilingual: ADEX male and MIMI female. Current cloud source maps Puck/Aoede;
+  verify actual provider availability and voice quality. Preserve the existing local pairs:
+  male English Puck (`am_puck`)/Bengali Tapan; female Heart (`af_heart`)/Rashmi. Keep actual
+  engine/voice identity explicit; local asset labels do not validate a cloud voice.
+- Routine voice interaction is available to every authenticated local speaker; it does not
+  require owner enrollment, speaker matching, Windows identity verification, or pinned
+  profile acceptance. Recognition/transcription validation, trusted local session access,
+  and physical Stop/mute controls remain active. Typed commands, dictation, and other
+  high-impact protected routes retain their separate backend authorization requirements.
 - Building on request includes routine design choices, implementation and appropriate
   verification. Do not ask the user to approve each routine coding step.
 - On-demand CV-matched job search is planned; background monitoring and auto-apply are not
@@ -31,12 +38,15 @@ These workspace instructions apply to Codex, Antigravity and other coding assist
 ## Working rules
 
 - Continue this existing implementation; do not scaffold a replacement project or erase
-  changes because they are absent from an older plan. No Git repository is currently set up.
+  changes because they are absent from an older plan. Git now exists; inspect its actual
+  branch/dirty state and preserve it. Do not automatically reset, stage, commit or push.
 - Only one coding assistant should edit this folder at a time. Internal parallel subtasks
   must have non-overlapping file ownership.
 - Main backend `.venv` and isolated `Voice/.venv` are separate. Preserve pinned model hashes,
-  offline settings, worker isolation and bounded cancellation. Runtime data is under
-  `%LOCALAPPDATA%/ADIX`, outside the source folder; do not reset or copy it into handoff files.
+  offline settings, worker isolation and bounded cancellation. Preserve the selected
+  `ADIX_DATA_DIR`/data-root contract (current source also supports workspace `.adix_data`,
+  with platform defaults when absent). Keep private runtime out of Git, release payloads
+  and handoffs. Do not reset, relocate or copy it as part of an unrelated repair.
 - Read relevant code/tests before editing. Run checks appropriate to the change and record
   actual outcomes. Synthetic speech checks do not establish real microphone accuracy or
   owner verification. No mock completion/progress claims.
@@ -48,6 +58,16 @@ These workspace instructions apply to Codex, Antigravity and other coding assist
   Do this during work, not only in a final chat reply: an account limit may interrupt a turn.
 - Handoff is file-based continuity. It does not transfer chat history, bypass limits, switch
   accounts automatically or make an interrupted side effect safe to replay.
+
+## Optional local CodexSaver worker
+
+CodexSaver is installed with existing Ollama `qwen3.5:4b`; only
+`delegate_work_packet` is enabled. Use it when a bounded explanation/docs task
+benefits from local delegation. Always provide an explicit workspace. For research,
+use `delegation_level="research"`, `forbidden_paths=["*"]` and no allowed commands.
+For patches, use a minimal scratch workspace with explicit allowed files/checks;
+upstream copies the entire workspace for checks. Review returned patches in Codex.
+Do not enable v1/Pi tools or paid/cloud fallback. See `docs/CODEXSAVER-SETUP.md`.
 
 ## Verification commands (PowerShell, workspace root)
 

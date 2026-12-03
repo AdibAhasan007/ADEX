@@ -1,0 +1,3 @@
+# Optional CPU owner-model adapter; models require separate explicit setup.
+sherpa-onnx==2.0.0
+sherpa-onnx-core==2.0.0

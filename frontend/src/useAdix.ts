@@ -8,6 +8,7 @@ import type {
   RingState,
   Snapshot,
   VoiceInteractionRequest,
+  PersonaId,
 } from "./types";
 
 export function useAdix() {
@@ -17,11 +18,27 @@ export function useAdix() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [personaBusy, setPersonaBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [ringLevel, setRingLevel] = useState<number>(0);
   const [ringState, setRingState] = useState<RingState>("mic_off");
   const mutationRevision = useRef(0);
+  const interactionController = useRef<AbortController | null>(null);
+  const personaAttempt = useRef<{ requestId: string; controller: AbortController; cancelRequested: boolean } | null>(null);
+  const enrollmentAttempt = useRef<{ controller: AbortController; requestId: string; cancelRequested: boolean } | null>(null);
+  useEffect(() => () => {
+    interactionController.current?.abort();
+    interactionController.current = null;
+    const persona = personaAttempt.current;
+    personaAttempt.current = null;
+    persona?.controller.abort();
+    if (persona) void api.cancelPersonaSwitch(persona.requestId).catch(() => {});
+    const attempt = enrollmentAttempt.current;
+    enrollmentAttempt.current = null;
+    attempt?.controller.abort();
+    if (attempt) void api.cancelOwnerEnrollment(attempt.requestId).catch(() => {});
+  }, []);
 
   useEffect(() => {
     setRingState((current) => {
@@ -63,7 +80,7 @@ export function useAdix() {
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
-          timer = setTimeout(poll, 5000);
+          timer = setTimeout(poll, 1800);
         }
       }
     }
@@ -124,15 +141,91 @@ export function useAdix() {
       setBusy(false);
     }
   }
+
+  async function switchPersona(persona: PersonaId) {
+    if (personaAttempt.current || !connected) return null;
+    const attempt = { requestId: crypto.randomUUID(), controller: new AbortController(), cancelRequested: false };
+    personaAttempt.current = attempt;
+    mutationRevision.current++;
+    setPersonaBusy(true); setError("");
+    try {
+      const language = snapshot?.settings.language === "bn" ? "bn" : "en";
+      const response = await api.switchPersona(persona, language, attempt.requestId, attempt.controller.signal);
+      if (attempt.controller.signal.aborted || personaAttempt.current !== attempt) return null;
+      // Theme follows only committed server state. Existing playback is untouched.
+      setSnapshot(old => old ? { ...old, persona: response.persona } : old);
+      setNotice(response.persona.message);
+      return response;
+    } catch (e) {
+      if (attempt.controller.signal.aborted || personaAttempt.current !== attempt) return null;
+      const message = e instanceof Error ? e.message : "Persona voice could not activate.";
+      // A lost response does not prove the server stopped. Preserve the exact
+      // attempt on cancellation failure so Stop can retry before another switch.
+      attempt.cancelRequested = true;
+      attempt.controller.abort();
+      let cancellationConfirmed = false;
+      try {
+        await api.cancelPersonaSwitch(attempt.requestId);
+        cancellationConfirmed = true;
+        attempt.cancelRequested = false;
+      } catch {
+        // Keep the UUID and busy state until an exact cancellation succeeds.
+      }
+      if (personaAttempt.current === attempt) setError(cancellationConfirmed ? message : `${message} Persona cancellation could not be confirmed. Retry Stop.`);
+      return null;
+    } finally {
+      if (personaAttempt.current === attempt && !attempt.cancelRequested) {
+        personaAttempt.current = null;
+        mutationRevision.current++;
+        setPersonaBusy(false);
+      }
+    }
+  }
   async function control(action: "mute" | "unmute" | "stop" | "stop_all") {
+    const stoppedEnrollment = action === "unmute" ? null : enrollmentAttempt.current;
+    const stoppedPersona = action === "unmute" ? null : personaAttempt.current;
+    if (stoppedPersona) {
+      // Keep the UUID until its tombstone is confirmed, including after the
+      // aborted switch settles, so another Stop can retry a failed cancellation.
+      stoppedPersona.cancelRequested = true;
+      stoppedPersona.controller.abort();
+    }
+    if (action !== "unmute") {
+      interactionController.current?.abort();
+      interactionController.current = null;
+      setRingLevel(0);
+      setRingState("mic_off");
+      if (stoppedEnrollment) {
+        stoppedEnrollment.cancelRequested = true;
+        stoppedEnrollment.controller.abort();
+      }
+    }
     stopSpeechPreviews();
     mutationRevision.current++;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const result = await api.control(action);
-      setNotice(result.message);
+      // Stop the active workers and tombstone this UUID independently. An aborted
+      // enrollment HTTP request may still reach the server after the global Stop.
+      const [physical, exactEnrollment, exactPersona] = await Promise.allSettled([
+        api.control(action),
+        stoppedEnrollment ? api.cancelOwnerEnrollment(stoppedEnrollment.requestId) : Promise.resolve(null),
+        stoppedPersona ? api.cancelPersonaSwitch(stoppedPersona.requestId) : Promise.resolve(null),
+      ]);
+      if (stoppedEnrollment && exactEnrollment.status === "fulfilled" && enrollmentAttempt.current === stoppedEnrollment) {
+        enrollmentAttempt.current = null;
+      }
+      if (stoppedPersona && exactPersona.status === "fulfilled" && personaAttempt.current === stoppedPersona) {
+        personaAttempt.current = null;
+        setPersonaBusy(false);
+      }
+      if (physical.status === "rejected") throw physical.reason;
+      setNotice(physical.value.message);
+      if (exactEnrollment.status === "rejected") {
+        setError("Enrollment cancellation could not be confirmed. Retry Stop or Cancel enrollment.");
+      }
+      if (exactPersona.status === "rejected") setError("Persona cancellation could not be confirmed. Retry Stop.");
       setSnapshot(await api.snapshot());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Control failed");
@@ -142,23 +235,61 @@ export function useAdix() {
     }
   }
   async function enrollOwnerVoice(samples: EnrollmentSample[]) {
+    if (enrollmentAttempt.current) throw new Error("Owner enrollment is already running.");
+    const attempt = { controller: new AbortController(), requestId: crypto.randomUUID(), cancelRequested: false };
+    enrollmentAttempt.current = attempt;
     mutationRevision.current++;
     setBusy(true);
     setError("");
     setNotice("");
     try {
-      const res = await api.enrollOwnerVoice(samples);
-      setNotice("Owner voice profile enrolled successfully");
-      setSnapshot(await api.snapshot());
+      const res = await api.enrollOwnerVoice(samples, attempt.requestId, attempt.controller.signal);
+      if (attempt.controller.signal.aborted || enrollmentAttempt.current !== attempt) {
+        throw new DOMException("Enrollment cancelled", "AbortError");
+      }
+      const updated = await api.snapshot();
+      if (attempt.controller.signal.aborted || enrollmentAttempt.current !== attempt) {
+        throw new DOMException("Enrollment cancelled", "AbortError");
+      }
+      setNotice(
+        updated.voice?.command_authorization_ready
+          ? "Pinned voice profile saved. Owner voice commands and Push-to-Talk are active."
+          : "Pinned voice profile saved. Voice commands remain locked pending real acceptance."
+      );
+      setSnapshot(updated);
       return res;
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : "Could not enroll owner voice profile",
-      );
+      if (enrollmentAttempt.current === attempt && !attempt.controller.signal.aborted) {
+        setError(e instanceof Error ? e.message : "Could not enroll owner voice profile");
+        // A timed-out HTTP request must not leave the owned worker running.
+        attempt.cancelRequested = true;
+        try {
+          await api.cancelOwnerEnrollment(attempt.requestId);
+          if (enrollmentAttempt.current === attempt) enrollmentAttempt.current = null;
+        } catch { /* Keep this exact attempt available for a cancellation retry. */ }
+        setBusy(false);
+      }
       throw e;
     } finally {
       mutationRevision.current++;
-      setBusy(false);
+      if (enrollmentAttempt.current === attempt && !attempt.cancelRequested) {
+        enrollmentAttempt.current = null;
+        setBusy(false);
+      }
+    }
+  }
+
+  async function cancelOwnerEnrollment() {
+    const attempt = enrollmentAttempt.current;
+    if (!attempt) return;
+    attempt.cancelRequested = true;
+    attempt.controller.abort();
+    try {
+      await api.cancelOwnerEnrollment(attempt.requestId);
+      if (enrollmentAttempt.current === attempt) enrollmentAttempt.current = null;
+    } finally {
+      mutationRevision.current++;
+      if (!enrollmentAttempt.current || enrollmentAttempt.current === attempt) setBusy(false);
     }
   }
 
@@ -237,13 +368,17 @@ export function useAdix() {
   }
 
   async function sendVoiceInteraction(req: VoiceInteractionRequest) {
+    interactionController.current?.abort();
+    const controller = new AbortController();
+    interactionController.current = controller;
     mutationRevision.current++;
     setBusy(true);
     setRingState("thinking");
     setError("");
     setNotice("");
     try {
-      const response = await api.voiceInteraction(req);
+      const response = await api.voiceInteraction(req, controller.signal);
+      if (controller.signal.aborted || interactionController.current !== controller) return null;
       setNotice(
         response.language === "bn"
           ? "ভয়েস কমান্ড সম্পন্ন হয়েছে"
@@ -253,6 +388,7 @@ export function useAdix() {
         old
           ? {
               ...old,
+              ...(response.persona ? { persona: response.persona } : {}),
               conversation: [
                 ...old.conversation.filter(
                   (m) =>
@@ -267,20 +403,24 @@ export function useAdix() {
       );
       return response;
     } catch (e) {
+      if (controller.signal.aborted || interactionController.current !== controller) return null;
       setError(
         e instanceof Error ? e.message : "Voice interaction request failed",
       );
       throw e;
     } finally {
-      mutationRevision.current++;
-      setBusy(false);
-      setRingState((prev) =>
-        prev === "thinking"
-          ? snapshot?.voice?.capturing
-            ? "armed"
-            : "mic_off"
-          : prev,
-      );
+      if (interactionController.current === controller) {
+        interactionController.current = null;
+        mutationRevision.current++;
+        setBusy(false);
+        setRingState((prev) =>
+          prev === "thinking"
+            ? snapshot?.voice?.capturing
+              ? "armed"
+              : "mic_off"
+            : prev,
+        );
+      }
     }
   }
 
@@ -330,6 +470,33 @@ export function useAdix() {
     }
   }
 
+  async function resumeTask(taskId: string) {
+    mutationRevision.current++;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const updated = await api.resumeTask(taskId);
+      setSnapshot((old) =>
+        old
+          ? {
+              ...old,
+              tasks: old.tasks.map((t) => (t.id === taskId ? updated : t)),
+            }
+          : old,
+      );
+      setNotice(updated.status === "queued" ? "Task queued for fresh scoped authorization." : `Task is ${updated.status}. ${updated.stage}`);
+      return updated;
+    } catch (e) {
+      setError(
+        e instanceof Error ? e.message : `Could not resume task ${taskId}`,
+      );
+    } finally {
+      mutationRevision.current++;
+      setBusy(false);
+    }
+  }
+
   return {
     snapshot,
     diagnostics,
@@ -337,6 +504,8 @@ export function useAdix() {
     loading,
     busy,
     checking,
+    personaBusy,
+    switchPersona,
     error,
     notice,
     ringLevel,
@@ -346,13 +515,16 @@ export function useAdix() {
     sendVoiceInteraction,
     clearConversation,
     cancelTask,
+    resumeTask,
     save,
+    patchSettings: save,
     control,
     runModelChecks,
     runSpeechChecks,
     checkOwnerIdentity,
     resetOwnerProfile,
     enrollOwnerVoice,
+    cancelOwnerEnrollment,
     refreshDiagnostics,
     setNotice,
     setError,

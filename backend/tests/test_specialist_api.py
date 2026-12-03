@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 """Integration tests for specialist API endpoints."""
 
 from fastapi.testclient import TestClient
@@ -6,7 +8,7 @@ from backend.adix.app import create_app
 
 
 def test_specialist_career_api(tmp_path):
-    app = create_app(tmp_path / "state.sqlite3", manage_runtime=False)
+    app = create_app(tmp_path / "state.sqlite3", manage_runtime=False, allow_test_bypass=True)
     client = TestClient(app)
 
     token = client.get("/api/session").json()["token"]
@@ -34,7 +36,7 @@ def test_specialist_career_api(tmp_path):
 
 
 def test_specialist_media_api(tmp_path):
-    app = create_app(tmp_path / "state.sqlite3", manage_runtime=False)
+    app = create_app(tmp_path / "state.sqlite3", manage_runtime=False, allow_test_bypass=True)
     client = TestClient(app)
 
     token = client.get("/api/session").json()["token"]
@@ -57,7 +59,7 @@ def test_specialist_media_api(tmp_path):
 
 
 def test_specialist_documents_api(tmp_path):
-    app = create_app(tmp_path / "state.sqlite3", manage_runtime=False)
+    app = create_app(tmp_path / "state.sqlite3", manage_runtime=False, allow_test_bypass=True)
     client = TestClient(app)
 
     token = client.get("/api/session").json()["token"]

@@ -1,0 +1,60 @@
+{
+  "date": "2026-10-29",
+  "scope": "Selected-voice audition source/tests only; no runtime, credentials, audio or profiles.",
+  "file_count": 13,
+  "fingerprint_sha256": "dbbcf98d7554eeb81212f27719ca1ff866fa32817b5cd86e880d9258080e27cb",
+  "files": [
+    {
+      "path": "backend/adix/app.py",
+      "sha256": "88a1c37b51d4b98854fdf612ed62d2a8d9640ccd5b78777fa11def8a804d6d64"
+    },
+    {
+      "path": "backend/adix/owner/access.py",
+      "sha256": "2ee2fdfdabc16a5d59680a482278d0018006916f506470d9401e878efb7f4170"
+    },
+    {
+      "path": "backend/adix/schemas.py",
+      "sha256": "c7addd0ed9abdaf68e018a8bbd955c70fe11eb78ca8c2ea7bbfc2348b1b3c319"
+    },
+    {
+      "path": "backend/adix/speech/auditions.py",
+      "sha256": "dd955ada96273e7aa499f2b57b48c70613e26d3c155e133eb766d87eef8f2277"
+    },
+    {
+      "path": "backend/tests/test_voice_audition_api.py",
+      "sha256": "7d5c1ba83ff51552ed490c12470a12452f302740b8e3c2340d0aec755cc8135a"
+    },
+    {
+      "path": "backend/tests/test_voice_audition_storage_shapes.py",
+      "sha256": "cd7c91a02cc834e842fdf51296b16cfc6d642d06ce26d73262d3011ff0d20cdf"
+    },
+    {
+      "path": "backend/tests/test_voice_auditions.py",
+      "sha256": "0206e62e3544cf6e319966f87e4d2f6f61423d458e25d2acdb263142a0b8c88b"
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "sha256": "316217fd3deadbd2892a440290a0847c09b9e365ede31c1d59361f41052793ad"
+    },
+    {
+      "path": "frontend/src/components/VoiceAuditionPanel.tsx",
+      "sha256": "4f6815ad5c73de3957ca335a70f8081c5b67914df761832109131cd11cfcfe2c"
+    },
+    {
+      "path": "frontend/src/types.ts",
+      "sha256": "30f4410287d6dd1bf78c2a7bb23c04d6f5522d850aa00ea585075cf691ca8332"
+    },
+    {
+      "path": "frontend/src/views/Settings.tsx",
+      "sha256": "a3efd785c31b54d39c11f57ce7d140ffebcd6fe22f9ff95515ba6e4a4c1398d4"
+    },
+    {
+      "path": "frontend/tests/VoiceAuditionResponse.test.tsx",
+      "sha256": "763027bea39d5ec6a8745fe99c6c06c32be2a59e5c4c331a78197f9773f8bcc8"
+    },
+    {
+      "path": "frontend/tests/VoiceAuditions.test.tsx",
+      "sha256": "eef43d331b7bbec25c6aca1a101c9341b66741e0a6784a40a3289be1e46a7630"
+    }
+  ]
+}

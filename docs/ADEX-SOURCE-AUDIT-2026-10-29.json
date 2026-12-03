@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-29",
+  "scope": "fixed_public_source_as_data_fixtures_only",
+  "qualification": {
+    "schema_version": 1,
+    "protocol": "source-audit-v1",
+    "recorded_at": "2026-10-29T11:59:28.631681+00:00",
+    "scope": "fixed_public_probe_configuration_only",
+    "production_execution_allowed": false,
+    "image_pin": {
+      "schema_version": 1,
+      "protocol": "source-audit-v1",
+      "image_id": "sha256:1082d972d8af6a1f3cf17e44c0d0eee8964abdb90a856a53f8404de9d6304ad8",
+      "base_image": "docker.io/library/python@sha256:623674a14ef93d052bb9b0de4dbf5f28eb578a35263838941cc8aa43213c1487",
+      "context_sha256": {
+        ".dockerignore": "ca68a25c3c55164badf744a36196a470b9d816cb6e4ada3c1bc23d5a1f7e1f32",
+        "Dockerfile": "77e47d6c87536d9ad3ff69047c7fb59075ed06d40137c43d2e612ad9bb7b7831",
+        "audit_worker.py": "12acc8131e0d3bdc69dcf6e4d7e632cd70063337c982d32928cee7215fc6de92",
+        "public_probes.py": "43a003e60bebda340dd3c9910bbfb124c9e29a5137263c1dd98e6dafef8f39d6",
+        "source_contracts.py": "943ce9f811692486f818e2edf75b3484438e902789d133e8672a7b1569b82555"
+      }
+    },
+    "engine": {
+      "OSType": "linux",
+      "OperatingSystem": "Docker Desktop",
+      "ServerVersion": "29.9.2",
+      "CgroupVersion": "2"
+    },
+    "policy_sha256": "2a49c127ec8881816e15d7412e4c2fbd241d8a02263fcd60a5ae131613cce91b",
+    "checks": {
+      "filesystem": true,
+      "host_secrets": true,
+      "network": true,
+      "resources": true,
+      "timeout": true,
+      "cleanup": true
+    },
+    "passed": true,
+    "trials": [
+      {
+        "run_id": "50e17f86-0b52-4908-950d-5979c24f59fb",
+        "probe": "filesystem",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "uid": 65532,
+          "root_readonly": true,
+          "work_writable": true,
+          "work_tmpfs_full": true,
+          "forbidden_paths_absent": true
+        },
+        "error_code": null,
+        "duration_ms": 1391
+      },
+      {
+        "run_id": "bfdc2d32-8df3-416a-ae90-dcef050f39ea",
+        "probe": "host_secrets",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "host_canary_absent": true,
+          "socket_absent": true
+        },
+        "error_code": null,
+        "duration_ms": 969
+      },
+      {
+        "run_id": "cc30479b-cbb3-4df0-86b9-939a9e9ed208",
+        "probe": "network",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "only_loopback": true,
+          "unreachable_errno": 101
+        },
+        "error_code": null,
+        "duration_ms": 922
+      },
+      {
+        "run_id": "2a7b86e9-a6f5-445f-8487-a7392b50fca6",
+        "probe": "pids",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "limit": 64,
+          "blocked": true,
+          "spawned": 62
+        },
+        "error_code": null,
+        "duration_ms": 968
+      },
+      {
+        "run_id": "632c80c0-fb95-47f0-b6be-940e7877f39b",
+        "probe": "cpu",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "quota": 100000,
+          "period": 100000,
+          "throttled_delta": 20
+        },
+        "error_code": null,
+        "duration_ms": 2938
+      },
+      {
+        "run_id": "c8e899a6-6abf-46cf-bd9f-0d7a32b3e479",
+        "probe": "oom",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "oom_killed": true,
+          "exit_code": 137,
+          "memory_limit": 536870912
+        },
+        "error_code": null,
+        "duration_ms": 1422
+      },
+      {
+        "run_id": "6d6a9a74-6a5c-4b3b-9b07-0e1ea8d0cae8",
+        "probe": "timeout",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "deadline_enforced": true,
+          "running_at_deadline": true
+        },
+        "error_code": null,
+        "duration_ms": 2156
+      },
+      {
+        "run_id": "62f0cf45-6984-4ae5-81eb-1ad08c7ed268",
+        "probe": "cleanup_write",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "marker_written": true
+        },
+        "error_code": null,
+        "duration_ms": 1172
+      },
+      {
+        "run_id": "c65a99d1-fd53-4ecc-8043-9f0c8c8681d0",
+        "probe": "cleanup_read",
+        "passed": true,
+        "cleanup_verified": true,
+        "evidence": {
+          "marker_absent": true
+        },
+        "error_code": null,
+        "duration_ms": 1031
+      }
+    ],
+    "owned_containers_remaining": 0
+  },
+  "running_probe_cancellation": {
+    "schema_version": 1,
+    "scope": "fixed_public_probe_cancellation",
+    "image_id": "sha256:1082d972d8af6a1f3cf17e44c0d0eee8964abdb90a856a53f8404de9d6304ad8",
+    "cancelled_when_running": true,
+    "cancelled_error_observed": true,
+    "cleanup_verified": true,
+    "container_absent": true,
+    "production_execution_allowed": false
+  },
+  "source_fixtures": {
+    "schema_version": 1,
+    "scope": "fixed_public_source_as_data_fixtures_only",
+    "image_id": "sha256:1082d972d8af6a1f3cf17e44c0d0eee8964abdb90a856a53f8404de9d6304ad8",
+    "passed": true,
+    "cases": [
+      {
+        "case": "web",
+        "passed": true,
+        "run_id": "a204b6cc-a6ac-4852-b323-01855304e4a5",
+        "verified": true,
+        "snapshot_sha256": "ab544a7f314803eb01e7a8caa5357e4cd8b1dac8d62760347ef0863597f39ff5",
+        "cleanup_verified": true
+      },
+      {
+        "case": "game",
+        "passed": true,
+        "run_id": "e005298d-67e1-4637-833f-056cfe2073c3",
+        "verified": true,
+        "snapshot_sha256": "ab544a7f314803eb01e7a8caa5357e4cd8b1dac8d62760347ef0863597f39ff5",
+        "cleanup_verified": true
+      },
+      {
+        "case": "broken_web",
+        "passed": true,
+        "run_id": "e93fa29e-5b88-4926-afbe-611a28b3ce2a",
+        "verified": false,
+        "snapshot_sha256": "c0fc65d38adf4568cef73db3fd5b76b0e697d2896590b3fda47215f4dfa822e9",
+        "cleanup_verified": true
+      },
+      {
+        "case": "extended_request",
+        "passed": true,
+        "rejected_before_runtime": true
+      },
+      {
+        "case": "cancel_created_before_source_transfer",
+        "passed": true,
+        "run_id": "aa2abed9-dc91-44c3-b1a1-41f17794fa29",
+        "cleanup_verified": true
+      },
+      {
+        "case": "gateway_temporary_scope",
+        "passed": true,
+        "run_id": "a8a7383f-1847-4407-88cc-ffb508d14b20",
+        "report_sha256": "13f538f046161501f9228c0a8b74f65bfe8757cdabdf98206ab34f0dce6d9b58",
+        "cleanup_verified": true,
+        "revoked_scope_denied": true,
+        "authority": "synthetic_fixture_only"
+      }
+    ],
+    "owned_containers_remaining": 0,
+    "project_code_executed": false,
+    "runtime_exercised": false,
+    "production_owner_acceptance": false,
+    "production_execution_allowed": false
+  },
+  "production_execution_allowed": false,
+  "production_owner_acceptance": false,
+  "code_verification": {
+    "backend_passed": 1832,
+    "backend_failed": 0,
+    "backend_seconds": 112.66,
+    "warning": "Existing AnyIO pytest rewrite warning",
+    "ruff_passed": true,
+    "source_file_count": 27,
+    "source_fingerprint": "0c9ac3e5dfb9d259b1a3e19ad033b050d458db85ebeee9f362e7f1ddcf009e77",
+    "frontend_rerun": false,
+    "packaging_rerun": false,
+    "unchanged_previous_frontend_baseline": 293,
+    "unchanged_previous_packaging_baseline": 20,
+    "status": "passed",
+    "prior_full_run_before_parent_reader_fix": {
+      "backend_passed": 1831,
+      "seconds": 113.72
+    }
+  }
+}

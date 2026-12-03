@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: desktop-host-launch
+observed_behavior:
+  inputs: ["Windows launch", "workspace path", "Python runtime", "environment", "port state"]
+  outputs: ["supervised backend process", "desktop window/tray", "startup or health failure"]
+  invariants:
+    - "Inherited ADIX_ALLOW_TEST_BYPASS is removed before backend launch."
+    - "Single-instance and port ownership checks remain enforced."
+    - "Child process exit and startup failures are observable."
+evidence: ["desktop/src/main.rs::main", "scripts/run.py::main", "packaging/adix_setup.iss::installer"]
+verification_status: "static_inventory_only"

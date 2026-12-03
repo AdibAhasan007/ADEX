@@ -52,3 +52,46 @@ def test_media_transform_unsupported_op(tmp_path):
     with patch.object(MediaSpecialist, "preflight", return_value={"ffmpeg": True, "ready": True}):
         with pytest.raises(ValueError, match="Unsupported media operation"):
             MediaSpecialist.transform(in_file, out_file, "invalid_op")
+
+
+def test_media_transform_burn_subtitles_missing_param(tmp_path):
+    in_file = tmp_path / "input.mp4"
+    in_file.write_bytes(b"content")
+    out_file = tmp_path / "output.mp4"
+
+    with patch.object(MediaSpecialist, "preflight", return_value={"ffmpeg": True, "ready": True}):
+        with pytest.raises(ValueError, match="requires 'subtitles_path'"):
+            MediaSpecialist.transform(in_file, out_file, "burn_subtitles", {})
+
+
+def test_media_transform_burn_subtitles_missing_file(tmp_path):
+    in_file = tmp_path / "input.mp4"
+    in_file.write_bytes(b"content")
+    out_file = tmp_path / "output.mp4"
+
+    with patch.object(MediaSpecialist, "preflight", return_value={"ffmpeg": True, "ready": True}):
+        with pytest.raises(FileNotFoundError, match="Subtitle file not found"):
+            MediaSpecialist.transform(in_file, out_file, "burn_subtitles", {"subtitles_path": str(tmp_path / "nonexistent.srt")})
+
+
+def test_media_transform_change_speed_invalid(tmp_path):
+    in_file = tmp_path / "input.mp4"
+    in_file.write_bytes(b"content")
+    out_file = tmp_path / "output.mp4"
+
+    with patch.object(MediaSpecialist, "preflight", return_value={"ffmpeg": True, "ready": True}):
+        with pytest.raises(ValueError, match="Speed factor must be positive"):
+            MediaSpecialist.transform(in_file, out_file, "change_speed", {"speed": 0})
+        with pytest.raises(ValueError, match="Speed factor must be positive"):
+            MediaSpecialist.transform(in_file, out_file, "change_speed", {"speed": -1.5})
+
+
+def test_media_transform_join_missing_file(tmp_path):
+    in_file = tmp_path / "input.mp4"
+    in_file.write_bytes(b"content")
+    out_file = tmp_path / "output.mp4"
+
+    with patch.object(MediaSpecialist, "preflight", return_value={"ffmpeg": True, "ready": True}):
+        with pytest.raises(FileNotFoundError, match="File to join not found"):
+            MediaSpecialist.transform(in_file, out_file, "join", {"files": [str(tmp_path / "missing2.mp4")]})
+

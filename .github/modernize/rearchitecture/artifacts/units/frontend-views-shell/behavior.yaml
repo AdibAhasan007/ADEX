@@ -1,0 +1,11 @@
+schema_version: "1.0"
+unit: frontend-views-shell
+observed_behavior:
+  inputs: ["shared runtime state", "user clicks/typing", "audio playback state", "task/provider responses"]
+  outputs: ["dashboard", "Virtual Office", "Projects", "local workspaces", "Activity", "Settings", "shell controls"]
+  invariants:
+    - "Physical Stop/mute controls remain visible and authoritative."
+    - "Backend errors and incomplete progress are not presented as success."
+    - "Bilingual persona state is visible and consistent across the shell."
+evidence: ["frontend/src/components/Shell.tsx::Shell", "frontend/src/views/Dashboard.tsx::Dashboard", "frontend/src/views/VirtualOffice.tsx::VirtualOffice", "frontend/src/views/Projects.tsx::Projects", "frontend/src/views/Settings.tsx::Settings"]
+verification_status: "static_inventory_only"

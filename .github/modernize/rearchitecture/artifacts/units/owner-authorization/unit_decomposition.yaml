@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: owner-authorization
+commit: false
+decomposition:
+  - id: profile-and-enrollment
+    source: "backend/adix/owner/profile.py"
+    outcome: "Preserve profile revision and enrollment state."
+  - id: receipt-lifecycle
+    source: "backend/adix/owner/receipts.py"
+    outcome: "Preserve issue, expiry, consume, and rejection behavior."
+  - id: action-binding
+    source: "backend/adix/owner/action_binding.py"
+    outcome: "Preserve backend-owned per-utterance authorization requirements."

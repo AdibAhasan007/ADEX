@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: persistence-store
+commit: false
+decomposition:
+  - id: schema-and-migrations
+    source: "backend/adix/store.py"
+    outcome: "Preserve table creation, column migrations, and indexes."
+  - id: transaction-wrapper
+    source: "backend/adix/store.py"
+    outcome: "Preserve connection context commit/rollback behavior."
+  - id: durable-domain-operations
+    source: "backend/adix/store.py"
+    outcome: "Preserve guarded tasks and JSON-backed domain record operations."

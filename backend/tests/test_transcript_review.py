@@ -52,7 +52,7 @@ def test_generate_benchmark_report_structure(tmp_path):
     assert report["summary"]["total_cases"] >= 20
     assert report["summary"]["bengali_cases"] >= 10
     assert report["summary"]["english_cases"] >= 10
-    assert report["summary"]["overall_status"] == "PASSED · VERIFIED RECOGNITION BOUNDARIES"
+    assert report["summary"]["overall_status"] == "NOT EVALUATED · NO RECORDED TRANSCRIPTS"
     assert report_path.is_file()
 
 

@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: speech-persona
+commit: false
+decomposition:
+  - id: speech-policy-router
+    source: "backend/adix/speech/router.py"
+    outcome: "Preserve explicit mode, deadline, cancellation, and provider policy."
+  - id: persona-voice-selection
+    source: "backend/adix/speech/persona.py"
+    outcome: "Preserve bilingual persona mapping and actual voice identity."
+  - id: audio-evidence-gate
+    source: "backend/adix/owner/verifier.py"
+    outcome: "Preserve audio quality, receipt lifecycle, and action-binding checks."

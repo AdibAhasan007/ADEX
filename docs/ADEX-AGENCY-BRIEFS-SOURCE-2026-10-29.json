@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-29",
+  "scope": "Selected agency document source and regression files only; no runtime data",
+  "fingerprint": "c324a3f834b6c91b25531c2dd99c3273365c961e655565cea4a3554b126e41e0",
+  "files": [
+    {
+      "path": "backend/adix/agency/__init__.py",
+      "sha256": "cfc8dc2bf3fe71b36c7b06970361217f7d549c94713730dfe626892baa7831d1"
+    },
+    {
+      "path": "backend/adix/agency/briefs.py",
+      "sha256": "f976621bf5afa90e25a9e6330990d5bcf4553166d519b97340ad3c489079d10c"
+    },
+    {
+      "path": "backend/adix/agency/repository.py",
+      "sha256": "78563ee35c6914054f6685be111b1fe65c26e2553f7a89317cc767890117ab20"
+    },
+    {
+      "path": "backend/adix/agency/routes.py",
+      "sha256": "df19592bdf4e45de2f48c7490fd50e91f0c506ea0c6ffa55d286769d2a59b1a1"
+    },
+    {
+      "path": "backend/adix/app.py",
+      "sha256": "7ef41e9f608c713113ade5f4991abb08845c1dfb556538ecbd242e24b219e9c0"
+    },
+    {
+      "path": "backend/adix/owner/access.py",
+      "sha256": "ae83b59479356a2025fae54c7b23bbe8588d46fd9cf39b269cc2ba22a2dad341"
+    },
+    {
+      "path": "backend/tests/test_agency_brief_api.py",
+      "sha256": "29a89fa637c2a85d942ee7a3725771992818acff355290aa31e5ed05f96373e9"
+    },
+    {
+      "path": "backend/tests/test_agency_briefs.py",
+      "sha256": "4f1b79886fb87dde2ee9f52a375264b3804de876bca3a3303b8e7d0193e5008d"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "sha256": "23390cd963e686e62ca2ba7cde565d52fa8e9df9f9c708955ee4c52e59969fd6"
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "sha256": "085509e29d112bdb2f121c6a3c357b7b9688d6af188829cd34e716b3bd299f41"
+    },
+    {
+      "path": "frontend/src/components/AgencyBriefPanel.tsx",
+      "sha256": "96fa1ee932925258f4ce96bfe089ead5900d529cfd8ebd83051e82883de2746e"
+    },
+    {
+      "path": "frontend/src/types.ts",
+      "sha256": "ec3e99264b6a0452f0af6cad9c967df9928181b88155c471c9d9b693ec1fcef6"
+    },
+    {
+      "path": "frontend/src/views/Projects.tsx",
+      "sha256": "b2ee4378d905eb29aae301b0733069b04e63502f307653b0d840c8365b2fa2cb"
+    },
+    {
+      "path": "frontend/tests/AgencyBriefs.test.tsx",
+      "sha256": "23272f5db541cdac238e8f8f914c76588b2bd85615da9e3256125666df601034"
+    },
+    {
+      "path": "frontend/tests/Projects.test.tsx",
+      "sha256": "dede3ea4ab911d0c4750873e0e3b10554679affc7293c6fc15fc371c71a06fcb"
+    }
+  ]
+}

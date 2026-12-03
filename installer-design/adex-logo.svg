@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">ADEX geometric logo</title>
+  <desc id="desc">A refined cyan and violet A monogram with neural circuit nodes on a dark navy shield.</desc>
+  <defs>
+    <linearGradient id="cyan" x1="115" y1="432" x2="402" y2="74" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#1c9da8"/>
+      <stop offset=".52" stop-color="#44dce2"/>
+      <stop offset="1" stop-color="#d0fffb"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="115" y1="360" x2="410" y2="124" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#3b9eff"/>
+      <stop offset=".55" stop-color="#6d8cff"/>
+      <stop offset="1" stop-color="#b88cff"/>
+    </linearGradient>
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="nodeGlow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="124" fill="#061117" stroke="#294d57" stroke-width="7"/>
+  <path d="M256 49 430 116v126c0 106-69 181-174 224C151 423 82 348 82 242V116L256 49Z"
+        fill="#0b2028" stroke="#44dce244" stroke-width="3"/>
+  <path d="M256 75 404 132v109c0 89-56 154-148 195-92-41-148-106-148-195V132L256 75Z"
+        fill="none" stroke="#44dce21c" stroke-width="2"/>
+  <path d="M142 365 222 139h68l80 226h-54l-17-55H213l-18 55h-53Zm86-103h57l-28-88-29 88Z"
+        fill="url(#cyan)" filter="url(#softGlow)"/>
+  <path d="M128 310 179 259M179 259l34 4M179 259l-7-39M384 311l-49-52M335 259l-34 4M335 259l8-40"
+        fill="none" stroke="url(#violet)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>
+  <path d="M153 334 190 300M190 300l22-1M359 334l-35-34M324 300l-23-1"
+        fill="none" stroke="#44dce2" stroke-width="5" stroke-linecap="round" opacity=".72"/>
+  <g fill="#b88cff" stroke="#071218" stroke-width="5" filter="url(#nodeGlow)">
+    <circle cx="128" cy="310" r="10"/>
+    <circle cx="179" cy="259" r="10"/>
+    <circle cx="384" cy="311" r="10"/>
+    <circle cx="335" cy="259" r="10"/>
+  </g>
+  <g fill="#a4f7f4">
+    <circle cx="153" cy="334" r="7"/>
+    <circle cx="359" cy="334" r="7"/>
+  </g>
+  <circle cx="256" cy="251" r="9" fill="#e4ffff" filter="url(#nodeGlow)"/>
+</svg>

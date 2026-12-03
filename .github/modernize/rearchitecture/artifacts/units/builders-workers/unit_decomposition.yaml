@@ -1,0 +1,13 @@
+schema_version: "1.0"
+unit: builders-workers
+commit: false
+decomposition:
+  - id: builder-selection
+    source: "backend/adix/builders/registry.py"
+    outcome: "Preserve target capability discovery and unsupported-target errors."
+  - id: worker-admission
+    source: "backend/adix/build_worker/qualification.py"
+    outcome: "Preserve lock, qualification, scope, and budget checks."
+  - id: worker-transport
+    source: "backend/adix/build_worker/routes.py"
+    outcome: "Preserve progress, artifact, verification, and terminal response shapes."

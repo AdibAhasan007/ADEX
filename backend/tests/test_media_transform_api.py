@@ -1,3 +1,5 @@
+# Service/diagnostic wiring fixtures explicitly bypass the production command lock.
+# Production default-deny acceptance is covered by test_command_lock.py.
 """Tests for Media Upload and FFmpeg Transformation API."""
 
 import io
@@ -9,7 +11,7 @@ from adix.app import create_app
 def test_media_upload_and_download_flow(tmp_path, monkeypatch):
     monkeypatch.setenv("ADIX_DATA_DIR", str(tmp_path))
     db_path = tmp_path / "test_state.sqlite3"
-    app = create_app(database=db_path)
+    app = create_app(database=db_path, allow_test_bypass=True)
 
     with TestClient(app) as client:
         token = client.get("/api/session").json()["token"]
